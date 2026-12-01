@@ -7,6 +7,9 @@ All notable changes to this project are documented here.
 ### Changed
 - The panel is now the Guition JC1060P470C (ESP32-P4 with an ESP32-C6, 7-inch 1024x600) instead of the Waveshare ESP32-S3-Touch-LCD-7C-BOX: screen, touch, cable and Wi-Fi network, sound (one microphone), battery-backed clock, flash layout and build. The images are `jc1060-rev3` and `jc1060-rev1` (revision of the chip). Not verified on a board.
 - No Bluetooth set-up and no battery reading on this board.
+- An update from GitHub erases the slot piece by piece as the image arrives (not the whole image before the first byte) and gives up after 15 minutes. Screen pictures drawn again at 1024x600.
+- A start screen that says it is A.R.M.O.R. and which kind of node, for a few seconds.
+- While a new firmware is installed the screen shows a bar with the percentage received. Not verified on a board.
 
 - **The sign-in and set-up screens keep what is typed when the language changes:** user name, password, the ticks, the set-up code and the Wi-Fi of the first set-up were emptied by choosing another language. What was typed stays only in memory and is forgotten once the node has taken it. A shared test draws both screens in the eight languages. Not tried on a board.
 

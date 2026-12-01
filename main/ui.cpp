@@ -34,6 +34,7 @@
 #include "core/view_model.hpp"
 #include "audio.hpp"
 #include "display.hpp"
+#include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
 #include "server_link.hpp"
@@ -86,6 +87,7 @@ struct Screen {
   std::vector<lv_obj_t*> keys;   // the keypad of the PIN, shown only to disarm
   lv_obj_t *cover = nullptr, *cover_title = nullptr, *cover_hint = nullptr, *identify_bar = nullptr, *identify_text = nullptr;   // the screen of a panel that is paused or in standby, and the bar of "identify"
   bool identify_blink = false;
+  lv_obj_t *ota_cover = nullptr, *ota_bar = nullptr, *ota_figure = nullptr;   // an install of a new firmware: how far it is
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
@@ -509,6 +511,21 @@ void refresh(lv_timer_t*) {
   set_text(g_screen.footer, footer);
 
 
+  // An install of a new firmware covers the screen with how far it is, and wakes it: a person must not take a panel that is writing its flash for a frozen one.
+  {
+    const github_update::Progress update = github_update::progress();
+    const bool installing = update.state == "downloading" || update.state == "verifying" || update.state == "done";
+    if (installing) {
+      const int percent = update.state != "downloading" ? 100 : update.total == 0 ? 0 : static_cast<int>(static_cast<std::uint64_t>(update.got) * 100U / update.total);
+      lv_bar_set_value(g_screen.ota_bar, percent, LV_ANIM_OFF);
+      lv_label_set_text(g_screen.ota_figure, ("OTA  " + std::to_string(percent) + " %").c_str());
+      lv_obj_clear_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
+      display::wake();
+    } else {
+      lv_obj_add_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
+    }
+  }
+
   // the server paused the panel or put it in standby: a screen of its own says so (the panel stays connected and answers the server; it shows nothing else and takes no touch), and the bar of
   // "identify" blinks while the server asks the panel to show itself
   const node_control::Status control = node_control::status();
@@ -699,6 +716,25 @@ void build(lv_obj_t* screen_object) {
   lv_obj_align(g_screen.cover_hint, LV_ALIGN_CENTER, 0, 30);
   lv_obj_add_flag(g_screen.cover, LV_OBJ_FLAG_HIDDEN);
 
+  // the cover of an install of a new firmware (only while one runs)
+  g_screen.ota_cover = lv_obj_create(screen_object);
+  lv_obj_set_size(g_screen.ota_cover, kScreenWidth, kScreenHeight);
+  lv_obj_set_pos(g_screen.ota_cover, 0, 0);
+  lv_obj_set_style_bg_color(g_screen.ota_cover, lv_color_hex(kBackground), 0);
+  lv_obj_set_style_bg_opa(g_screen.ota_cover, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_width(g_screen.ota_cover, 0, 0);
+  lv_obj_set_style_radius(g_screen.ota_cover, 0, 0);
+  lv_obj_clear_flag(g_screen.ota_cover, LV_OBJ_FLAG_SCROLLABLE);
+  g_screen.ota_figure = make_label(g_screen.ota_cover, Size::kLarge, kCyan);
+  lv_obj_align(g_screen.ota_figure, LV_ALIGN_CENTER, 0, -50);
+  g_screen.ota_bar = lv_bar_create(g_screen.ota_cover);
+  lv_obj_set_size(g_screen.ota_bar, 700, 26);
+  lv_bar_set_range(g_screen.ota_bar, 0, 100);
+  lv_obj_set_style_bg_color(g_screen.ota_bar, lv_color_hex(kBorder), LV_PART_MAIN);
+  lv_obj_set_style_bg_color(g_screen.ota_bar, lv_color_hex(kCyan), LV_PART_INDICATOR);
+  lv_obj_align(g_screen.ota_bar, LV_ALIGN_CENTER, 0, 30);
+  lv_obj_add_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
+
   // the bar of "identify": blinks at the top of everything for the seconds the server asked (never a sound)
   g_screen.identify_bar = lv_obj_create(screen_object);
   lv_obj_set_size(g_screen.identify_bar, kScreenWidth, 70);
@@ -712,6 +748,49 @@ void build(lv_obj_t* screen_object) {
   lv_obj_center(g_screen.identify_text);
   lv_obj_add_flag(g_screen.identify_bar, LV_OBJ_FLAG_HIDDEN);
 }
+// The start screen: that this is A.R.M.O.R. and which kind of node it is, over everything for a few seconds. Its words are not kept with the other labels: the object goes away.
+constexpr std::uint32_t kSplashMs = 2500;
+
+void remove_splash(lv_timer_t* timer) {
+  lv_obj_delete(static_cast<lv_obj_t*>(lv_timer_get_user_data(timer)));
+  lv_timer_delete(timer);
+}
+
+void show_splash(lv_obj_t* screen_object, const Context& context) {
+  lv_obj_t* splash = lv_obj_create(screen_object);
+  lv_obj_set_size(splash, kScreenWidth, kScreenHeight);
+  lv_obj_set_pos(splash, 0, 0);
+  lv_obj_set_style_bg_color(splash, lv_color_hex(kBackground), 0);
+  lv_obj_set_style_bg_opa(splash, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_width(splash, 0, 0);
+  lv_obj_set_style_radius(splash, 0, 0);
+  lv_obj_clear_flag(splash, LV_OBJ_FLAG_SCROLLABLE);
+  const auto line = [splash, &context](int y, Size size, std::uint32_t colour, const std::string& text) {
+    lv_obj_t* label = lv_label_create(splash);
+    lv_label_set_text(label, text.c_str());
+    lv_obj_set_style_text_color(label, lv_color_hex(colour), 0);
+    lv_obj_set_style_text_font(label, font_for(context.language, size), 0);
+    lv_obj_align(label, LV_ALIGN_CENTER, 0, y);
+  };
+  // the mark: a ring in the colour of the family, and the name under it
+  lv_obj_t* ring = lv_obj_create(splash);
+  lv_obj_set_size(ring, 150, 150);
+  lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(ring, lv_color_hex(kPanel), 0);
+  lv_obj_set_style_border_color(ring, lv_color_hex(kCyan), 0);
+  lv_obj_set_style_border_width(ring, 6, 0);
+  lv_obj_clear_flag(ring, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_align(ring, LV_ALIGN_CENTER, 0, -110);
+  lv_obj_t* node = lv_label_create(ring);
+  lv_label_set_text(node, "HMI");
+  lv_obj_set_style_text_color(node, lv_color_hex(kText), 0);
+  lv_obj_set_style_text_font(node, font_for("en", Size::kLarge), 0);
+  lv_obj_center(node);
+  line(20, Size::kLarge, kCyan, "A.R.M.O.R.");
+  line(80, Size::kNormal, kText, text_of("splash_kind"));
+  line(240, Size::kSmall, kMuted, context.version);
+  lv_timer_create(remove_splash, kSplashMs, splash);
+}
 }  // namespace
 
 bool start(std::function<Context()> context) {
@@ -723,6 +802,7 @@ bool start(std::function<Context()> context) {
   g_screen.language = "";
   refresh(nullptr);
   lv_timer_create(refresh, 500, nullptr);
+  show_splash(lv_screen_active(), g_screen.context ? g_screen.context() : Context{});
   display::unlock();
   ESP_LOGI(kTag, "the screen is drawn");
   return true;
