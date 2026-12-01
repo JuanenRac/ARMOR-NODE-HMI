@@ -7,6 +7,8 @@ All notable changes to this project are documented here.
 ### Added
 
 - **Shared firmware base brought level with the solar node:** `github_update::writing()` and the check of the status LED (only where a node has one) are in the base, so the copy of this node matches it again. Tested on a computer; no board.
+- **An update over the network is only kept if the panel gets an address:** when the cable or a Wi-Fi network is set up, the panel's own (rescue) access point no longer counts, so a firmware that cannot join the network goes back to the previous one. The time it has is a build setting (`CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S`, five minutes by default). Normal starts and confirmed firmware are not touched; the log says what happened. Not tried on a board.
+
 - **A screen that stops being drawn restarts after two minutes** and the next start says so in the log, instead of staying frozen. The versions of the radio components are fixed (`esp_hosted` 3.1.0, `esp_wifi_remote` 1.6.5). Not tried on a board.
 
 - **An eye on the password fields of the screen** (sign-in and Wi-Fi) shows what is being typed and hides it again, as on the solar screen of the family.
