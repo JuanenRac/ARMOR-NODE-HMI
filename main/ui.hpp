@@ -19,6 +19,9 @@ struct Context {
   bool camera = false;            // camera.enabled with an id: the screen offers the camera picture
   std::string camera_id;
   int camera_refresh_s = 5;
+  bool update_check = false;      // system.update_check: look once a day for a newer release and offer it on the screen
+  const char* board_id = "";      // which image of a release is this panel's (a constant: the updater keeps the pointer)
+  std::function<void()> restart;   // restarts the panel after an install started or given up on the screen
   bool setup = false;        // no user yet: the screen only says how to set the panel up
   std::string setup_ssid;
 };

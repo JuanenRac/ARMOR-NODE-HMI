@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **The screen says when a newer version is out** (setting `system.update_check`, on by default): 90 seconds after the node has an address and then once a day it asks GitHub; a button in the header names the version, and a touch asks before installing it. Tested on a computer and in the screen simulator; not tried on a board.
+
+- **An install says what it is doing on the screen:** bar and percentage, then the check of what was received; one with no progress for 90 seconds is given up and the panel restarts with the version it has, and one that fails says why for 20 seconds. Not tried on a board.
+
 - **The web server task uses less of its stack:** the copies of the settings its requests make (more than a kilobyte each) are on the heap now, and a host check refuses a new one on the stack. Not tried on a board.
 
 - **Each backup Wi-Fi network and backup broker can be switched off** without losing it: its name, address and password stay saved (and in the copy of the settings), and the node does not try it or check it. What was already saved stays on. Tested on a computer; not tried on a board.

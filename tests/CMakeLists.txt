@@ -35,6 +35,7 @@ add_executable(test_wake_runtime test_wake_runtime.cpp)
 add_executable(test_screens_edges test_screens_edges.cpp)
 
 add_executable(test_logic test_logic.cpp)
+add_executable(test_install_watch test_install_watch.cpp)
 
 # rules shared with the other nodes (ARMOR-COMMON/firmware_base/tests)
 add_executable(test_shared test_shared.cpp)
@@ -97,6 +98,7 @@ add_test(NAME wire_full COMMAND test_wire_full ${CMAKE_CURRENT_SOURCE_DIR}/../..
 add_test(NAME diag COMMAND test_diag)
 add_test(NAME screens_edges COMMAND test_screens_edges)
 add_test(NAME logic COMMAND test_logic)
+add_test(NAME install_watch COMMAND test_install_watch)
 
 # the panel's texts, and the glyphs of the screen's fonts for every character the screen can draw
 find_package(Python3 COMPONENTS Interpreter)

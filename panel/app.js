@@ -368,6 +368,7 @@ function setupPage() {
       options: [[0, t("autoRestartNever")], [1, t("autoRestart1")], [2, t("autoRestart2")], [3, t("autoRestart3")], [4, t("autoRestart4")], [6, t("autoRestart6")], [12, t("autoRestart12")], [24, t("autoRestart24")], [48, t("autoRestart48")]] }),
       note(t("autoRestartNote"), "info"),
       field("loginLimit", "system.login_limit_per_minute", { type: "number", min: 0, max: 120 }), note(t("loginLimitNote"), "info"),
+      field("updateCheck", "system.update_check", { type: "checkbox" }), note(t("updateCheckNote"), "info"),
       field("sealSecrets", "security.seal_secrets", { type: "checkbox" }), note(t("sealSecretsNote"), "info"),
       field("otaInvalidate", "security.ota_invalidate_rejected", { type: "checkbox" }),
       field("controlRequireSig", "security.control_require_sig", { type: "checkbox" }), field("commandKey", "security.command_key", { type: "password" })),

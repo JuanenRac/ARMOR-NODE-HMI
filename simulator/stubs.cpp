@@ -73,5 +73,10 @@ void camera_open(const std::string&, int) {}
 void camera_close() {}
 bool camera_take(std::uint32_t&, std::string&, std::uint32_t&, std::uint32_t&, std::string&) { return false; }
 }  // namespace server_link
-namespace github_update { Progress progress() { return {}; } }
+namespace github_update {
+Progress progress() { return sim::g_scene.install; }
+CheckProgress check_progress() { return sim::g_scene.check; }
+bool start_check(const char*) { return false; }
+bool start_latest(const char*) { return false; }
+}  // namespace github_update
 }  // namespace armor

@@ -26,6 +26,7 @@
 #include "lvgl.h"
 #include "core/ack_flow.hpp"
 #include "core/countdown.hpp"
+#include "core/install_watch.hpp"
 #include "core/preflight_view.hpp"
 #include "core/still_view.hpp"
 #include "core/pin_entry.hpp"
@@ -87,7 +88,14 @@ struct Screen {
   std::vector<lv_obj_t*> keys;   // the keypad of the PIN, shown only to disarm
   lv_obj_t *cover = nullptr, *cover_title = nullptr, *cover_hint = nullptr, *identify_bar = nullptr, *identify_text = nullptr;   // the screen of a panel that is paused or in standby, and the bar of "identify"
   bool identify_blink = false;
-  lv_obj_t *ota_cover = nullptr, *ota_bar = nullptr, *ota_figure = nullptr;   // an install of a new firmware: how far it is
+  lv_obj_t *ota_cover = nullptr, *ota_title = nullptr, *ota_bar = nullptr, *ota_figure = nullptr, *ota_note = nullptr;   // an install of a new firmware: how far it is, or why it ended
+  hmi::InstallWatch install;
+  hmi::UpdateLook look;
+  std::string newer;             // the version of a newer release ("": none known)
+  lv_obj_t *update_button = nullptr, *update_label = nullptr;
+  bool confirm_update = false;   // the question is "install the new version?"
+  bool own_install = false;      // the install was started from the screen: the screen restarts the panel when it is done
+  bool restart_asked = false;
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
@@ -187,6 +195,7 @@ void open_confirm(const char* text_key, bool with_pin, bool with_findings = fals
 }
 void show_confirm(hmi::Mode target) {
   g_screen.confirm_ack = false;
+  g_screen.confirm_update = false;
   g_screen.confirm_for = target;
   // Arming with the check before it (controls.preflight, off by default): the server is asked what would leave the house blind or noisy, and the confirmation shows it. The person decides.
   const Context context = g_screen.context ? g_screen.context() : Context{};
@@ -197,9 +206,17 @@ void show_confirm(hmi::Mode target) {
 // Acknowledging every alarm: with the keypad (the PIN goes to the server with the order) or as a plain question.
 void show_confirm_ack(bool with_pin) {
   g_screen.confirm_ack = true;
+  g_screen.confirm_update = false;
   g_screen.ack_pin_asked = with_pin;
   g_screen.confirm_for = hmi::Mode::kUnknown;
   open_confirm("confirm_ack", with_pin);
+}
+void on_update(lv_event_t*) {
+  if (g_screen.newer.empty()) return;
+  g_screen.confirm_ack = false;
+  g_screen.confirm_update = true;
+  open_confirm("confirm_update", false);
+  lv_label_set_text(g_screen.confirm_text, (text_of("confirm_update") + "\n" + g_screen.newer).c_str());
 }
 void hide_confirm() { g_screen.pf_wanted = false; g_screen.pin.clear(); show_pin(); lv_obj_add_flag(g_screen.confirm, LV_OBJ_FLAG_HIDDEN); }
 
@@ -209,9 +226,13 @@ void on_arm(lv_event_t*) {
   show_confirm(snap.summary.mode == hmi::Mode::kArmed ? hmi::Mode::kDisarmed : hmi::Mode::kArmed);
 }
 void on_yes(lv_event_t*) {
-  if (g_screen.confirm_ack) server_link::request_acknowledge_all(g_screen.ack_pin_asked ? g_screen.pin.digits() : std::string());
+  if (g_screen.confirm_update) {
+    const Context context = g_screen.context ? g_screen.context() : Context{};
+    if (github_update::start_latest(context.board_id)) { g_screen.own_install = true; g_screen.install.started(esp_timer_get_time() / 1000); }
+  } else if (g_screen.confirm_ack) server_link::request_acknowledge_all(g_screen.ack_pin_asked ? g_screen.pin.digits() : std::string());
   else server_link::request_mode(g_screen.confirm_for, g_screen.confirm_for == hmi::Mode::kDisarmed ? g_screen.pin.digits() : std::string());
   g_screen.confirm_ack = false;
+  g_screen.confirm_update = false;
   hide_confirm();
 }
 // the keys of the keypad: a digit, 'C' to clear everything, '<' to erase the last one
@@ -369,6 +390,60 @@ void update_camera(const Context& context, const hmi::ViewModel& view) {
   g_screen.cam_have = true;
 }
 
+void restart_once(const Context& context) {
+  if (g_screen.restart_asked || !context.restart) return;
+  g_screen.restart_asked = true;
+  context.restart();
+}
+
+// The daily look for a newer release (system.update_check): the button of the header says which version, and a touch asks before installing it.
+void update_notice(const Context& context) {
+  const std::int64_t now = esp_timer_get_time() / 1000;
+  if (g_screen.look.due(context.update_check, !context.ip.empty(), now) && !github_update::start_check(context.board_id)) g_screen.look.not_started(now);
+  const github_update::CheckProgress check = github_update::check_progress();   // the web page's own look counts too
+  if (check.state == "done") {
+    g_screen.newer = check.result.update_available ? check.result.latest_version : std::string();
+    g_screen.look.answered(true, now);
+  } else if (check.state == "failed") {
+    g_screen.look.answered(false, now);
+  }
+  if (g_screen.newer.empty()) {
+    lv_obj_add_flag(g_screen.update_button, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    set_text(g_screen.update_label, text_of("update_button") + " " + g_screen.newer);
+    lv_obj_clear_flag(g_screen.update_button, LV_OBJ_FLAG_HIDDEN);
+  }
+}
+
+// An install of a new firmware covers the screen with how far it is, and wakes it: a person must not take a panel that is writing its flash for a frozen one (core/install_watch.hpp).
+void update_install(const Context& context) {
+  const github_update::Progress update = github_update::progress();
+  const hmi::InstallShown shown = g_screen.install.update(update.state, update.got, update.total, esp_timer_get_time() / 1000);
+  if (shown.restart) restart_once(context);
+  if (shown.phase == hmi::InstallPhase::kHidden) {
+    lv_obj_add_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
+    return;
+  }
+  const bool failed = shown.phase == hmi::InstallPhase::kFailed || shown.phase == hmi::InstallPhase::kStalled;
+  const char* title = shown.phase == hmi::InstallPhase::kVerify ? "ota_verify" : shown.phase == hmi::InstallPhase::kDone ? "ota_restarting" : failed ? "ota_failed" : "ota_title";
+  set_text(g_screen.ota_title, text_of(title));
+  lv_obj_set_style_text_color(g_screen.ota_title, lv_color_hex(failed ? kRed : kText), 0);
+  std::string note;
+  if (shown.phase == hmi::InstallPhase::kStalled) note = text_of("ota_stalled");
+  else if (shown.phase == hmi::InstallPhase::kFailed) note = text_of(hmi::install_reason_key(update.error)) + " (" + update.error + ")";
+  set_text(g_screen.ota_note, note);
+  set_text(g_screen.ota_figure, failed || shown.percent < 0 ? std::string() : std::to_string(shown.percent) + " %");
+  if (failed) {
+    lv_obj_add_flag(g_screen.ota_bar, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_bar_set_value(g_screen.ota_bar, shown.percent < 0 ? 0 : shown.percent, LV_ANIM_OFF);
+    lv_obj_clear_flag(g_screen.ota_bar, LV_OBJ_FLAG_HIDDEN);
+  }
+  lv_obj_clear_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
+  display::wake();
+  if (shown.phase == hmi::InstallPhase::kDone && g_screen.own_install) restart_once(context);   // an install from the web page is restarted by the web server
+}
+
 // Twice a second. What comes from the server is drawn from the block of core/view_model.hpp, and only when that block has changed since it was last drawn (or the language has): a
 // summary that did not change costs no copy of strings and no redraw. The clock, the voice assistant and the footer are looked at every time, and set only when their text changed.
 void refresh(lv_timer_t*) {
@@ -511,20 +586,8 @@ void refresh(lv_timer_t*) {
   set_text(g_screen.footer, footer);
 
 
-  // An install of a new firmware covers the screen with how far it is, and wakes it: a person must not take a panel that is writing its flash for a frozen one.
-  {
-    const github_update::Progress update = github_update::progress();
-    const bool installing = update.state == "downloading" || update.state == "verifying" || update.state == "done";
-    if (installing) {
-      const int percent = update.state != "downloading" ? 100 : update.total == 0 ? 0 : static_cast<int>(static_cast<std::uint64_t>(update.got) * 100U / update.total);
-      lv_bar_set_value(g_screen.ota_bar, percent, LV_ANIM_OFF);
-      lv_label_set_text(g_screen.ota_figure, ("OTA  " + std::to_string(percent) + " %").c_str());
-      lv_obj_clear_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
-      display::wake();
-    } else {
-      lv_obj_add_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
-    }
-  }
+  update_notice(context);
+  update_install(context);
 
   // the server paused the panel or put it in standby: a screen of its own says so (the panel stays connected and answers the server; it shows nothing else and takes no touch), and the bar of
   // "identify" blinks while the server asks the panel to show itself
@@ -567,6 +630,10 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_text_align(g_screen.battery, LV_TEXT_ALIGN_RIGHT, 0);
   lv_label_set_long_mode(g_screen.battery, LV_LABEL_LONG_DOT);
   lv_obj_align(g_screen.battery, LV_ALIGN_TOP_RIGHT, -20, 48);
+
+  // a newer release is out (hidden until one is known)
+  g_screen.update_button = make_button(screen_object, 150, 14, 240, 52, kCyan, on_update, &g_screen.update_label, Size::kSmall);
+  lv_obj_add_flag(g_screen.update_button, LV_OBJ_FLAG_HIDDEN);
 
   // the left column: the button, the nodes and the microphone
   lv_obj_t* left = make_panel(screen_object, 20, 92, 476, 420);
@@ -725,6 +792,10 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_border_width(g_screen.ota_cover, 0, 0);
   lv_obj_set_style_radius(g_screen.ota_cover, 0, 0);
   lv_obj_clear_flag(g_screen.ota_cover, LV_OBJ_FLAG_SCROLLABLE);
+  g_screen.ota_title = make_label(g_screen.ota_cover, Size::kNormal, kText);
+  lv_obj_set_width(g_screen.ota_title, 940);
+  lv_obj_set_style_text_align(g_screen.ota_title, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_align(g_screen.ota_title, LV_ALIGN_CENTER, 0, -130);
   g_screen.ota_figure = make_label(g_screen.ota_cover, Size::kLarge, kCyan);
   lv_obj_align(g_screen.ota_figure, LV_ALIGN_CENTER, 0, -50);
   g_screen.ota_bar = lv_bar_create(g_screen.ota_cover);
@@ -733,6 +804,11 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_bg_color(g_screen.ota_bar, lv_color_hex(kBorder), LV_PART_MAIN);
   lv_obj_set_style_bg_color(g_screen.ota_bar, lv_color_hex(kCyan), LV_PART_INDICATOR);
   lv_obj_align(g_screen.ota_bar, LV_ALIGN_CENTER, 0, 30);
+  g_screen.ota_note = make_label(g_screen.ota_cover, Size::kSmall, kAmber);
+  lv_obj_set_width(g_screen.ota_note, 860);
+  lv_label_set_long_mode(g_screen.ota_note, LV_LABEL_LONG_WRAP);
+  lv_obj_set_style_text_align(g_screen.ota_note, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_align(g_screen.ota_note, LV_ALIGN_CENTER, 0, 100);
   lv_obj_add_flag(g_screen.ota_cover, LV_OBJ_FLAG_HIDDEN);
 
   // the bar of "identify": blinks at the top of everything for the seconds the server asked (never a sound)
