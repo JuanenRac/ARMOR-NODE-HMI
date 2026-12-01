@@ -37,6 +37,7 @@
 #include "core/web_policy.hpp"
 #include "entropy.hpp"
 #include "event_store.hpp"
+#include "gateway_rescue.hpp"
 #include "github_update.hpp"
 #include "log_buffer.hpp"
 #include "mqtt_link.hpp"
@@ -456,7 +457,7 @@ esp_err_t put_config(httpd_req_t* r) {
       const json::Value* web = document.get("web");
       if (web != nullptr && web->is_object() && web->get("admin_sources") != nullptr) {
         const std::string wanted = web->string_or("admin_sources", "");
-        if (adminsrc::valid_list(wanted) && !adminsrc::allowed(source_of(r), wanted)) return send_error(r, 422, "would_lock_out");
+        if (adminsrc::valid_list(wanted) && !adminsrc::allowed(source_of(r), wanted) && !gatewayrescue::admits_source(source_of(r))) return send_error(r, 422, "would_lock_out");
       }
     }
   }
@@ -911,7 +912,7 @@ esp_err_t api_handler(httpd_req_t* r) {
     const auto source = source_of(r);
     bool allowed = false;
     store::with_settings([&](const config::Settings& s) { allowed = adminsrc::allowed(source, s.admin_sources); });
-    if (!allowed) return send_error(r, 403, "outside_network");
+    if (!allowed && !gatewayrescue::admits_source(source)) return send_error(r, 403, "outside_network");
   }
   if (method == HTTP_GET) {
     if (route == "session") return get_session(r);
