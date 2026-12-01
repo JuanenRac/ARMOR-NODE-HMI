@@ -80,6 +80,19 @@ def check_menu_split(table, problems):
             problems.append(f"{key} still sends the person to the Network page for something on the Configuration page")
 
 
+def check_zone_names(problems):
+    """Every zone the web panel offers has its short name for the header of the screen (core/zone_label.hpp)."""
+    app = (ROOT / "panel" / "app.js").read_text(encoding="utf-8")
+    start = app.find("const TIME_ZONES = [")
+    rules = re.findall(r'\["([^"]+)", "[^"]+"\]', app[start:app.find("];", start)])
+    header = (ROOT / "core" / "zone_label.hpp").read_text(encoding="utf-8")
+    if len(rules) < 20:
+        problems.append("the list of time zones of the panel was not found")
+    for rule in rules:
+        if f'{{"{rule}", "' not in header:
+            problems.append(f"the zone {rule} of the panel has no name in core/zone_label.hpp")
+
+
 def check_address_card(table, problems):
     """DHCP or a fixed address (with mask, gateway and DNS) is offered on every board, one with only Wi-Fi included: on the Network page and on the first screen."""
     app = (ROOT / "panel" / "app.js").read_text(encoding="utf-8")
@@ -143,6 +156,7 @@ def main():
     check_panel_features(table, problems)
     check_menu_split(table, problems)
     check_address_card(table, problems)
+    check_zone_names(problems)
     check_backup_switch(table, problems)
     if problems:
         print("PANEL_TEXT=FAIL")

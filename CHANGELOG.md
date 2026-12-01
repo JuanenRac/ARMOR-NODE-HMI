@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **A new look for the main screen:** the arm button, then a card each for the nodes, the energy and the voice assistant, with round icons, and the alarms in a card with a bell, like the solar screen of the family; the time zone (the cities) shows under the clock. Seen in the screen simulator; not tried on a board.
+
 - **The screen says when a newer version is out** (setting `system.update_check`, on by default): 90 seconds after the node has an address and then once a day it asks GitHub; a button in the header names the version, and a touch asks before installing it. Tested on a computer and in the screen simulator; not tried on a board.
 
 - **An install says what it is doing on the screen:** bar and percentage, then the check of what was received; one with no progress for 90 seconds is given up and the panel restarts with the version it has, and one that fails says why for 20 seconds. Not tried on a board.

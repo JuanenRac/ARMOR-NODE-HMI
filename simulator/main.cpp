@@ -125,6 +125,7 @@ bool take_language(const std::string& directory, const std::string& language) {
   g_context.language = language;
   g_context.version = "0.0.0";
   g_context.ip = "192.168.1.50";
+  g_context.time_zone = "CET-1CEST,M3.5.0,M10.5.0/3";
   g_context.voice_enabled = true;
   g_context.wake_name = "armor";
   const armor::hmi::ViewBoard board = sim::g_scene.board;   // the generation of the news goes on counting from one language to the next
@@ -143,7 +144,7 @@ bool take_language(const std::string& directory, const std::string& language) {
   advance(1200);
   ok = save(directory, language, "disarmed") && ok;
 
-  touch(257, 189);   // the button to arm: the screen asks first
+  touch(257, 177);   // the button to arm: the screen asks first
   advance(300);
   ok = save(directory, language, "confirm") && ok;
   touch(584 + 110, 376 + 55);   // "No"

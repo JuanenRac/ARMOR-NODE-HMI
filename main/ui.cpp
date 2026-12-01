@@ -32,6 +32,7 @@
 #include "core/pin_entry.hpp"
 #include "core/screen_text.hpp"
 #include "core/server_view.hpp"
+#include "core/zone_label.hpp"
 #include "core/view_model.hpp"
 #include "audio.hpp"
 #include "display.hpp"
@@ -61,7 +62,7 @@ constexpr std::uint32_t kOrderDoneShowMs = 4000;   // how long the footer says a
 enum class Size { kSmall, kNormal, kLarge };
 
 // the colours of the family: dark blue, cyan, green, amber, red
-constexpr std::uint32_t kBackground = 0x07111e, kPanel = 0x101d30, kBorder = 0x294965, kText = 0xedf7ff, kMuted = 0x91a8bd, kCyan = 0x38d4e6, kGreen = 0x43db9b, kAmber = 0xf3ba55, kRed = 0xee6b80;
+constexpr std::uint32_t kBackground = 0x07111e, kPanel = 0x101d30, kBorder = 0x294965, kOutline = 0x2a3b57, kText = 0xedf7ff, kMuted = 0x91a8bd, kCyan = 0x38d4e6, kGreen = 0x43db9b, kAmber = 0xf3ba55, kRed = 0xee6b80;
 
 struct Labelled {
   lv_obj_t* object = nullptr;
@@ -73,7 +74,7 @@ struct Screen {
   std::string language;                 // the language the fonts were last set for
   std::vector<Labelled> labels;
   lv_obj_t *battery = nullptr;   // the battery of the panel, under the clock (only while power.enabled and the gauge answered)
-  lv_obj_t *mode = nullptr, *link = nullptr, *clock = nullptr, *arm_button = nullptr, *arm_label = nullptr, *nodes = nullptr, *energy = nullptr, *mic_button = nullptr, *voice_label = nullptr;
+  lv_obj_t *mode = nullptr, *link = nullptr, *clock = nullptr, *zone = nullptr, *arm_button = nullptr, *arm_label = nullptr, *nodes = nullptr, *energy = nullptr, *mic_button = nullptr, *voice_label = nullptr;
   lv_obj_t *alarms_title = nullptr, *ack_button = nullptr, *ack_label = nullptr, *footer = nullptr, *version = nullptr, *none = nullptr;
   lv_obj_t* alarm_row[kAlarmRows] = {};
   lv_obj_t* alarm_dot[kAlarmRows] = {};
@@ -139,12 +140,47 @@ lv_obj_t* make_panel(lv_obj_t* parent, int x, int y, int w, int h) {
   lv_obj_set_pos(panel, x, y);
   lv_obj_set_size(panel, w, h);
   lv_obj_set_style_bg_color(panel, lv_color_hex(kPanel), 0);
-  lv_obj_set_style_border_color(panel, lv_color_hex(kBorder), 0);
+  lv_obj_set_style_border_color(panel, lv_color_hex(kOutline), 0);
   lv_obj_set_style_border_width(panel, 1, 0);
-  lv_obj_set_style_radius(panel, 14, 0);
+  lv_obj_set_style_radius(panel, 16, 0);
   lv_obj_set_style_pad_all(panel, 12, 0);
   lv_obj_clear_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
   return panel;
+}
+
+// A round badge with a symbol of the built-in font, tinted with the colour of what it stands for (the look of the solar screen of the family).
+lv_obj_t* make_badge(lv_obj_t* parent, int x, int y, int size, const char* symbol, std::uint32_t colour) {
+  lv_obj_t* object = lv_obj_create(parent);
+  lv_obj_remove_style_all(object);
+  lv_obj_set_pos(object, x, y);
+  lv_obj_set_size(object, size, size);
+  lv_obj_set_style_radius(object, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(object, lv_color_hex(colour), 0);
+  lv_obj_set_style_bg_opa(object, LV_OPA_20, 0);
+  lv_obj_clear_flag(object, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_t* icon = lv_label_create(object);
+  lv_obj_set_style_text_font(icon, &lv_font_montserrat_24, 0);
+  lv_obj_set_style_text_color(icon, lv_color_hex(colour), 0);
+  lv_label_set_text(icon, symbol);
+  lv_obj_center(icon);
+  return object;
+}
+
+// The sun has no symbol in the built-in font: a ring round a full core.
+lv_obj_t* make_sun_badge(lv_obj_t* parent, int x, int y, int size, std::uint32_t colour) {
+  lv_obj_t* object = make_badge(parent, x, y, size, "", colour);
+  const auto disc = [object, colour](int offset, int diameter, bool ring) {
+    lv_obj_t* part = lv_obj_create(object);
+    lv_obj_remove_style_all(part);
+    lv_obj_set_pos(part, offset, offset);
+    lv_obj_set_size(part, diameter, diameter);
+    lv_obj_set_style_radius(part, LV_RADIUS_CIRCLE, 0);
+    if (ring) { lv_obj_set_style_border_width(part, 2, 0); lv_obj_set_style_border_color(part, lv_color_hex(colour), 0); }
+    else { lv_obj_set_style_bg_color(part, lv_color_hex(colour), 0); lv_obj_set_style_bg_opa(part, LV_OPA_COVER, 0); }
+  };
+  disc(size / 4 - 2, size / 2 + 4, true);
+  disc(size * 3 / 8, size / 4, false);
+  return object;
 }
 
 lv_obj_t* make_button(lv_obj_t* parent, int x, int y, int w, int h, std::uint32_t colour, lv_event_cb_t callback, lv_obj_t** label_out, Size size = Size::kNormal) {
@@ -538,6 +574,7 @@ void refresh(lv_timer_t*) {
   char clock_text[16] = "";
   if (now > 1700000000) { std::tm local{}; localtime_r(&now, &local); std::snprintf(clock_text, sizeof clock_text, "%02d:%02d", local.tm_hour, local.tm_min); }
   set_text(g_screen.clock, clock_text);
+  set_text(g_screen.zone, clock_text[0] != '\0' ? hmi::zone_label(context.time_zone) : std::string());
 
   // the voice assistant
   if (!context.voice_enabled) {
@@ -624,41 +661,55 @@ void build(lv_obj_t* screen_object) {
   lv_label_set_long_mode(g_screen.link, LV_LABEL_LONG_DOT);
   lv_obj_set_width(g_screen.link, 310);
   g_screen.clock = make_label(screen_object, Size::kNormal, kText);
-  lv_obj_align(g_screen.clock, LV_ALIGN_TOP_RIGHT, -20, 18);
+  lv_obj_align(g_screen.clock, LV_ALIGN_TOP_RIGHT, -20, 6);
+  g_screen.zone = make_label(screen_object, Size::kSmall, kMuted);
+  lv_obj_set_width(g_screen.zone, 220);
+  lv_obj_set_style_text_align(g_screen.zone, LV_TEXT_ALIGN_RIGHT, 0);
+  lv_label_set_long_mode(g_screen.zone, LV_LABEL_LONG_DOT);
+  lv_obj_align(g_screen.zone, LV_ALIGN_TOP_RIGHT, -20, 40);
   g_screen.battery = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_set_width(g_screen.battery, 330);
   lv_obj_set_style_text_align(g_screen.battery, LV_TEXT_ALIGN_RIGHT, 0);
   lv_label_set_long_mode(g_screen.battery, LV_LABEL_LONG_DOT);
-  lv_obj_align(g_screen.battery, LV_ALIGN_TOP_RIGHT, -20, 48);
+  lv_obj_align(g_screen.battery, LV_ALIGN_TOP_RIGHT, -250, 48);
 
   // a newer release is out (hidden until one is known)
   g_screen.update_button = make_button(screen_object, 150, 14, 240, 52, kCyan, on_update, &g_screen.update_label, Size::kSmall);
   lv_obj_add_flag(g_screen.update_button, LV_OBJ_FLAG_HIDDEN);
 
-  // the left column: the button, the nodes and the microphone
-  lv_obj_t* left = make_panel(screen_object, 20, 92, 476, 420);
-  g_screen.arm_button = make_button(left, 0, 0, 450, 170, kBorder, on_arm, &g_screen.arm_label, Size::kLarge);
-  g_screen.nodes = make_label(left, Size::kNormal, kText);
-  lv_obj_set_pos(g_screen.nodes, 6, 190);
-  g_screen.energy = make_label(left, Size::kSmall, kText);
-  lv_obj_set_pos(g_screen.energy, 6, 226);
-  lv_obj_set_width(g_screen.energy, 440);
+  // the left column: the button, then a card each for the nodes, the energy and the voice assistant
+  g_screen.arm_button = make_button(screen_object, 20, 92, 476, 170, kBorder, on_arm, &g_screen.arm_label, Size::kLarge);
+  lv_obj_set_style_radius(g_screen.arm_button, 16, 0);
+  lv_obj_t* nodes_card = make_panel(screen_object, 20, 274, 476, 70);
+  lv_obj_set_style_pad_all(nodes_card, 0, 0);
+  make_badge(nodes_card, 12, 10, 48, LV_SYMBOL_LIST, kCyan);
+  g_screen.nodes = make_label(nodes_card, Size::kNormal, kText);
+  lv_obj_set_pos(g_screen.nodes, 74, 16);
+  lv_obj_t* energy_card = make_panel(screen_object, 20, 354, 476, 86);
+  lv_obj_set_style_pad_all(energy_card, 0, 0);
+  make_sun_badge(energy_card, 12, 16, 52, kAmber);
+  g_screen.energy = make_label(energy_card, Size::kSmall, kText);
+  lv_obj_set_pos(g_screen.energy, 76, 10);
+  lv_obj_set_width(g_screen.energy, 390);
   lv_label_set_long_mode(g_screen.energy, LV_LABEL_LONG_DOT);
-  g_screen.mic_button = make_button(left, 0, 286, 108, 108, kCyan, on_mic, nullptr, Size::kNormal);
+  lv_obj_t* voice_card = make_panel(screen_object, 20, 450, 476, 90);
+  lv_obj_set_style_pad_all(voice_card, 0, 0);
+  g_screen.mic_button = make_button(voice_card, 10, 9, 70, 70, kCyan, on_mic, nullptr, Size::kNormal);
   lv_obj_set_style_radius(g_screen.mic_button, LV_RADIUS_CIRCLE, 0);
   lv_obj_t* mic = lv_label_create(g_screen.mic_button);
   lv_label_set_text(mic, LV_SYMBOL_AUDIO);
   lv_obj_set_style_text_color(mic, lv_color_hex(0x06121c), 0);
   lv_obj_center(mic);
-  g_screen.voice_label = make_label(left, Size::kSmall, kMuted);
-  lv_obj_set_pos(g_screen.voice_label, 124, 308);
-  lv_obj_set_width(g_screen.voice_label, 320);
+  g_screen.voice_label = make_label(voice_card, Size::kSmall, kMuted);
+  lv_obj_set_pos(g_screen.voice_label, 96, 12);
+  lv_obj_set_width(g_screen.voice_label, 370);
   lv_label_set_long_mode(g_screen.voice_label, LV_LABEL_LONG_WRAP);
 
   // the right column: the alarms
-  lv_obj_t* right = make_panel(screen_object, 512, 92, 492, 420);
+  lv_obj_t* right = make_panel(screen_object, 512, 92, 492, 448);
+  make_badge(right, 0, -4, 40, LV_SYMBOL_BELL, kAmber);
   g_screen.alarms_title = make_label(right, Size::kNormal, kText);
-  lv_obj_set_pos(g_screen.alarms_title, 4, 0);
+  lv_obj_set_pos(g_screen.alarms_title, 52, 0);
   g_screen.none = make_label(right, Size::kNormal, kGreen);
   lv_label_set_text(g_screen.none, "");
   lv_obj_align(g_screen.none, LV_ALIGN_CENTER, 0, -10);
@@ -681,7 +732,7 @@ void build(lv_obj_t* screen_object) {
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     g_screen.alarm_row[i] = row; g_screen.alarm_dot[i] = dot; g_screen.alarm_text[i] = label;
   }
-  g_screen.ack_button = make_button(right, 0, 340, 466, 54, kAmber, on_ack, &g_screen.ack_label, Size::kSmall);
+  g_screen.ack_button = make_button(right, 0, 368, 466, 54, kAmber, on_ack, &g_screen.ack_label, Size::kSmall);
   g_screen.cam_button = make_button(right, 340, 0, 126, 38, kCyan, on_camera_open, &g_screen.cam_button_label, Size::kSmall);   // offered only when camera.enabled is on
   lv_obj_add_flag(g_screen.cam_button, LV_OBJ_FLAG_HIDDEN);
 
