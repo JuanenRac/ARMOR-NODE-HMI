@@ -26,7 +26,7 @@
 namespace armor::ui_network {
 namespace {
 constexpr std::uint32_t kBackground = 0x07111e, kPanel = 0x101d30, kBorder = 0x294965, kText = 0xedf7ff, kMuted = 0x91a8bd, kCyan = 0x38d4e6, kGreen = 0x43db9b, kAmber = 0xf3ba55, kDark = 0x06121c;
-constexpr int kWidth = 1024, kHeight = 600, kKeyboardHeight = 260;
+constexpr int kWidth = 1024, kKeyboardHeight = 260;
 
 enum class View { kNone, kSignIn, kForm };
 
