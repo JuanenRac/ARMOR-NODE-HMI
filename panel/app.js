@@ -246,6 +246,7 @@ const PAGES = [
   { id: "network", icon: "⇄", label: "navNetwork", group: "navNetwork" },
   { id: "wifi", icon: "◌", label: "navWifi", group: "navNetwork" },
   { id: "broker", icon: "⌁", label: "navBroker", group: "navNetwork" },
+  { id: "setup", icon: "⚙", label: "navSetup", group: "navSetup" },
   { id: "users", icon: "☺", label: "navUsers", group: "navSystem" },
   { id: "update", icon: "⟳", label: "navUpdate", group: "navSystem" },
   { id: "help", icon: "?", label: "navHelp", group: "navSystem" },
@@ -342,7 +343,13 @@ function networkPage() {
     card(t("webTitle"), field("webMode", "web.mode", { type: "select", options: [["both", t("webBoth")], ["https", t("webHttps")], ["http", t("webHttp")]] }),
       field("adminSources", "web.admin_sources", { hint: t("adminSourcesHint") }),
       S.status && S.status.web ? el("p", { class: "muted" }, t(S.status.web.https ? "webRunning" : "webNotRunning")) : null,
-      S.status && S.status.web && S.status.web.cert_sha256 ? el("p", { class: "muted mono" }, t("webFingerprint") + ": " + S.status.web.cert_sha256) : null, note(t("webNote"), "info")),
+      S.status && S.status.web && S.status.web.cert_sha256 ? el("p", { class: "muted mono" }, t("webFingerprint") + ": " + S.status.web.cert_sha256) : null, note(t("webNote"), "info")));
+}
+
+// What is not the network: the clock, Bluetooth, the periodic restart, the security of the node and the backup of the settings.
+function setupPage() {
+  const cfg = S.cfg;
+  return el("div", { class: "grid wide" },
     card(t("clockTitle"),
       field("timeZone", "time.zone", { type: "select", options: TIME_ZONES.some(z => z[0] === S.cfg.time.zone) ? TIME_ZONES.map(z => z) : [[S.cfg.time.zone, S.cfg.time.zone]].concat(TIME_ZONES) }),
       field("ntpEnabled", "time.ntp_enabled", { type: "checkbox", rerender: true }),
@@ -636,7 +643,7 @@ function aboutPage() {
       el("p", { class: "muted mono" }, "github.com/JuanenRac/ARMOR-NODE-HMI")));
 }
 
-const HELP_TOPICS = ["overview", "server", "screen", "voice", "network", "wifi", "broker", "users", "update"];
+const HELP_TOPICS = ["overview", "server", "screen", "voice", "network", "setup", "wifi", "broker", "users", "update"];
 let helpTopic = "overview";
 function helpPage() {
   const paragraphs = t("help_" + helpTopic + "_text").split("\n\n");
@@ -840,6 +847,7 @@ function render(full = true) {
   let content;
   switch (S.page) {
     case "network": content = networkPage(); break;
+    case "setup": content = setupPage(); break;
     case "wifi": content = wifiPage(); break;
     case "broker": content = brokerPage(); break;
     case "server": content = serverPage(); break;
@@ -877,47 +885,52 @@ const REMEMBER_USER_KEY = "armor_remember_user";
 function rememberedUser() { try { return localStorage.getItem(REMEMBER_USER_KEY) || ""; } catch (error) { return ""; } }
 function rememberUserName(on, user) { try { if (on && user) localStorage.setItem(REMEMBER_USER_KEY, user); else localStorage.removeItem(REMEMBER_USER_KEY); } catch (error) { /* storage may be blocked: the panel works without it */ } }
 
+// What is typed on the sign-in and set-up screens lives outside the screens: choosing another language draws them again, and nothing typed may be lost.
+// It is only in memory, and it is emptied as soon as the node has taken it.
+const LOGIN = { user: null, password: "", remember: false, keepUser: false };
+const SETUP = { code: "", user: "admin", password: "", language: "", wifi_ssid: "", wifi_password: "" };
+
 function loginScreen() {
-  const form = { user: rememberedUser(), password: "", remember: false };
-  let keepUser = form.user !== "";
+  if (LOGIN.user === null) { LOGIN.user = rememberedUser(); LOGIN.keepUser = LOGIN.user !== ""; }
+  const form = LOGIN;
   const message = el("p", { class: "err" });
   const submit = async e => {
     e.preventDefault();
-    const r = await api("POST", "login", form);
-    if (r.ok) { rememberUserName(keepUser, form.user.trim()); await start(); return; }
+    const r = await api("POST", "login", { user: form.user, password: form.password, remember: form.remember });
+    if (r.ok) { rememberUserName(form.keepUser, form.user.trim()); form.user = null; form.password = ""; form.remember = false; await start(); return; }
     message.textContent = r.data.error === "too_many_attempts" && r.data.wait_s ? errorText("too_many_attempts") + " (" + r.data.wait_s + " s)" : errorText(r.data.error);
   };
   return el("div", { class: "center" }, el("form", { class: "login", id: "login-form", name: "login", method: "post", action: "#", onsubmit: submit },
     el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("signIn")),
     el("label", { class: "field" }, el("span", {}, t("user")), el("input", { id: "login-user", name: "username", value: form.user, autocomplete: "username", autocapitalize: "none", spellcheck: false, autofocus: true, required: true, oninput: e => { form.user = e.target.value; } })),
-    passwordField("password", { id: "login-password", name: "password", autocomplete: "current-password", required: true, oninput: e => { form.password = e.target.value; } }),
-    el("label", { class: "check" }, el("input", { type: "checkbox", id: "login-remember-user", name: "remember_user", checked: keepUser, onchange: e => { keepUser = e.target.checked; if (!keepUser) rememberUserName(false, ""); } }), t("rememberUser")),
-    el("label", { class: "check" }, el("input", { type: "checkbox", id: "login-remember", name: "remember", onchange: e => { form.remember = e.target.checked; } }), t("rememberMe")),
+    passwordField("password", { id: "login-password", name: "password", value: form.password, autocomplete: "current-password", required: true, oninput: e => { form.password = e.target.value; } }),
+    el("label", { class: "check" }, el("input", { type: "checkbox", id: "login-remember-user", name: "remember_user", checked: form.keepUser, onchange: e => { form.keepUser = e.target.checked; if (!form.keepUser) rememberUserName(false, ""); } }), t("rememberUser")),
+    el("label", { class: "check" }, el("input", { type: "checkbox", id: "login-remember", name: "remember", checked: form.remember, onchange: e => { form.remember = e.target.checked; } }), t("rememberMe")),
     el("small", { class: "muted" }, t("loginNote")),
     message, el("button", { class: "b primary", type: "submit" }, t("signIn")), langPicker()));
 }
 
 function setupScreen() {
-  const form = { code: "", user: "admin", password: "", language: LANGS[lang][0], wifi_ssid: "", wifi_password: "" };
+  const form = SETUP;
   const message = el("p", { class: "err" });
   const submit = async e => {
     e.preventDefault();
     form.language = LANGS[lang][0];
     const r = await api("POST", "setup", form);
-    if (r.ok) { S.rebooting = true; render(); setTimeout(() => { const wait = async () => { const q = await api("GET", "session"); if (q.ok) location.reload(); else setTimeout(wait, 2000); }; wait(); }, 6000); return; }
+    if (r.ok) { form.password = ""; form.wifi_password = ""; S.rebooting = true; render(); setTimeout(() => { const wait = async () => { const q = await api("GET", "session"); if (q.ok) location.reload(); else setTimeout(wait, 2000); }; wait(); }, 6000); return; }
     message.textContent = errorText(r.data.error);
   };
   return el("div", { class: "center" }, el("form", { class: "login", onsubmit: submit },
     el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
     el("p", { class: "muted" }, t("setupIntro")), S.session.setup_ssid ? el("p", { class: "hint" }, t("setupWifi") + ": " + S.session.setup_ssid) : null,
     S.session.mac ? el("p", { class: "hint mono" }, t("mac") + ": " + S.session.mac) : null,
-    el("label", { class: "field" }, el("span", {}, t("setupCode")), el("input", { autocomplete: "off", autocapitalize: "characters", oninput: e => { form.code = e.target.value.trim().toUpperCase(); } })),
-    el("label", { class: "field" }, el("span", {}, t("adminName")), el("input", { id: "setup-user", name: "username", value: "admin", autocomplete: "username", oninput: e => { form.user = e.target.value; } })),
-    passwordField("newPassword", { id: "setup-password", name: "password", autocomplete: "new-password", oninput: e => { form.password = e.target.value; } }),
+    el("label", { class: "field" }, el("span", {}, t("setupCode")), el("input", { id: "setup-code", value: form.code, autocomplete: "off", autocapitalize: "characters", oninput: e => { form.code = e.target.value.trim().toUpperCase(); } })),
+    el("label", { class: "field" }, el("span", {}, t("adminName")), el("input", { id: "setup-user", name: "username", value: form.user, autocomplete: "username", oninput: e => { form.user = e.target.value; } })),
+    passwordField("newPassword", { id: "setup-password", name: "password", value: form.password, autocomplete: "new-password", oninput: e => { form.password = e.target.value; } }),
     ...([
       el("h3", {}, t(hasEthernet() ? "setupWifiOptionalTitle" : "setupWifiTitle")), el("p", { class: "hint" }, t(hasEthernet() ? "setupWifiOptionalHelp" : "setupWifiHelp")),
-      el("label", { class: "field" }, el("span", {}, t("ssid")), el("input", { autocomplete: "off", maxLength: 32, oninput: e => { form.wifi_ssid = e.target.value; } })),
-      passwordField("wifiPassword", { autocomplete: "off", oninput: e => { form.wifi_password = e.target.value; } })]),
+      el("label", { class: "field" }, el("span", {}, t("ssid")), el("input", { id: "setup-ssid", value: form.wifi_ssid, autocomplete: "off", maxLength: 32, oninput: e => { form.wifi_ssid = e.target.value; } })),
+      passwordField("wifiPassword", { id: "setup-wifi-password", value: form.wifi_password, autocomplete: "off", oninput: e => { form.wifi_password = e.target.value; } })]),
     message, el("button", { class: "b primary", type: "submit" }, t("createAdmin")), langPicker()));
 }
 
