@@ -4,7 +4,7 @@
   "name": "ARMOR-NODE-HMI",
   "version": "0.5.3",
   "role": "Touch panel: shows the state of the system on a wall screen, arms, disarms and acknowledges from there, and is where the voice assistant will live",
-  "stack": "C++17 (host-tested core); ESP-IDF firmware for the ESP32-S3 with LVGL, with its web page",
+  "stack": "C++17 (host-tested core); ESP-IDF firmware for the ESP32-P4 with LVGL, with its web page",
   "technologies": [
     "C++17",
     "ESP-IDF",
@@ -12,12 +12,12 @@
     "I2S",
     "MQTT"
   ],
-  "deployment_target": "Waveshare ESP32-S3-Touch-LCD-7C-BOX (the firmware has built once with ESP-IDF 5.5.5 and has never run on the board)",
+  "deployment_target": "Guition JC1060P470C (ESP32-P4 with ESP32-C6, 7-inch 1024x600); the firmware is built by GitHub Actions and has never run on the board",
   "maturity": "functional",
   "evidence": "simulator",
   "family": "Clients",
   "parent": "ARMOR-SERVER",
   "build": "cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir build/host",
-  "notes": "The settings, what the panel knows of the server (the summary, the frames of its live channel, the state of the link and when what it shows is old), the voice conversation and its binary request, the pins of the board and the words of the screen in eight languages, and the glyphs of its fonts, are tested on a computer (30,783 checks in fourteen test programs, all passing), and the web page is tested in a real browser against a stand-in of the panel. The firmware (the screen, the touch, the sound and the link to ARMOR-SERVER, on top of the node firmware the family shares) has been built once with ESP-IDF 5.5.5 (not by the continuous integration) and has never run on a board: it is written from Waveshare's examples for this family of boards. There is no wake word (it is push to talk) and the speech service the assistant talks to (ARMOR-VOICE-AI, through the server) has not been tried with a real panel.",
+  "notes": "The settings, what the panel knows of the server (the summary, the frames of its live channel, the state of the link and when what it shows is old), the voice conversation and its binary request, the pins of the board and the words of the screen in eight languages, and the glyphs of its fonts, are tested on a computer (30,783 checks in fourteen test programs, all passing), and the web page is tested in a real browser against a stand-in of the panel. The firmware (the screen, the touch, the sound, the cable and Wi-Fi network and the link to ARMOR-SERVER, on top of the node firmware the family shares) compiles in GitHub Actions for the ESP32-P4 and has never run on a board: the screen, touch and radio code is the one of the solar screen of the family, the sound, cable and clock code follow the maker's documents. There is no Bluetooth set-up and no battery reading on this board, no wake word (it is push to talk) and the speech service the assistant talks to (ARMOR-VOICE-AI, through the server) has not been tried with a real panel.",
   "native_version": "0.5.3"
 }

@@ -4,7 +4,7 @@
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 # Started by hand only (workflow_dispatch). It builds simulator/ (main/ui.cpp, the real screen, with LVGL 9 on a computer and stand-ins for the server link, the battery gauge, the
-# voice assistant and the display driver), draws the 800x480 screen in the eight languages in six scenes (set-up, disarmed, the question before arming, armed, alarms and a paused
+# voice assistant and the display driver), draws the 1024x600 screen in the eight languages in six scenes (set-up, disarmed, the question before arming, armed, alarms and a paused
 # panel), turns the pictures into 128-colour PNG files of at most 400 KiB and keeps them as an artifact for two weeks. Evidence: simulator. It publishes and signs nothing.
 
 name: Screen pictures (simulator)

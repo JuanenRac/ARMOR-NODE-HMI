@@ -1,11 +1,13 @@
 # ARMOR-NODE-HMI defaults. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #
-# The board is the Waveshare ESP32-S3-Touch-LCD-7C-BOX: 32 MB of flash, 16 MB of octal PSRAM, a 7-inch RGB screen, a USB-C socket on the chip's native USB (the log comes out of
-# it and it is the one used to flash). Waveshare's own example for this board family uses quad flash at 80 MHz and octal PSRAM at 80 MHz; if the module of a board turns out to
-# have an octal flash, change CONFIG_ESPTOOLPY_FLASHMODE_QIO to CONFIG_ESPTOOLPY_OCT_FLASH (the bootloader says so on the console when it cannot read the flash).
-CONFIG_IDF_TARGET="esp32s3"
-CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
-CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# The board is the Guition JC1060P470C: ESP32-P4 with 16 MB of flash and 32 MB of PSRAM, a 7-inch 1024 x 600 MIPI-DSI screen, Ethernet (IP101) and an ESP32-C6 for the Wi-Fi.
+# Nothing here is verified on a board. The chip: revision 3.x here; revision 1.x is not compatible with it and has its own image (variants/rev1).
+CONFIG_IDF_TARGET="esp32p4"
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n
+CONFIG_ESP32P4_REV_MIN_300=y
+# the log leaves by the serial port (UART0) and also by the USB of the chip, so that whichever socket is used shows it
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_ESP_TASK_WDT_EN=y
 CONFIG_FREERTOS_HZ=1000
@@ -14,18 +16,22 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 # Two application slots for over-the-air updates (partitions.csv); the boot loader goes back to the previous image when a new one does not confirm itself.
 CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
 CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
-CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+# the second boot loader of the chip revision 3.x does not fit before the usual place of the table
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
-# 16 MB of octal PSRAM hold the two frame buffers of the screen (2 x 750 KB) and the audio. A board whose PSRAM does not answer still starts (without a screen).
+# 32 MB of PSRAM hold the frame buffer of the screen and the audio. A board whose PSRAM does not answer still starts (without a screen).
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
 CONFIG_SPIRAM=y
-CONFIG_SPIRAM_MODE_OCT=y
-CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_SPEED_200M=y
 CONFIG_SPIRAM_IGNORE_NOTFOUND=y
 CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
 # A request of up to 4096 bytes goes to the internal memory first (sockets, the rings of the UARTs, the small objects of the drivers), a bigger one to the external RAM first (the strings, vectors and
 # JSON texts of the panel, which the stock 16384 kept in the internal memory); either falls back to the other kind when the first is full. 32 KB of the internal memory stay for what must be
 # there (DMA buffers, the stack of a new task) and for nothing else: a normal request reaches them only when everything else is gone.
@@ -33,11 +39,6 @@ CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
 CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
 # A task may have its stack in the external RAM (xTaskCreateStatic): main/psram_mem.hpp says which ones may, and none that touches the flash does.
 CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y
-CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y
-CONFIG_SPIRAM_RODATA=y
-CONFIG_IDF_EXPERIMENTAL_FEATURES=y
-CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
-CONFIG_ESP32S3_DATA_CACHE_64KB=y
 
 CONFIG_LWIP_MAX_SOCKETS=16
 # The default (512 bytes) is too small for a real browser's request headers (cookies, Sec-CH-UA client hints, Accept-*):
@@ -73,23 +74,12 @@ CONFIG_LV_COLOR_DEPTH_16=y
 # LVGL 9 has no LV_MEM_CUSTOM: the pool is moved to the C allocator (the external RAM takes the large blocks) instead of the 64 KB pool inside the internal RAM.
 CONFIG_LV_USE_CLIB_MALLOC=y
 CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_24=y
 CONFIG_LV_USE_SYSMON=n
 CONFIG_LV_USE_PERF_MONITOR=n
 
-# Bluetooth Low Energy (NimBLE) is only the peripheral side, for configuring the panel from a phone (docs/BLE_PROVISIONING.md); it is started only when the settings say so.
-CONFIG_BT_ENABLED=y
-CONFIG_BT_NIMBLE_ENABLED=y
-CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
-CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
-CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
-CONFIG_BT_NIMBLE_NVS_PERSIST=n
-CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
-
-# The memory of Bluetooth. The host stack (its buffers, the attribute tables) goes to the external RAM: with it in the internal memory a node in mode "setup" ran out of internal memory (a task that
-# did not start, the encryption that failed to allocate). The controller keeps its buffers in the internal memory (the radio needs them there), so it is given only the activities it uses: one
-# advertisement and one connection, and a spare. A cached sdkconfig keeps an older value of these: delete the .compile cache before building (tools/check_sdkconfig.py compares the result).
-CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
-CONFIG_BT_CTRL_BLE_MAX_ACT=3
+# No Bluetooth in this version (the chip has no radio of its own; main/ble_provision.cpp says so).
+CONFIG_BT_ENABLED=n
 
 # The task list of the panel and the early warning of a task running out of stack need the kernel's trace facility; a crash leaves its core dump in the partition made for it.
 CONFIG_FREERTOS_USE_TRACE_FACILITY=y
@@ -97,7 +87,8 @@ CONFIG_FREERTOS_USE_TRACE_FACILITY=y
 # image downloaded by an administrator (main/node_diag.cpp). Up to 32 tasks are saved. The partition is 128 KB in the tables of the repository; a node whose table is the older 64 KB one
 # (flashed by cable before this) may find a long dump does not fit, which the health report then shows as a node with no dump.
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
-CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+# the raw form: the summary the panel shows for the ELF form is written for the other family of processors; the dump can still be downloaded
+CONFIG_ESP_COREDUMP_DATA_FORMAT_BIN=y
 CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y
 CONFIG_ESP_COREDUMP_MAX_TASKS_NUM=32
 # The picture of a camera on demand (camera.enabled): the small baseline-JPEG decoder of LVGL reads it from memory.

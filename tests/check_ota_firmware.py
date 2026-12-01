@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ARMOR-NODE-HMI - guard on the firmware upload of the panel's server. Nothing is compiled or flashed: main/web_server.cpp and the files of the boards are read, and this fails when
-#   1. the node has more than one board (the other four nodes run one project on two boards and carry a mark of the board inside every image; this one has one board, lcd7box, and
+#   1. the node has more than one board (the other four nodes run one project on two boards and carry a mark of the board inside every image; this one has one board profile, jc1060 (the revisions of its chip are told apart by the image header that esp_ota checks), and
 #      checks the name of the project instead: a second board would make that check not enough, and then the mark of core/image_board.hpp has to be ported);
 #   2. the upload does not answer 422 "wrong_firmware" for an image of another node before esp_ota_set_boot_partition(target);
 #   3. the switch to the other slot does not look at the project of that slot before esp_ota_set_boot_partition(other);

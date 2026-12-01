@@ -75,7 +75,7 @@ try {
   // the overview shows what the screen shows
   let text = await bodyText();
   check("the overview says the link is up and the system armed", /connected to the server/i.test(text) && /armed/i.test(text) && /3 \/ 4/.test(text), text.slice(0, 300));
-  check("the overview shows the board", /Touch-LCD-7C-BOX/.test(text));
+  check("the overview shows the board", /JC1060P470C/.test(text));
   await shot("overview.png");
 
   // every page, in every language, without a script error

@@ -472,7 +472,7 @@
           }
         },
         {
-          "name": "sdkconfig.board.lcd7box",
+          "name": "sdkconfig.board.jc1060",
           "desc": {
             "en": "the settings of one board",
             "es": "los ajustes de una placa",
@@ -482,6 +482,32 @@
             "ja": "基板ごとの設定",
             "zh": "某块电路板的设置",
             "pt": "as definições de uma placa"
+          }
+        },
+        {
+          "name": "components/",
+          "desc": {
+            "en": "the board of the screen",
+            "es": "la placa de la pantalla",
+            "de": "die Bildschirmplatine",
+            "fr": "la carte de l'écran",
+            "it": "la scheda dello schermo",
+            "ja": "画面のボード",
+            "zh": "屏幕板级代码",
+            "pt": "a placa do ecrã"
+          }
+        },
+        {
+          "name": "variants/",
+          "desc": {
+            "en": "extra image settings",
+            "es": "ajustes de otra imagen",
+            "de": "weitere Image-Optionen",
+            "fr": "autres réglages d'image",
+            "it": "altre impostazioni",
+            "ja": "追加のイメージ設定",
+            "zh": "镜像附加设置",
+            "pt": "outras definições"
           }
         },
         {
@@ -495,19 +521,6 @@
             "ja": "ノードファイルの例（本物はバージョン管理しません）",
             "zh": "节点文件示例（真实文件不纳入版本管理）",
             "pt": "exemplo do ficheiro do nó (os verdadeiros não são versionados)"
-          }
-        },
-        {
-          "name": "dependencies.lock",
-          "desc": {
-            "en": "the pinned versions of the ESP-IDF components",
-            "es": "las versiones fijadas de los componentes de ESP-IDF",
-            "de": "die festgelegten Versionen der ESP-IDF-Komponenten",
-            "fr": "les versions épinglées des composants ESP-IDF",
-            "it": "le versioni fissate dei componenti ESP-IDF",
-            "ja": "ESP-IDF コンポーネントの固定バージョン",
-            "zh": "ESP-IDF 组件的固定版本",
-            "pt": "as versões fixadas dos componentes ESP-IDF"
           }
         },
         {

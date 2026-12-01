@@ -15,21 +15,21 @@
   <a href="README_por.md">🇵🇹 Português</a>
 </p>
 
-### Le panneau tactile de la maison : un écran de 7 pouces au mur qui montre l'état du système, l'arme et le désarme et acquitte les alarmes, avec un micro et un haut-parleur pour l'assistant vocal à venir (un nœud de la famille sur l'ESP32-S3-Touch-LCD-7C-BOX, avec sa propre page web de réglages)
+### Le panneau tactile de la maison : un écran de 7 pouces au mur qui montre l'état du système, l'arme et le désarme et acquitte les alarmes, avec un micro et un haut-parleur pour l'assistant vocal à venir (un nœud de la famille sur l'Guition JC1060P470C, avec sa propre page web de réglages)
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 ou ultérieure">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Langage">
-  <img src="https://img.shields.io/badge/Board-ESP32--S3--Touch--LCD--7C--BOX-e7352c.svg" alt="Board">
+  <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-39%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-40%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.5.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturité">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui ne dépend pas de la carte est réel et testé sur un ordinateur (les réglages, ce que le panneau sait du serveur et quand cela est périmé, l'alarme de contrainte qui n'est jamais affichée, la conversation vocale et la longue réponse du service vocal, les broches de la carte, les textes de l'écran en huit langues et les glyphes de ses polices, les contrôles de version et de signature : 102,399 vérifications en 39 programmes de test), de même que la page web (exécutée contre un substitut dans un vrai navigateur). **Le firmware a été compilé une fois (ESP-IDF 5.5.5, non vérifié par l'intégration continue) et n'a jamais tourné sur une carte :** l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les exemples de Waveshare pour cette famille de cartes et attendent leur première mise sous tension. Le service vocal (ARMOR-VOICE-AI) répond aux requêtes de ce panneau ; il n'y a pas de mot d'activation : c'est appuyer pour parler.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui ne dépend pas de la carte est réel et testé sur un ordinateur (les réglages, ce que le panneau sait du serveur et quand cela est périmé, l'alarme de contrainte qui n'est jamais affichée, la conversation vocale et la longue réponse du service vocal, les broches de la carte, les textes de l'écran en huit langues et les glyphes de ses polices, les contrôles de version et de signature : 102,399 vérifications en 40 programmes de test), de même que la page web (exécutée contre un substitut dans un vrai navigateur). **Le firmware a été compilé une fois (ESP-IDF 5.5.5, non vérifié par l'intégration continue) et n'a jamais tourné sur une carte :** l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant pour cette famille de cartes et attendent leur première mise sous tension. Le service vocal (ARMOR-VOICE-AI) répond aux requêtes de ce panneau ; il n'y a pas de mot d'activation : c'est appuyer pour parler.
 
 ---
 
@@ -40,10 +40,10 @@
 | Version | `0.5.3` |
 | Maturité | Fonctionnel |
 | Rôle | Panneau tactile mural pour ARMOR-SERVER (famille : Clients, parent : ARMOR-SERVER) |
-| Technologie | C++17, ESP-IDF 5.5.5, LVGL, ESP32-S3 |
-| Tests | 39 programmes hôte et 9 contrôles Python (`ctest`) |
-| Carte | Waveshare ESP32-S3-Touch-LCD-7C-BOX (800x480, GT911) |
-| Fonctionne sur | Une Waveshare ESP32-S3-Touch-LCD-7C-BOX ; tests sur hôte sur n'importe quel ordinateur |
+| Technologie | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
+| Tests | 40 programmes hôte et 8 contrôles Python (`ctest`) |
+| Carte | Guition JC1060P470C (1024x600, GT911) |
+| Fonctionne sur | Une Guition JC1060P470C ; tests sur hôte sur n'importe quel ordinateur |
 | Sur matériel réel | Aucun pour l'instant : le firmware se compile (ESP-IDF 5.5.5, non vérifié par la CI) mais n'a pas tourné sur la carte |
 | Licence | GPL-3.0-or-later |
 
@@ -57,10 +57,10 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
-| Logiciel | 🟠 | Le firmware compile (ESP-IDF 5.5.5), mais la compilation n'est pas contrôlée par l'intégration continue et il n'a jamais tourné sur une carte. |
-| Tests | 🟢 | 102 399 vérifications dans 39 programmes d'hôte réussissent (`ctest`) : les réglages, ce que le panneau sait du serveur et quand c'est périmé, l'alarme sous contrainte qui n'est jamais affichée, l'échange vocal, les broches, les textes de l'écran en huit langues et les glyphes de ses polices. |
+| Logiciel | 🟠 | Le firmware compile pour l'ESP32-P4 dans GitHub Actions et n'a jamais tourné sur une carte. |
+| Tests | 🟢 | 102 399 vérifications dans 40 programmes d'hôte réussissent (`ctest`) : les réglages, ce que le panneau sait du serveur et quand c'est périmé, l'alarme sous contrainte qui n'est jamais affichée, l'échange vocal, les broches, les textes de l'écran en huit langues et les glyphes de ses polices. |
 | Protocoles et données | 🟡 | L'échange avec le serveur et avec le service vocal ARMOR-VOICE-AI est testé contre des simulations ; c'est du push-to-talk, plus un mot d'activation facultatif (désactivé par défaut) testé seulement contre des simulations, et le nombre du défi vocal s'affiche à l'écran. |
-| Interface | 🟠 | La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les exemples de Waveshare et attendent leur première mise sous tension. |
+| Interface | 🟠 | La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et attendent leur première mise sous tension. |
 | Matériel | 🔴 | Le firmware n'a pas tourné sur la carte : rien n'a encore tourné sur de vrais équipements. |
 | Sécurité | 🟠 | Le code de configuration, la limite de connexions, le PIN Bluetooth, la gestion de la contrainte et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante. |
 | Mises à jour | 🟠 | Les contrôles de hash et de signature réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte. |
@@ -70,10 +70,10 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 ## 🎯 Présentation
 
 * **Un client d'ARMOR-SERVER, comme l'application Android :** il se connecte avec un utilisateur qu'un administrateur a créé pour lui, demande `GET /api/v1/panel/summary` (quelques centaines d'octets : le mode, les nœuds en ligne et les alarmes qui demandent une personne) toutes les quelques secondes et, quand la personne touche le bouton et confirme, arme, désarme ou acquitte. Si le serveur ne répond plus, l'écran dit que ce qu'il montre est ancien et le bouton est désactivé. Il écoute le canal en direct du serveur (un WebSocket) pour qu'un changement s'affiche aussitôt, et interroge comme avant quand le canal est absent, silencieux ou désactivé.
-* **L'écran (800x480, LVGL) :** le mode dans la couleur de la pire alarme que personne n'a vue, un grand bouton armer/désarmer avec une question d'abord, les nœuds en ligne, les alarmes (les non vues d'abord), une nuit qui l'atténue, une veille après un temps sans toucher, un son et un réveil à l'arrivée d'une nouvelle alarme, et huit langues avec accents, japonais et chinois dessinés avec des polices générées pour exactement les caractères utilisés.
+* **L'écran (1024x600, LVGL) :** le mode dans la couleur de la pire alarme que personne n'a vue, un grand bouton armer/désarmer avec une question d'abord, les nœuds en ligne, les alarmes (les non vues d'abord), une nuit qui l'atténue, une veille après un temps sans toucher, un son et un réveil à l'arrivée d'une nouvelle alarme, et huit langues avec accents, japonais et chinois dessinés avec des polices générées pour exactement les caractères utilisés.
 * **Un nœud comme les autres :** le même stockage de réglages, Wi-Fi, page web en huit langues, configuration Bluetooth depuis le téléphone, mise à jour du firmware avec retour arrière et HTTPS comme ARMOR-NODE-RADAR, ARMOR-NODE-SOLAR et ARMOR-NODE-ELECTRICAL (ils partagent `ARMOR-COMMON/firmware_base`), plus des pages pour le serveur, l'écran, le son et la voix ; il signale son existence à Studio par MQTT pour que Studio le liste avec sa page.
 * **L'assistant vocal, appuyer pour parler :** un toucher ouvre le micro, le son part seulement vers le service vocal dont l'adresse est dans les réglages (désactivé par défaut), la réponse est affichée et dite ; l'ordre des étapes, les limites de temps et ce que fait un toucher sont une machine à états testée, et le panneau n'exécute aucune commande de lui-même ([le contrat](docs/VOICE.md)). L'enregistrement part en octets dans une requête binaire et la réponse parlée revient en octets ; à un serveur qui ne l'accepte pas, on envoie l'ancienne requête.
-* **La carte :** Waveshare ESP32-S3-Touch-LCD-7C-BOX (32 Mo de flash, 16 Mo de PSRAM, écran RGB de 7 pouces avec tactile GT911, quatre micros, un haut-parleur) ; les broches viennent des exemples de Waveshare et un test prouve que deux fonctions ne partagent pas un GPIO ([la carte](docs/HARDWARE.md)).
+* **La carte :** Guition JC1060P470C (ESP32-P4 avec un ESP32-C6 pour le Wi-Fi, 16 Mo de flash, 32 Mo de PSRAM, écran MIPI-DSI de 7 pouces 1024x600 avec tactile GT911, Ethernet, un micro, un haut-parleur). D'abord le câble, le Wi-Fi comme autre accès. Sur cette carte il n'y a ni configuration par Bluetooth ni lecture de batterie, quoi qu'en disent d'autres sections. Non vérifiée sur une carte ([la carte](docs/HARDWARE.md)).
 * **Mises à jour par radio signées :** le nœud n'installe depuis GitHub qu'une image dont le SHA-256 correspond et qui porte une signature Ed25519 valide du responsable (la clé publique est dans le firmware, la privée ne quitte jamais le responsable) ; un fichier envoyé à la main par un administrateur dans le panneau reste accepté. Les pages et messages du panneau sont en huit langues.
 * **Appairage Bluetooth avec un PIN :** le PIN à six chiffres est dérivé du code de configuration, imprimé sur la console USB et montré à un administrateur dans le panneau ; le téléphone doit le saisir avant de pouvoir écrire les réglages du nœud.
 * **Pas encore :** une première compilation et mise sous tension du firmware, le mot d'activation sur la carte avec un modèle entraîné, le service vocal sur le Jetson et une vue des caméras à l'écran.
@@ -84,7 +84,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 * **Commande depuis le serveur :** Studio peut redémarrer le nœud proprement, le mettre en pause jusqu'à une heure (il reprend seul), mettre son travail en veille (sans fin, conservée aux redémarrages, le nœud reste connecté et continue de répondre), le faire se signaler, demander un instantané de diagnostic et le marquer en maintenance (`armor/control/<nœud>/...`, le contrat `node_control` d'ARMOR-COMMON). Chaque ordre se fait en deux temps avec un jeton à usage unique propre à cette opération, seul le serveur peut les écrire sur le broker, et il n'existe ni réinitialisation d'usine, ni effacement, ni sommeil profond. Tant que le panneau est en pause ou en veille, l'écran affiche un écran propre qui le dit et ne prend aucun toucher ; quand on lui demande de se signaler, une barre clignote en haut (jamais un son). Le code est partagé par tous les nœuds et testé sur un ordinateur ; il n'a pas tourné sur une carte.
 * **Diagnostic sans câble :** après un démarrage qui n'était pas propre (plantage, chien de garde, chute d'alimentation, allocation échouée), le rapport de santé en donne la raison pendant dix minutes ; un plantage laisse son vidage mémoire (core dump) à consulter, télécharger ou effacer depuis le panneau ; les réglages enregistrés sont copiés avant chaque installation de micrologiciel et récupérés si une mise à jour les abîme ; et un administrateur peut demander au nœud, via le serveur, un paquet de diagnostic ou son journal avec un jeton à usage unique.
 * **Une sirène qui se répète et des sons dans l'ordre :** tout son passe par une file à priorités (sirène, alarme, voix, confirmation, avis) ; la sirène se répète tant qu'il reste des alarmes critiques non acquittées (`audio.siren_repeat_s` 30, `audio.siren_max_repeats` 10) et les alarmes gardent un volume minimal (`audio.critical_min_volume` 40) ; la voix cède devant une alarme.
-* **Une horloge sur batterie :** la puce PCF85063A de la carte donne l'heure au démarrage quand le nœud n'a pas encore d'heure réelle et que la puce est fiable, et elle est corrigée à chaque synchronisation ou réglage de l'heure (`time.rtc_enabled`, activé par défaut).
+* **Une horloge sur batterie :** la puce RX8025T de la carte donne l'heure au démarrage quand le nœud n'a pas encore d'heure réelle et que la puce est fiable, et elle est corrigée à chaque synchronisation ou réglage de l'heure (`time.rtc_enabled`, activé par défaut).
 * **L'état d'un ordre, à l'écran :** le pied de page dit que l'ordre est en cours d'envoi tant qu'il est en route et qu'il a été confirmé pendant quelques secondes lorsqu'il est passé ; un refus y garde sa raison, comme avant.
 * **Scellement facultatif des secrets enregistrés :** désactivé par défaut (`security.seal_secrets`, ou `nodes.nvs_encryption` du serveur). Activé, les mots de passe, jetons, clés, codes PIN et empreintes de mots de passe que le nœud enregistre sont scellés avec ChaCha20-Poly1305 et tout le reste reste lisible ; l'activer ou le désactiver les réécrit sans rien perdre, même si le nœud s'arrête en route. Aucun eFuse n'est brûlé et la flash n'est pas chiffrée : la clé est dans une partition de la même puce, donc cela ne protège **pas** contre quelqu'un qui tient la carte, et un nœud installé avant cette partition garde ses secrets tels quels jusqu'à ce qu'il soit flashé avec la nouvelle table de partitions.
 
@@ -163,7 +163,7 @@ Capturées sur un banc d'essai avec des données d'exemple fictives et sans inst
 | Audio vocal vers un endroit inattendu | Désactivée par défaut (`voice.enabled` faux) ; l'audio ne va qu'au service dont l'adresse est dans les réglages (l'adresse est validée et changer d'hôte efface le jeton) ; le panneau n'exécute aucun ordre de lui-même et il n'y a pas de mot d'activation : c'est appuyer pour parler |
 | Une sirène que personne n'entend | Une seule file de priorité (sirène, alarme, voix, confirmation, avis) ; la sirène se répète tant que des alarmes critiques ne sont pas acquittées (`audio.siren_repeat_s` 30, de 10 à 600, 0 = pas de répétition ; `audio.siren_max_repeats` 10) et le volume critique ne descend jamais sous `audio.critical_min_volume` (40 %) |
 
-Le firmware a été compilé une fois et n'a jamais tourné sur une carte : l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les exemples de Waveshare, en attendant la première mise sous tension. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
+Le firmware a été compilé une fois et n'a jamais tourné sur une carte : l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant, en attendant la première mise sous tension. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
 
 ## 🔌 Interfaces
 
@@ -171,7 +171,7 @@ Le firmware a été compilé une fois et n'a jamais tourné sur une carte : l'é
 |---|---|
 | ARMOR-SERVER | `GET /api/v1/panel/summary` toutes les `server.poll_s` (3 s, de 1 à 60) seulement quand le canal en direct est tombé, et le WebSocket `/api/v1/panel/events` tant que `server.live_events` est vrai (par défaut) : le résumé arrive quand le mode, les alarmes, les nœuds ou l'énergie changent ; l'utilisateur propre du panneau a le rôle `panel` |
 | Voix | L'audio d'un tour va à ARMOR-VOICE-AI via le serveur (`/api/v1/voice/turn`, avec un corps multipart facultatif) ; `core/voice_session.hpp` est la machine d'états (ordre des étapes, limites de temps, ce que fait un toucher) ; voir [docs/VOICE.md](docs/VOICE.md) |
-| Matériel | Waveshare ESP32-S3-Touch-LCD-7C-BOX : écran RGB 7 pouces 800x480, tactile GT911, quatre microphones, un haut-parleur, RTC PCF85063A (`time.rtc_enabled`, vrai par défaut), 32 Mo de flash et 16 Mo de PSRAM ; un test prouve qu'aucune fonction ne partage un GPIO |
+| Matériel | Guition JC1060P470C : écran MIPI-DSI 7 pouces 1024x600 (JD9165), tactile GT911, Ethernet (IP101), Wi-Fi par un ESP32-C6, codec ES8311 avec un micro et un haut-parleur, RTC RX8025T (`time.rtc_enabled`, true par défaut), 16 Mo de flash et 32 Mo de PSRAM ; un test prouve qu'aucune fonction ne partage un GPIO |
 
 ## ⚙️ Configuration
 
@@ -193,7 +193,7 @@ Le firmware a été compilé une fois et n'a jamais tourné sur une carte : l'é
 
 ## 🚀 Démarrage rapide
 
-**Prérequis:** un compilateur C++17 pour les tests sur hôte ; le conteneur ESP-IDF 5.5.5 pour construire l'image ; une Waveshare ESP32-S3-Touch-LCD-7C-BOX.
+**Prérequis:** un compilateur C++17 pour les tests sur hôte ; le conteneur ESP-IDF 5.5.5 pour construire l'image ; une Guition JC1060P470C.
 
 ```bash
 cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir build/host   # host tests, -Werror
@@ -214,7 +214,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-39 programmes de test sur hôte et 9 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
+40 programmes de test sur hôte et 8 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
 
 Contrôles Python : les textes du panneau en huit langues, les tâches, les chemins de sauvegarde, la session Bluetooth sous son verrou et les routes appelées par le panneau (et, dans certains nœuds, les codes HTTP ou les glyphes des polices)
 
@@ -266,9 +266,10 @@ ARMOR-NODE-HMI/
 ├── firmware_base.lock                   la version de la base partagée dont cette copie a été synchronisée
 ├── partitions.csv                       la table de la flash
 ├── sdkconfig.defaults                   les réglages du firmware
-├── sdkconfig.board.lcd7box              les réglages d'une carte
+├── sdkconfig.board.jc1060               les réglages d'une carte
+├── components/                          la carte de l'écran
+├── variants/                            autres réglages d'image
 ├── secrets/                             exemple du fichier de nœud (les vrais ne sont pas versionnés)
-├── dependencies.lock                    les versions épinglées des composants ESP-IDF
 ├── build-test.sh build-test.bat         lancer les tests par le flux partagé
 └── .gitattributes .gitignore            réglages Git
 ```
@@ -281,7 +282,7 @@ ARMOR-NODE-HMI/
 
 * Le firmware a été compilé une fois (ESP-IDF 5.5.5), mais la compilation n'est pas contrôlée par l'intégration continue et il n'a jamais tourné sur une carte.
 * L'échange avec le serveur et avec le service vocal ARMOR-VOICE-AI est testé contre des simulations ; c'est du push-to-talk, plus un mot d'activation facultatif (désactivé par défaut) testé seulement contre des simulations, et le nombre du défi vocal s'affiche à l'écran.
-* La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les exemples de Waveshare et attendent leur première mise sous tension.
+* La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et attendent leur première mise sous tension.
 * Le firmware n'a pas tourné sur la carte : rien n'a encore tourné sur de vrais équipements.
 * Le code de configuration, la limite de connexions, le PIN Bluetooth, la gestion de la contrainte et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante.
 * Les contrôles de hash et de signature réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte.

@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "..", "panel");
 const port = Number(process.argv.find(a => /^\d+$/.test(a)) ?? 8090);
-// The touch panel is one board, the Waveshare ESP32-S3-Touch-LCD-7C-BOX (profile lcd7box, Wi-Fi only): the mock plays it and has no cable
-const board = "lcd7box";
+// The touch panel is one board, the Guition JC1060P470C (profile jc1060-rev3): the mock plays it on its Wi-Fi, with no cable plugged in
+const board = "jc1060-rev3";
 const wired = false;
 const seeded = process.argv.includes("--user") ? process.argv[process.argv.indexOf("--user") + 1] : "";
 
@@ -69,7 +69,7 @@ function status() {
       ap_active: config.ap.enabled, ap_setup: users.size === 0, ap_ssid: users.size === 0 ? "ARMOR-SETUP-A1B2C3" : config.ap.ssid, ap_channel: 6, ap_clients: 1, sta_connected: true, sta_ssid: config.sta.ssid, sta_rssi: -52 },
     mqtt: { enabled: config.mqtt.enabled, connected: true, clock_set: true, published: 400 + Math.floor((Date.now() - started) / 5000), dropped: 0 },
     web: { mode: config.web.mode, https: config.web.mode !== "http", cert_sha256: "a3f1c07d9e2b4c58a7106f3de9b2c4815d6e7f80a1b2c3d4e5f60718293a4b5c" },
-    board: "Waveshare ESP32-S3-Touch-LCD-7C-BOX", sound: true,
+    board: "Guition JC1060P470C", sound: true,
   };
 }
 

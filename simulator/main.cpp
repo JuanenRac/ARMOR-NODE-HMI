@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI screen simulator - draws the real screen (main/ui.cpp, LVGL 9, 800x480) on a computer and writes one picture per language and scene as a PPM file.
+// ARMOR-NODE-HMI screen simulator - draws the real screen (main/ui.cpp, LVGL 9, 1024x600) on a computer and writes one picture per language and scene as a PPM file.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 //
 //   armor_hmi_screen_sim OUTPUT_DIR [language ...]       writes OUTPUT_DIR/<language>_<scene>.ppm (all eight languages when none is named)
@@ -15,7 +15,7 @@
 #include "ui.hpp"
 
 namespace {
-constexpr int kWidth = 800, kHeight = 480;
+constexpr int kWidth = 1024, kHeight = 600;
 std::uint16_t g_buffer[kWidth * kHeight];   // what LVGL draws into
 std::uint16_t g_frame[kWidth * kHeight];    // the last full picture
 std::uint32_t g_tick_ms = 0;
@@ -143,10 +143,10 @@ bool take_language(const std::string& directory, const std::string& language) {
   advance(1200);
   ok = save(directory, language, "disarmed") && ok;
 
-  touch(200, 150);   // the button to arm: the screen asks first
+  touch(257, 189);   // the button to arm: the screen asks first
   advance(300);
   ok = save(directory, language, "confirm") && ok;
-  touch(440 + 100, 300 + 40);   // "No"
+  touch(584 + 110, 376 + 55);   // "No"
   advance(300);
 
   scene_armed();

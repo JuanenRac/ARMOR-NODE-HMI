@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI - the screen, drawn with LVGL 9 (800x480).
+// ARMOR-NODE-HMI - the screen, drawn with LVGL 9 (1024x600).
 //
 //   +------------------------------------------------------------------------------+
 //   | ARMOR              [ ARMED / DISARMED ]                       link   12:34   |
@@ -53,6 +53,7 @@ namespace armor::ui {
 namespace {
 constexpr char kTag[] = "armor-ui";
 constexpr int kAlarmRows = 6;
+constexpr int kScreenWidth = 1024, kScreenHeight = 600;
 constexpr std::uint32_t kOrderDoneShowMs = 4000;   // how long the footer says an order went through
 
 enum class Size { kSmall, kNormal, kLarge };
@@ -169,13 +170,13 @@ void open_confirm(const char* text_key, bool with_pin, bool with_findings = fals
   lv_label_set_text(g_screen.confirm_text, text_of(text_key).c_str());
   // the PIN is asked: the question goes to the top, the keypad under it and the two buttons at the bottom
   const bool top = disarming || with_findings;   // the question goes to the top when the keypad or the findings need the room
-  lv_obj_align(g_screen.confirm_text, top ? LV_ALIGN_TOP_MID : LV_ALIGN_CENTER, 0, top ? 14 : -60);
-  lv_obj_set_pos(g_screen.confirm_yes, 140, disarming ? 384 : (with_findings ? 360 : 300));
-  lv_obj_set_pos(g_screen.confirm_no, 440, disarming ? 384 : (with_findings ? 360 : 300));
+  lv_obj_align(g_screen.confirm_text, top ? LV_ALIGN_TOP_MID : LV_ALIGN_CENTER, 0, top ? 20 : -75);
+  lv_obj_set_pos(g_screen.confirm_yes, 220, disarming ? 488 : (with_findings ? 450 : 376));
+  lv_obj_set_pos(g_screen.confirm_no, 584, disarming ? 488 : (with_findings ? 450 : 376));
   if (with_findings) { lv_label_set_text(g_screen.pf_text, text_of("pf_checking").c_str()); lv_obj_clear_flag(g_screen.pf_text, LV_OBJ_FLAG_HIDDEN); } else lv_obj_add_flag(g_screen.pf_text, LV_OBJ_FLAG_HIDDEN);
   lv_label_set_text(g_screen.confirm_yes_label, text_of("yes").c_str());
-  lv_obj_set_height(g_screen.confirm_yes, disarming ? 76 : 90);
-  lv_obj_set_height(g_screen.confirm_no, disarming ? 76 : 90);
+  lv_obj_set_height(g_screen.confirm_yes, disarming ? 90 : 110);
+  lv_obj_set_height(g_screen.confirm_no, disarming ? 90 : 110);
   for (lv_obj_t* key : g_screen.keys) { if (disarming) lv_obj_clear_flag(key, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(key, LV_OBJ_FLAG_HIDDEN); }
   if (disarming) { lv_obj_clear_flag(g_screen.pin_prompt, LV_OBJ_FLAG_HIDDEN); lv_obj_clear_flag(g_screen.pin_dots, LV_OBJ_FLAG_HIDDEN); }
   else { lv_obj_add_flag(g_screen.pin_prompt, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(g_screen.pin_dots, LV_OBJ_FLAG_HIDDEN); }
@@ -539,9 +540,9 @@ void build(lv_obj_t* screen_object) {
   g_screen.mode = make_label(screen_object, Size::kLarge, kMuted, "—");
   lv_obj_align(g_screen.mode, LV_ALIGN_TOP_MID, 0, 6);
   g_screen.link = make_label(screen_object, Size::kSmall, kAmber);
-  lv_obj_align(g_screen.link, LV_ALIGN_TOP_RIGHT, -110, 22);
+  lv_obj_align(g_screen.link, LV_ALIGN_TOP_RIGHT, -130, 22);
   lv_label_set_long_mode(g_screen.link, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(g_screen.link, 230);
+  lv_obj_set_width(g_screen.link, 310);
   g_screen.clock = make_label(screen_object, Size::kNormal, kText);
   lv_obj_align(g_screen.clock, LV_ALIGN_TOP_RIGHT, -20, 18);
   g_screen.battery = make_label(screen_object, Size::kSmall, kMuted);
@@ -551,27 +552,27 @@ void build(lv_obj_t* screen_object) {
   lv_obj_align(g_screen.battery, LV_ALIGN_TOP_RIGHT, -20, 48);
 
   // the left column: the button, the nodes and the microphone
-  lv_obj_t* left = make_panel(screen_object, 16, 76, 372, 330);
-  g_screen.arm_button = make_button(left, 0, 0, 346, 130, kBorder, on_arm, &g_screen.arm_label, Size::kLarge);
+  lv_obj_t* left = make_panel(screen_object, 20, 92, 476, 420);
+  g_screen.arm_button = make_button(left, 0, 0, 450, 170, kBorder, on_arm, &g_screen.arm_label, Size::kLarge);
   g_screen.nodes = make_label(left, Size::kNormal, kText);
-  lv_obj_set_pos(g_screen.nodes, 6, 138);
+  lv_obj_set_pos(g_screen.nodes, 6, 190);
   g_screen.energy = make_label(left, Size::kSmall, kText);
-  lv_obj_set_pos(g_screen.energy, 6, 166);
-  lv_obj_set_width(g_screen.energy, 346);
+  lv_obj_set_pos(g_screen.energy, 6, 226);
+  lv_obj_set_width(g_screen.energy, 440);
   lv_label_set_long_mode(g_screen.energy, LV_LABEL_LONG_DOT);
-  g_screen.mic_button = make_button(left, 0, 214, 84, 84, kCyan, on_mic, nullptr, Size::kNormal);
+  g_screen.mic_button = make_button(left, 0, 286, 108, 108, kCyan, on_mic, nullptr, Size::kNormal);
   lv_obj_set_style_radius(g_screen.mic_button, LV_RADIUS_CIRCLE, 0);
   lv_obj_t* mic = lv_label_create(g_screen.mic_button);
   lv_label_set_text(mic, LV_SYMBOL_AUDIO);
   lv_obj_set_style_text_color(mic, lv_color_hex(0x06121c), 0);
   lv_obj_center(mic);
   g_screen.voice_label = make_label(left, Size::kSmall, kMuted);
-  lv_obj_set_pos(g_screen.voice_label, 96, 226);
-  lv_obj_set_width(g_screen.voice_label, 250);
+  lv_obj_set_pos(g_screen.voice_label, 124, 308);
+  lv_obj_set_width(g_screen.voice_label, 320);
   lv_label_set_long_mode(g_screen.voice_label, LV_LABEL_LONG_WRAP);
 
   // the right column: the alarms
-  lv_obj_t* right = make_panel(screen_object, 400, 76, 384, 330);
+  lv_obj_t* right = make_panel(screen_object, 512, 92, 492, 420);
   g_screen.alarms_title = make_label(right, Size::kNormal, kText);
   lv_obj_set_pos(g_screen.alarms_title, 4, 0);
   g_screen.none = make_label(right, Size::kNormal, kGreen);
@@ -579,38 +580,38 @@ void build(lv_obj_t* screen_object) {
   lv_obj_align(g_screen.none, LV_ALIGN_CENTER, 0, -10);
   for (int i = 0; i < kAlarmRows; ++i) {
     lv_obj_t* row = lv_obj_create(right);
-    lv_obj_set_pos(row, 0, 38 + i * 38);
-    lv_obj_set_size(row, 358, 34);
+    lv_obj_set_pos(row, 0, 44 + i * 49);
+    lv_obj_set_size(row, 466, 44);
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_style_pad_all(row, 0, 0);
     lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_t* dot = lv_obj_create(row);
     lv_obj_set_size(dot, 12, 12);
-    lv_obj_set_pos(dot, 2, 10);
+    lv_obj_set_pos(dot, 2, 15);
     lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_border_width(dot, 0, 0);
     lv_obj_t* label = make_label(row, Size::kSmall, kText);
-    lv_obj_set_pos(label, 24, 4);
-    lv_obj_set_width(label, 330);
+    lv_obj_set_pos(label, 24, 10);
+    lv_obj_set_width(label, 438);
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     g_screen.alarm_row[i] = row; g_screen.alarm_dot[i] = dot; g_screen.alarm_text[i] = label;
   }
-  g_screen.ack_button = make_button(right, 0, 268, 358, 46, kAmber, on_ack, &g_screen.ack_label, Size::kSmall);
-  g_screen.cam_button = make_button(right, 252, 0, 106, 34, kCyan, on_camera_open, &g_screen.cam_button_label, Size::kSmall);   // offered only when camera.enabled is on
+  g_screen.ack_button = make_button(right, 0, 340, 466, 54, kAmber, on_ack, &g_screen.ack_label, Size::kSmall);
+  g_screen.cam_button = make_button(right, 340, 0, 126, 38, kCyan, on_camera_open, &g_screen.cam_button_label, Size::kSmall);   // offered only when camera.enabled is on
   lv_obj_add_flag(g_screen.cam_button, LV_OBJ_FLAG_HIDDEN);
 
   // the bottom bar
   g_screen.footer = make_label(screen_object, Size::kSmall, kAmber);
-  lv_obj_set_pos(g_screen.footer, 20, 428);
-  lv_obj_set_width(g_screen.footer, 640);
+  lv_obj_set_pos(g_screen.footer, 20, 548);
+  lv_obj_set_width(g_screen.footer, 820);
   lv_label_set_long_mode(g_screen.footer, LV_LABEL_LONG_DOT);
   g_screen.version = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_align(g_screen.version, LV_ALIGN_BOTTOM_RIGHT, -20, -12);
 
   // the camera picture: it covers the screen while it is open
   g_screen.cam_panel = lv_obj_create(screen_object);
-  lv_obj_set_size(g_screen.cam_panel, 800, 480);
+  lv_obj_set_size(g_screen.cam_panel, kScreenWidth, kScreenHeight);
   lv_obj_set_pos(g_screen.cam_panel, 0, 0);
   lv_obj_set_style_bg_color(g_screen.cam_panel, lv_color_hex(0x000000), 0);
   lv_obj_set_style_bg_opa(g_screen.cam_panel, LV_OPA_COVER, 0);
@@ -621,13 +622,13 @@ void build(lv_obj_t* screen_object) {
   lv_obj_add_flag(g_screen.cam_image, LV_OBJ_FLAG_HIDDEN);
   g_screen.cam_note = make_label(g_screen.cam_panel, Size::kNormal, kMuted);
   lv_obj_align(g_screen.cam_note, LV_ALIGN_CENTER, 0, -20);
-  g_screen.cam_close = make_button(g_screen.cam_panel, 580, 404, 200, 60, kBorder, on_camera_close, &g_screen.cam_close_label, Size::kNormal);
+  g_screen.cam_close = make_button(g_screen.cam_panel, 760, 510, 240, 70, kBorder, on_camera_close, &g_screen.cam_close_label, Size::kNormal);
   lv_obj_set_style_text_color(g_screen.cam_close_label, lv_color_hex(kText), 0);
   lv_obj_add_flag(g_screen.cam_panel, LV_OBJ_FLAG_HIDDEN);
 
   // the question before arming or disarming: it covers everything
   g_screen.confirm = lv_obj_create(screen_object);
-  lv_obj_set_size(g_screen.confirm, 800, 480);
+  lv_obj_set_size(g_screen.confirm, kScreenWidth, kScreenHeight);
   lv_obj_set_pos(g_screen.confirm, 0, 0);
   lv_obj_set_style_bg_color(g_screen.confirm, lv_color_hex(0x000000), 0);
   lv_obj_set_style_bg_opa(g_screen.confirm, LV_OPA_80, 0);
@@ -635,25 +636,25 @@ void build(lv_obj_t* screen_object) {
   lv_obj_clear_flag(g_screen.confirm, LV_OBJ_FLAG_SCROLLABLE);
   g_screen.confirm_text = make_label(g_screen.confirm, Size::kLarge, kText);
   lv_obj_align(g_screen.confirm_text, LV_ALIGN_CENTER, 0, -60);
-  g_screen.confirm_yes = make_button(g_screen.confirm, 140, 300, 220, 90, kGreen, on_yes, &g_screen.confirm_yes_label, Size::kNormal);
-  g_screen.confirm_no = make_button(g_screen.confirm, 440, 300, 220, 90, kBorder, on_no, &g_screen.confirm_no_label, Size::kNormal);
+  g_screen.confirm_yes = make_button(g_screen.confirm, 220, 376, 220, 110, kGreen, on_yes, &g_screen.confirm_yes_label, Size::kNormal);
+  g_screen.confirm_no = make_button(g_screen.confirm, 584, 376, 220, 110, kBorder, on_no, &g_screen.confirm_no_label, Size::kNormal);
   lv_obj_set_style_text_color(g_screen.confirm_no_label, lv_color_hex(kText), 0);
   g_screen.pf_text = make_label(g_screen.confirm, Size::kSmall, kText);   // the check before arming, under the question
-  lv_obj_set_width(g_screen.pf_text, 680);
+  lv_obj_set_width(g_screen.pf_text, 880);
   lv_label_set_long_mode(g_screen.pf_text, LV_LABEL_LONG_WRAP);
-  lv_obj_align(g_screen.pf_text, LV_ALIGN_TOP_MID, 0, 70);
+  lv_obj_align(g_screen.pf_text, LV_ALIGN_TOP_MID, 0, 90);
   lv_obj_add_flag(g_screen.pf_text, LV_OBJ_FLAG_HIDDEN);
   g_screen.pin_prompt = make_label(g_screen.confirm, Size::kSmall, kMuted);
-  lv_obj_align(g_screen.pin_prompt, LV_ALIGN_TOP_MID, 0, 52);
+  lv_obj_align(g_screen.pin_prompt, LV_ALIGN_TOP_MID, 0, 66);
   g_screen.pin_dots = make_label(g_screen.confirm, Size::kLarge, kText);
-  lv_obj_align(g_screen.pin_dots, LV_ALIGN_TOP_MID, 0, 78);
+  lv_obj_align(g_screen.pin_dots, LV_ALIGN_TOP_MID, 0, 98);
   {
     const char layout[4][3] = {{'1', '2', '3'}, {'4', '5', '6'}, {'7', '8', '9'}, {'C', '0', '<'}};
     for (int row = 0; row < 4; ++row) {
       for (int column = 0; column < 3; ++column) {
         lv_obj_t* button = lv_button_create(g_screen.confirm);
-        lv_obj_set_pos(button, 250 + column * 110, 116 + row * 66);
-        lv_obj_set_size(button, 100, 58);
+        lv_obj_set_pos(button, 332 + column * 125, 148 + row * 82);
+        lv_obj_set_size(button, 110, 74);
         lv_obj_set_style_bg_color(button, lv_color_hex(kBorder), 0);
         lv_obj_set_style_radius(button, 10, 0);
         lv_obj_set_style_shadow_width(button, 0, 0);
@@ -669,7 +670,7 @@ void build(lv_obj_t* screen_object) {
 
   // the countdown of the exit and entry delays: a bar over everything but the screens of a paused panel
   g_screen.cd_bar = lv_obj_create(screen_object);
-  lv_obj_set_size(g_screen.cd_bar, 800, 50);
+  lv_obj_set_size(g_screen.cd_bar, kScreenWidth, 62);
   lv_obj_set_pos(g_screen.cd_bar, 0, 0);
   lv_obj_set_style_bg_color(g_screen.cd_bar, lv_color_hex(kAmber), 0);
   lv_obj_set_style_bg_opa(g_screen.cd_bar, LV_OPA_COVER, 0);
@@ -682,7 +683,7 @@ void build(lv_obj_t* screen_object) {
 
   // the screen of a paused panel or one in standby: it covers everything, including the question above
   g_screen.cover = lv_obj_create(screen_object);
-  lv_obj_set_size(g_screen.cover, 800, 480);
+  lv_obj_set_size(g_screen.cover, kScreenWidth, kScreenHeight);
   lv_obj_set_pos(g_screen.cover, 0, 0);
   lv_obj_set_style_bg_color(g_screen.cover, lv_color_hex(kBackground), 0);
   lv_obj_set_style_bg_opa(g_screen.cover, LV_OPA_COVER, 0);
@@ -692,7 +693,7 @@ void build(lv_obj_t* screen_object) {
   g_screen.cover_title = make_label(g_screen.cover, Size::kLarge, kAmber);
   lv_obj_align(g_screen.cover_title, LV_ALIGN_CENTER, 0, -70);
   g_screen.cover_hint = make_label(g_screen.cover, Size::kNormal, kMuted);
-  lv_obj_set_width(g_screen.cover_hint, 680);
+  lv_obj_set_width(g_screen.cover_hint, 860);
   lv_label_set_long_mode(g_screen.cover_hint, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_align(g_screen.cover_hint, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(g_screen.cover_hint, LV_ALIGN_CENTER, 0, 30);
@@ -700,7 +701,7 @@ void build(lv_obj_t* screen_object) {
 
   // the bar of "identify": blinks at the top of everything for the seconds the server asked (never a sound)
   g_screen.identify_bar = lv_obj_create(screen_object);
-  lv_obj_set_size(g_screen.identify_bar, 800, 56);
+  lv_obj_set_size(g_screen.identify_bar, kScreenWidth, 70);
   lv_obj_set_pos(g_screen.identify_bar, 0, 0);
   lv_obj_set_style_bg_color(g_screen.identify_bar, lv_color_hex(kAmber), 0);
   lv_obj_set_style_bg_opa(g_screen.identify_bar, LV_OPA_COVER, 0);

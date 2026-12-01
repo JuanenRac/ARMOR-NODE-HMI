@@ -25,7 +25,7 @@ on:
         required: true
         default: true
       board:
-        description: "Board (empty = the boards of the node: lcd7box for the panel, s3-eth and s3-wifi for the others)"
+        description: "Board (empty = the boards of the node: jc1060-rev3 and jc1060-rev1 for the panel, s3-eth and s3-wifi for the others)"
         type: string
         required: false
         default: ""
@@ -105,7 +105,7 @@ jobs:
           manifest = json.load(open("armor.project.json", encoding="utf-8"))
           kind = manifest["name"].removeprefix("ARMOR-NODE-").lower()
           board = os.environ["BOARD"]
-          boards = [board] if board else (["lcd7box"] if kind == "hmi" else ["s3-eth", "s3-wifi"])
+          boards = [board] if board else (["jc1060-rev3", "jc1060-rev1"] if kind == "hmi" else ["s3-eth", "s3-wifi"])
           print("boards=" + json.dumps(boards))
           print("kind=" + kind)
           print("version=" + manifest["version"])
