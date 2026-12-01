@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **Shared firmware base brought level with the solar node:** `github_update::writing()` and the check of the status LED (only where a node has one) are in the base, so the copy of this node matches it again. Tested on a computer; no board.
 - **A screen that stops being drawn restarts after two minutes** and the next start says so in the log, instead of staying frozen. The versions of the radio components are fixed (`esp_hosted` 3.1.0, `esp_wifi_remote` 1.6.5). Not tried on a board.
 
 - **An eye on the password fields of the screen** (sign-in and Wi-Fi) shows what is being typed and hides it again, as on the solar screen of the family.
