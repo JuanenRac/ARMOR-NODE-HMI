@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Panel: the address of the node can be chosen on every board.** DHCP or a fixed address, mask, gateway and DNS on the *Network* page (a fixed address could only be typed with the cable as the way in) and, new, on the first screen (set-up). The panel says that it applies after a restart and how to get back to a node with a wrong address. The panel no longer says that holding BOOT erases the settings: this firmware does not read that button.
+
 ### Changed
 - The panel is now the Guition JC1060P470C (ESP32-P4 with an ESP32-C6, 7-inch 1024x600) instead of the Waveshare ESP32-S3-Touch-LCD-7C-BOX: screen, touch, cable and Wi-Fi network, sound (one microphone), battery-backed clock, flash layout and build. The images are `jc1060-rev3` and `jc1060-rev1` (revision of the chip). Not verified on a board.
 - No Bluetooth set-up and no battery reading on this board.
