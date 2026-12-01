@@ -173,7 +173,7 @@ void draw_microphone(lv_obj_t* parent, std::uint32_t colour) {
     if (border > 0) {
       lv_obj_set_style_border_width(object, border, 0);
       lv_obj_set_style_border_color(object, lv_color_hex(colour), 0);
-      lv_obj_set_style_border_side(object, LV_BORDER_SIDE_BOTTOM | LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
+      lv_obj_set_style_border_side(object, static_cast<lv_border_side_t>(LV_BORDER_SIDE_BOTTOM | LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT), 0);
     } else {
       lv_obj_set_style_bg_color(object, lv_color_hex(colour), 0);
       lv_obj_set_style_bg_opa(object, LV_OPA_COVER, 0);
