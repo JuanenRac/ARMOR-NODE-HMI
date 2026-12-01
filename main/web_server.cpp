@@ -8,6 +8,7 @@
 #include "node_diag.hpp"
 #include "node_guard.hpp"
 
+#include <memory>
 #include <vector>
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -312,7 +313,8 @@ esp_err_t post_setup(httpd_req_t* r) {
   const std::string user = in.string_or("user", ""), password = in.string_or("password", "");
   // What the node needs to be reachable after the setup: the Wi-Fi network it is to join (optional), and its own network, named after the board and keyed
   // with the setup code the administrator has just used (it can be changed in the panel).
-  config::Settings s = store::settings();
+  const std::unique_ptr<config::Settings> s_held(new config::Settings(store::settings()));   // on the heap: the stack of the web task is small
+  config::Settings& s = *s_held;
   const std::string language = in.string_or("language", "");
   if (config::language_is_known(language)) s.language = language;
   // The address, for whichever connection the node will use: automatic unless the first screen gave a fixed one. It is checked with the rest of the settings below.
