@@ -3,6 +3,8 @@
 #pragma once
 #include <functional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace armor::ui {
 
@@ -22,6 +24,8 @@ struct Context {
   int camera_refresh_s = 5;
   bool update_check = false;      // system.update_check: look once a day for a newer release and offer it on the screen
   const char* board_id = "";      // which image of a release is this panel's (a constant: the updater keeps the pointer)
+  // The facts of the About page: a key of core/screen_text.hpp and the value. Asked once, when the page is opened.
+  std::function<std::vector<std::pair<std::string, std::string>>()> about;
   std::function<void()> restart;   // restarts the panel after an install started or given up on the screen
   bool setup = false;        // no user yet: the screen only says how to set the panel up
   std::string setup_ssid;

@@ -125,6 +125,12 @@ bool take_language(const std::string& directory, const std::string& language) {
   g_context.language = language;
   g_context.version = "0.0.0";
   g_context.ip = "192.168.1.50";
+  g_context.about = [] {
+    return std::vector<std::pair<std::string, std::string>>{
+        {"about_version", "0.0.0 (Jan  1 2026)"}, {"about_idf", "v5.5.5"}, {"about_image", "3f9a0c71d2b8e456"}, {"about_key", "664478b12a8799ab"}, {"about_board", "jc1060-rev3"},
+        {"about_chip", "ESP32-P4 v1.3, 2 cores"}, {"about_memory", "16 MB flash, 32 MB PSRAM, 312 KB"}, {"about_mac", "30:ED:A0:12:34:56"}, {"about_address", "192.168.1.50"},
+        {"about_radio", "2.0.1"}, {"about_uptime", "3 d 04:12"}};
+  };
   g_context.time_zone = "CET-1CEST,M3.5.0,M10.5.0/3";
   g_context.voice_enabled = true;
   g_context.wake_name = "armor";
@@ -143,6 +149,12 @@ bool take_language(const std::string& directory, const std::string& language) {
   scene_disarmed();
   advance(1200);
   ok = save(directory, language, "disarmed") && ok;
+
+  touch(850, 568);   // the About page, and back
+  advance(300);
+  ok = save(directory, language, "about") && ok;
+  touch(170, 550);
+  advance(300);
 
   touch(257, 177);   // the button to arm: the screen asks first
   advance(300);

@@ -97,6 +97,7 @@ struct Screen {
   bool confirm_update = false;   // the question is "install the new version?"
   bool own_install = false;      // the install was started from the screen: the screen restarts the panel when it is done
   bool restart_asked = false;
+  lv_obj_t *about_panel = nullptr, *about_button = nullptr, *about_button_label = nullptr;   // the About page: a cover built when it is opened
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
@@ -146,6 +147,43 @@ lv_obj_t* make_panel(lv_obj_t* parent, int x, int y, int w, int h) {
   lv_obj_set_style_pad_all(panel, 12, 0);
   lv_obj_clear_flag(panel, LV_OBJ_FLAG_SCROLLABLE);
   return panel;
+}
+
+// A label that is not kept with the others: the About page is built again each time it opens, and the language does not change while it is open.
+lv_obj_t* plain_label(lv_obj_t* parent, int x, int y, int width, const std::string& text, Size size, std::uint32_t colour, lv_text_align_t align = LV_TEXT_ALIGN_LEFT) {
+  lv_obj_t* label = lv_label_create(parent);
+  lv_obj_set_pos(label, x, y);
+  lv_obj_set_width(label, width);
+  lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
+  lv_obj_set_style_text_align(label, align, 0);
+  lv_obj_set_style_text_color(label, lv_color_hex(colour), 0);
+  lv_obj_set_style_text_font(label, font_for(g_screen.language, size), 0);
+  lv_label_set_text(label, text.c_str());
+  return label;
+}
+
+// A microphone, drawn (the built-in font has only a musical note): the capsule, the cup under it, the stem and the foot.
+void draw_microphone(lv_obj_t* parent, std::uint32_t colour) {
+  const auto part = [parent, colour](int x, int y, int w, int h, int radius, int border) {
+    lv_obj_t* object = lv_obj_create(parent);
+    lv_obj_remove_style_all(object);
+    lv_obj_set_size(object, w, h);
+    lv_obj_align(object, LV_ALIGN_CENTER, x, y);
+    lv_obj_set_style_radius(object, radius, 0);
+    if (border > 0) {
+      lv_obj_set_style_border_width(object, border, 0);
+      lv_obj_set_style_border_color(object, lv_color_hex(colour), 0);
+      lv_obj_set_style_border_side(object, LV_BORDER_SIDE_BOTTOM | LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
+    } else {
+      lv_obj_set_style_bg_color(object, lv_color_hex(colour), 0);
+      lv_obj_set_style_bg_opa(object, LV_OPA_COVER, 0);
+    }
+    lv_obj_clear_flag(object, LV_OBJ_FLAG_CLICKABLE);
+  };
+  part(0, -9, 16, 26, 8, 0);
+  part(0, -3, 28, 24, 14, 3);
+  part(0, 16, 3, 8, 0, 0);
+  part(0, 21, 16, 3, 1, 0);
 }
 
 // A round badge with a symbol of the built-in font, tinted with the colour of what it stands for (the look of the solar screen of the family).
@@ -314,6 +352,54 @@ void on_camera_close(lv_event_t*) {
 }
 void on_mic(lv_event_t*) { voice_task::press(); }
 
+// ---- the About page: who made the panel, the licences and the facts that tell which image this is ----
+void on_about_close(lv_event_t*) { lv_obj_add_flag(g_screen.about_panel, LV_OBJ_FLAG_HIDDEN); }
+
+void on_about(lv_event_t*) {
+  lv_obj_t* page = g_screen.about_panel;
+  lv_obj_clean(page);
+  // the mark of the family: three rings and the letter
+  const auto ring = [page](int diameter, int width, std::uint32_t colour) {
+    lv_obj_t* object = lv_obj_create(page);
+    lv_obj_remove_style_all(object);
+    lv_obj_set_size(object, diameter, diameter);
+    lv_obj_set_pos(object, 170 - diameter / 2, 150 - diameter / 2);
+    lv_obj_set_style_radius(object, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_border_width(object, width, 0);
+    lv_obj_set_style_border_color(object, lv_color_hex(colour), 0);
+  };
+  ring(250, 8, kCyan);
+  ring(190, 7, kAmber);
+  ring(134, 6, kGreen);
+  plain_label(page, 110, 124, 120, "A", Size::kLarge, kText, LV_TEXT_ALIGN_CENTER);
+  plain_label(page, 360, 12, 640, "A.R.M.O.R.", Size::kLarge, kCyan);
+  plain_label(page, 360, 70, 640, text_of("splash_kind"), Size::kNormal, kAmber);
+  plain_label(page, 360, 112, 640, text_of("about_by") + ": JuanenRac (Electro Hobby 3D)", Size::kSmall, kText);
+  plain_label(page, 360, 138, 640, "GPL-3.0-or-later", Size::kSmall, kMuted);
+  plain_label(page, 360, 164, 640, text_of("about_third") + ": LVGL (MIT), Inter, Noto (OFL), ESP-IDF, esp_hosted (Apache-2.0)", Size::kSmall, kMuted);
+  plain_label(page, 360, 200, 640, text_of("about_system"), Size::kSmall, kCyan);
+  const Context context = g_screen.context ? g_screen.context() : Context{};
+  int y = 228;
+  if (context.about) {
+    for (const auto& fact : context.about()) {
+      if (y + 26 > kScreenHeight) break;
+      plain_label(page, 360, y, 190, text_of(fact.first), Size::kSmall, kMuted);
+      plain_label(page, 560, y, 440, fact.second, Size::kSmall, kText);
+      y += 27;
+    }
+  }
+  lv_obj_t* back = lv_button_create(page);
+  lv_obj_set_pos(back, 20, 520);
+  lv_obj_set_size(back, 300, 60);
+  lv_obj_set_style_bg_color(back, lv_color_hex(kBorder), 0);
+  lv_obj_set_style_radius(back, 12, 0);
+  lv_obj_set_style_shadow_width(back, 0, 0);
+  lv_obj_add_event_cb(back, on_about_close, LV_EVENT_CLICKED, nullptr);
+  lv_obj_t* label = plain_label(back, 0, 0, 280, text_of("back"), Size::kNormal, kText, LV_TEXT_ALIGN_CENTER);
+  lv_obj_center(label);
+  lv_obj_clear_flag(page, LV_OBJ_FLAG_HIDDEN);
+}
+
 // ---- the content ---------------------------------------------------------------------------------------------------------------------------------------------
 
 const char* link_key(hmi::Link link) {
@@ -349,6 +435,7 @@ bool apply_language(const std::string& language) {
   lv_label_set_text(g_screen.pin_prompt, text_of("pin_prompt").c_str());
   lv_label_set_text(g_screen.cam_button_label, text_of("cam_open").c_str());
   lv_label_set_text(g_screen.cam_close_label, text_of("cam_close").c_str());
+  lv_label_set_text(g_screen.about_button_label, text_of("about_button").c_str());
   return true;
 }
 
@@ -696,10 +783,7 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_pad_all(voice_card, 0, 0);
   g_screen.mic_button = make_button(voice_card, 10, 9, 70, 70, kCyan, on_mic, nullptr, Size::kNormal);
   lv_obj_set_style_radius(g_screen.mic_button, LV_RADIUS_CIRCLE, 0);
-  lv_obj_t* mic = lv_label_create(g_screen.mic_button);
-  lv_label_set_text(mic, LV_SYMBOL_AUDIO);
-  lv_obj_set_style_text_color(mic, lv_color_hex(0x06121c), 0);
-  lv_obj_center(mic);
+  draw_microphone(g_screen.mic_button, 0x06121c);
   g_screen.voice_label = make_label(voice_card, Size::kSmall, kMuted);
   lv_obj_set_pos(g_screen.voice_label, 96, 12);
   lv_obj_set_width(g_screen.voice_label, 370);
@@ -739,8 +823,10 @@ void build(lv_obj_t* screen_object) {
   // the bottom bar
   g_screen.footer = make_label(screen_object, Size::kSmall, kAmber);
   lv_obj_set_pos(g_screen.footer, 20, 548);
-  lv_obj_set_width(g_screen.footer, 820);
+  lv_obj_set_width(g_screen.footer, 740);
   lv_label_set_long_mode(g_screen.footer, LV_LABEL_LONG_DOT);
+  g_screen.about_button = make_button(screen_object, 780, 546, 140, 44, kBorder, on_about, &g_screen.about_button_label, Size::kSmall);
+  lv_obj_set_style_text_color(g_screen.about_button_label, lv_color_hex(kText), 0);
   g_screen.version = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_align(g_screen.version, LV_ALIGN_BOTTOM_RIGHT, -20, -12);
 
@@ -760,6 +846,17 @@ void build(lv_obj_t* screen_object) {
   g_screen.cam_close = make_button(g_screen.cam_panel, 760, 510, 240, 70, kBorder, on_camera_close, &g_screen.cam_close_label, Size::kNormal);
   lv_obj_set_style_text_color(g_screen.cam_close_label, lv_color_hex(kText), 0);
   lv_obj_add_flag(g_screen.cam_panel, LV_OBJ_FLAG_HIDDEN);
+
+  // the About page: it covers the screen while it is open (built when it opens)
+  g_screen.about_panel = lv_obj_create(screen_object);
+  lv_obj_set_size(g_screen.about_panel, kScreenWidth, kScreenHeight);
+  lv_obj_set_pos(g_screen.about_panel, 0, 0);
+  lv_obj_set_style_bg_color(g_screen.about_panel, lv_color_hex(kBackground), 0);
+  lv_obj_set_style_bg_opa(g_screen.about_panel, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_width(g_screen.about_panel, 0, 0);
+  lv_obj_set_style_radius(g_screen.about_panel, 0, 0);
+  lv_obj_clear_flag(g_screen.about_panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(g_screen.about_panel, LV_OBJ_FLAG_HIDDEN);
 
   // the question before arming or disarming: it covers everything
   g_screen.confirm = lv_obj_create(screen_object);

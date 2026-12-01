@@ -21,6 +21,12 @@
 #include <cstring>
 #include <ctime>
 #include "esp_app_desc.h"
+#include "esp_chip_info.h"
+#include "esp_flash.h"
+#include "esp_heap_caps.h"
+#include "esp_hosted.h"
+#include "esp_mac.h"
+#include "esp_psram.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
@@ -37,6 +43,7 @@
 #include "improv_serial.hpp"
 #include "core/alarm_clip.hpp"
 #include "core/board_s3.hpp"
+#include "core/fw_trust.hpp"
 #include "core/netplan.hpp"
 #include "core/screen_text.hpp"
 #include "core/server_view.hpp"
@@ -178,6 +185,45 @@ void clip_task(void* argument) {
 }
 
 // One download at a time: an alarm that arrives while one is running sounds as its severity says. False when the task could not be started (the caller plays the tone itself).
+// The facts of the About page: which image this is and whether it can be trusted (the hash of the program, the start of the key its updates must be signed with), and what it runs on.
+std::vector<std::pair<std::string, std::string>> about_facts() {
+  const esp_app_desc_t* app = esp_app_get_description();
+  char hash[17] = {0};
+  esp_app_get_elf_sha256(hash, sizeof hash);
+  char key[17] = {0};
+  for (int i = 0; i < 8; ++i) std::snprintf(key + 2 * i, 3, "%02x", armor::fw_trust::kPublicKey[i]);
+  std::uint8_t mac[6] = {0};
+  esp_read_mac(mac, ESP_MAC_ETH);
+  char mac_text[20];
+  std::snprintf(mac_text, sizeof mac_text, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  esp_chip_info_t chip{};
+  esp_chip_info(&chip);
+  std::uint32_t flash = 0;
+  if (esp_flash_get_size(nullptr, &flash) != ESP_OK) flash = 0;
+  const std::size_t psram = esp_psram_is_initialized() ? esp_psram_get_size() : 0;
+  char chip_text[48], memory[80], radio[32] = "?", uptime[32];
+  std::snprintf(chip_text, sizeof chip_text, "ESP32-P4 v%u.%u, %u cores", static_cast<unsigned>(chip.revision / 100), static_cast<unsigned>(chip.revision % 100), static_cast<unsigned>(chip.cores));
+  std::snprintf(memory, sizeof memory, "%u MB flash, %u MB PSRAM, %u KB", static_cast<unsigned>(flash >> 20), static_cast<unsigned>(psram >> 20),
+                static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) >> 10));
+  esp_hosted_coprocessor_fwver_t radio_version{};
+  if (esp_hosted_get_coprocessor_fwversion(&radio_version) == 0) std::snprintf(radio, sizeof radio, "%u.%u.%u", static_cast<unsigned>(radio_version.major1), static_cast<unsigned>(radio_version.minor1), static_cast<unsigned>(radio_version.patch1));
+  const unsigned long long seconds = static_cast<unsigned long long>(esp_timer_get_time() / 1000000LL);
+  std::snprintf(uptime, sizeof uptime, "%llu d %02llu:%02llu", seconds / 86400, seconds / 3600 % 24, seconds / 60 % 60);
+  return {
+      {"about_version", std::string(app->version) + " (" + app->date + ")"},
+      {"about_idf", app->idf_ver},
+      {"about_image", hash},
+      {"about_key", key},
+      {"about_board", armor::board::kId},
+      {"about_chip", chip_text},
+      {"about_memory", memory},
+      {"about_mac", mac_text},
+      {"about_address", armor::network::status().ip.empty() ? std::string("-") : armor::network::status().ip},
+      {"about_radio", radio},
+      {"about_uptime", uptime},
+  };
+}
+
 bool start_clip_task(const armor::clip::Request& request, armor::hmi::Cue fallback) {
   bool expected = false;
   if (!g_clip_busy.compare_exchange_strong(expected, true)) return false;
@@ -303,6 +349,7 @@ extern "C" void app_main() {
         context.version = esp_app_get_description()->version;
         context.setup = armor::store::users_empty();
         context.board_id = armor::board::kId;
+        context.about = about_facts;
         context.restart = [] { armor::web::restart_after(2500); };
       }
       return context;
