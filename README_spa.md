@@ -230,7 +230,8 @@ Las pruebas de host necesitan cualquier compilador C++17 (Linux, WSL, MSYS2); el
 
 | Ves | Porque | Haz |
 |---|---|---|
-| Perdiste la contraseña o el nodo ya no se une a la red | Un nodo con puesta en marcha y sin dirección tras 90 s abre su propio Wi-Fi `ARMOR-SETUP-xxxxxx` (abre `http://192.168.4.1/`) | Para empezar de cero mantén BOOT 8 segundos en los primeros 30 segundos tras encender (borra ajustes y usuarios), o usa *Restablecer de fábrica* en el panel |
+| Perdiste la contraseña o el nodo ya no se une a la red | Un nodo con puesta en marcha y sin dirección tras 90 s abre su propio Wi-Fi `ARMOR-SETUP-xxxxxx` (abre `http://192.168.4.1/`) | Para empezar de cero usa *Restablecer de fábrica* en el panel, o borra el nodo e instala de nuevo el firmware por USB |
+| Hace falta una dirección fija, o se puso una mala | DHCP o dirección fija (máscara, puerta de enlace, DNS) se elige en la página *Red* o en la primera pantalla, en todas las placas; se aplica al reiniciar, y una dirección mala no abre el punto de acceso de configuración | Conéctate a la red Wi-Fi propia del nodo (déjala activada, página *Wi-Fi*), abre `http://192.168.4.1/` y corrígela; sin esa red, borra el nodo e instala de nuevo por USB |
 | Se rechaza una actualización desde GitHub | La versión no trae suma de comprobación ni firma, no coinciden (`e_no_checksum`, `e_no_signature`, `e_checksum_mismatch`, `e_bad_signature`), no trae imagen para esta placa (`e_no_asset_for_board`) o es de otro proyecto (`e_wrong_firmware`) | El nodo no cambió; reintenta o deja que un administrador suba el fichero a mano |
 | La voz no arranca | `voice.enabled` está apagado, o `voice.url` es `required` o `invalid` | Enciéndelo en el panel y da una dirección válida; cambiar de host borra el token |
 | El pie dice enviando, luego confirmada o el motivo | Una orden va en camino, se confirmó unos segundos, o se rechazó y conserva su motivo | Lee el motivo; decide el servidor, no el panel |

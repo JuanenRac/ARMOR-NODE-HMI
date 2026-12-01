@@ -230,7 +230,8 @@ O `check_font_glyphs.py` verifica que os tipos de letra têm todos os glifos das
 
 | Vê | Porque | Faça |
 |---|---|---|
-| Perdeu a palavra-passe ou o nó já não se liga à rede | Um nó em configuração e sem endereço após 90 s abre o seu próprio Wi-Fi `ARMOR-SETUP-xxxxxx` (abra `http://192.168.4.1/`) | Para recomeçar mantenha BOOT 8 segundos nos primeiros 30 segundos após ligar (apaga definições e utilizadores), ou use *Reposição de fábrica* no painel |
+| Perdeu a palavra-passe ou o nó já não se liga à rede | Um nó em configuração e sem endereço após 90 s abre o seu próprio Wi-Fi `ARMOR-SETUP-xxxxxx` (abra `http://192.168.4.1/`) | Para recomeçar use *Reposição de fábrica* no painel, ou apague o nó e instale de novo o firmware por USB |
+| É preciso um endereço fixo, ou foi escrito um errado | DHCP ou endereço fixo (máscara, porta de ligação, DNS) escolhe-se na página *Rede* ou no primeiro ecrã, em todas as placas; aplica-se após reiniciar, e um endereço errado não abre o ponto de acesso de configuração | Ligue-se à rede Wi-Fi própria do nó (mantenha-a ligada, página *Wi-Fi*), abra `http://192.168.4.1/` e corrija-o; sem essa rede, apague o nó e instale de novo por USB |
 | Uma atualização do GitHub é recusada | A versão não traz soma de verificação nem assinatura, não coincidem (`e_no_checksum`, `e_no_signature`, `e_checksum_mismatch`, `e_bad_signature`), não traz imagem para esta placa (`e_no_asset_for_board`) ou é de outro projeto (`e_wrong_firmware`) | O nó não mudou; tente de novo ou deixe um administrador enviar o ficheiro à mão |
 | A voz não arranca | `voice.enabled` está desligado, ou `voice.url` é `required` ou `invalid` | Ligue-a no painel e dê um endereço válido; mudar de anfitrião apaga o token |
 | O rodapé diz a enviar, depois confirmada ou o motivo | Uma ordem vai a caminho, foi confirmada durante alguns segundos, ou foi recusada e guarda o seu motivo | Leia o motivo; decide o servidor, não o painel |

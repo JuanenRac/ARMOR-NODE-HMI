@@ -107,3 +107,9 @@ Every node of the family is built with one ESP-IDF version, **5.5.5**: the conta
 2. Build one image at a time: `tools/build_node.sh generic` (board `s3-eth`) and `tools/build_node.sh generic s3-wifi`; on Windows use WSL with Docker, or PowerShell with the ESP-IDF 5.5.5 environment loaded (not Git Bash) and `idf.py -B build/<profile> -D SDKCONFIG=build/<profile>/sdkconfig -D "SDKCONFIG_DEFAULTS=<the defaults of the script>" set-target esp32s3 build`.
 3. Check what was built: `python tools/check_sdkconfig.py` fails when a line of `sdkconfig.defaults` was not taken, when the build says another ESP-IDF than 5.5.5 and, where the node has a `dependencies.lock`, when the lock names another one.
 4. Check the image: the version of the firmware is inside the `.bin` (`grep -a` for it), `dist/<name>.bin` is the merged image, and a public image holds no fleet secret (the script refuses one that does).
+
+## Address of the node: DHCP or fixed
+
+Every board offers it, with only Wi-Fi or with a cable, for whichever connection the node uses: on the *Network* page and on the first screen (set-up). Automatic (DHCP) is the default; a fixed address takes the address, mask and gateway (checked together) and up to two DNS servers (with none, the gateway is used). A change applies after a restart.
+
+**A wrong fixed address.** The node counts it as having an address, so the set-up access point does not open for it: it opens by itself only when the node has no network of its own and gets no address in 90 seconds. To correct a wrong one, join the node's own Wi-Fi network (keep it switched on, *Wi-Fi* page) and open `192.168.4.1`. With neither, erase the node and install the firmware again over USB (this firmware does not read the BOOT button).
