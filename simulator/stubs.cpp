@@ -38,6 +38,7 @@ namespace display {
 bool lock(int) { return true; }
 void unlock() {}
 bool asleep() { return false; }
+void wake() {}
 lv_display_t* handle() { return lv_display_get_default(); }
 }  // namespace display
 
