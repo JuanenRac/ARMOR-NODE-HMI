@@ -75,6 +75,7 @@ int main() {
 
   // after the set-up an own Wi-Fi network is made only when nothing else reaches the node
   config::Settings bench = config::default_settings("a1b2c3");
+  bench.uplink = config::Uplink::kWifi;   // the case of a panel on the radio: one on the cable is reached by the cable
   bench.ap.enabled = false; bench.sta.enabled = false; bench.sta.ssid.clear();
   CHECK(config::needs_own_network_after_setup(bench));
   bench.sta.enabled = true; bench.sta.ssid = "HomeRouter";
