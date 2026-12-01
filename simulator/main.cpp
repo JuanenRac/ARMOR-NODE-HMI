@@ -191,6 +191,10 @@ int main(int argc, char** argv) {
     return 1;
   }
   bool ok = true;
+  g_context.language = "en";
+  advance(600);
+  ok = save(directory, "en", "splash") && ok;
+  advance(2600);   // the start screen is gone before the first picture of a language
   for (const std::string& language : languages) ok = take_language(directory, language) && ok;
   std::printf("SCREENS=%s languages=%zu\n", ok ? "PASS" : "FAIL", languages.size());
   return ok ? 0 : 1;

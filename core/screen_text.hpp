@@ -22,7 +22,8 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 123> kRows{{
+constexpr std::array<Row, 124> kRows{{
+    {"splash_kind", {"Touch panel", "Panel táctil", "Touch-Panel", "Panneau tactile", "Pannello touch", "パネル", "面板", "Painel tátil"}},
     {"armed", {"ARMED", "ARMADO", "SCHARF", "ARMÉ", "ATTIVO", "警戒中", "已布防", "ARMADO"}},
     {"disarmed", {"DISARMED", "DESARMADO", "UNSCHARF", "DÉSARMÉ", "DISATTIVO", "解除中", "已撤防", "DESARMADO"}},
     {"arm", {"Arm", "Armar", "Scharf schalten", "Armer", "Attiva", "警戒する", "布防", "Armar"}},

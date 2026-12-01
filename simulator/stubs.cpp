@@ -8,6 +8,7 @@
 
 #include "audio.hpp"
 #include "display.hpp"
+#include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
 #include "server_link.hpp"
@@ -71,4 +72,5 @@ void camera_open(const std::string&, int) {}
 void camera_close() {}
 bool camera_take(std::uint32_t&, std::string&, std::uint32_t&, std::uint32_t&, std::string&) { return false; }
 }  // namespace server_link
+namespace github_update { Progress progress() { return {}; } }
 }  // namespace armor
