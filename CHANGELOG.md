@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **An About page on the screen** (the button at the bottom): the family mark, who made the panel, the licences of what it carries, and the facts that tell which image it is: version and build date, ESP-IDF, the hash of the program, the start of the key its updates must be signed with, board, chip and revision, memory, MAC and address, the version of the ESP32-C6 radio and how long it has run. The microphone of the voice assistant is drawn now (it was a musical note). Seen in the screen simulator; not tried on a board.
+
 - **A new look for the main screen:** the arm button, then a card each for the nodes, the energy and the voice assistant, with round icons, and the alarms in a card with a bell, like the solar screen of the family; the time zone (the cities) shows under the clock. Seen in the screen simulator; not tried on a board.
 
 - **The screen says when a newer version is out** (setting `system.update_check`, on by default): 90 seconds after the node has an address and then once a day it asks GitHub; a button in the header names the version, and a touch asks before installing it. Tested on a computer and in the screen simulator; not tried on a board.

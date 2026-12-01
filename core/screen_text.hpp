@@ -22,7 +22,23 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 137> kRows{{
+constexpr std::array<Row, 153> kRows{{
+    {"about_button", {"About", "Acerca de", "Info", "À propos", "Informazioni", "情報", "关于", "Acerca de"}},
+    {"about_by", {"Made by", "Hecho por", "Entwickelt von", "Réalisé par", "Realizzato da", "開発", "开发者", "Feito por"}},
+    {"about_third", {"Third-party", "De terceros", "Drittanbieter", "Tiers", "Terze parti", "サードパーティ", "第三方", "De terceiros"}},
+    {"about_system", {"This panel", "Este panel", "Dieses Panel", "Ce panneau", "Questo pannello", "このパネル", "此面板", "Este painel"}},
+    {"about_version", {"Version", "Versión", "Version", "Version", "Versione", "バージョン", "版本", "Versão"}},
+    {"about_idf", {"ESP-IDF", "ESP-IDF", "ESP-IDF", "ESP-IDF", "ESP-IDF", "ESP-IDF", "ESP-IDF", "ESP-IDF"}},
+    {"about_image", {"Program hash", "Hash del programa", "Programm-Hash", "Hash du programme", "Hash del programma", "プログラムのハッシュ", "程序哈希", "Hash do programa"}},
+    {"about_key", {"Trusted key", "Clave de confianza", "Vertrauter Schlüssel", "Clé de confiance", "Chiave attendibile", "信頼する鍵", "信任密钥", "Chave de confiança"}},
+    {"about_board", {"Board", "Placa", "Platine", "Carte", "Scheda", "基板", "开发板", "Placa"}},
+    {"about_chip", {"Chip", "Chip", "Chip", "Puce", "Chip", "チップ", "芯片", "Chip"}},
+    {"about_memory", {"Memory", "Memoria", "Speicher", "Mémoire", "Memoria", "メモリ", "内存", "Memória"}},
+    {"about_mac", {"MAC address", "Dirección MAC", "MAC-Adresse", "Adresse MAC", "Indirizzo MAC", "MACアドレス", "MAC 地址", "Endereço MAC"}},
+    {"about_address", {"Address", "Dirección", "Adresse", "Adresse", "Indirizzo", "アドレス", "地址", "Endereço"}},
+    {"about_radio", {"Radio (ESP32-C6)", "Radio (ESP32-C6)", "Funk (ESP32-C6)", "Radio (ESP32-C6)", "Radio (ESP32-C6)", "無線 (ESP32-C6)", "无线 (ESP32-C6)", "Rádio (ESP32-C6)"}},
+    {"about_uptime", {"Running for", "Encendido desde hace", "Laufzeit", "En marche depuis", "In funzione da", "稼働時間", "运行时间", "Em funcionamento há"}},
+    {"back", {"Back", "Atrás", "Zurück", "Retour", "Indietro", "戻る", "返回", "Voltar"}},
     {"ota_title", {"Installing the new version", "Instalando la versión nueva", "Neue Version wird installiert", "Installation de la nouvelle version", "Installazione della nuova versione", "新しい版をインストール中", "正在安装新版本", "A instalar a nova versão"}},
     {"ota_verify", {"Checking what was received", "Comprobando lo recibido", "Empfangenes wird geprüft", "Vérification du fichier reçu", "Verifica di quanto ricevuto", "受信内容を確認中", "正在检查接收内容", "A verificar o que foi recebido"}},
     {"ota_restarting", {"Done: restarting", "Hecho: reiniciando", "Fertig: Neustart", "Terminé : redémarrage", "Fatto: riavvio", "完了：再起動します", "完成：正在重启", "Feito: a reiniciar"}},
