@@ -45,9 +45,24 @@ def problems_of(web: str, shared: str) -> list[str]:
     return problems
 
 
+STACKS = {r"\bssl\.httpd\.stack_size\s*=\s*(\d+)": ("HTTPS", 18432), r"\bconfig\.stack_size\s*=\s*(\d+)": ("HTTP", 16384)}
+
+
+def stack_problems(web: str) -> list[str]:
+    """The task of the panel's server overflowed on a board once the settings had grown: its stack does not shrink by accident."""
+    problems: list[str] = []
+    for pattern, (name, need) in STACKS.items():
+        found = re.search(pattern, web)
+        if not found or int(found.group(1)) < need:
+            problems.append(f"main/web_server.cpp: the stack of the {name} server of the panel is below {need} bytes")
+    return problems
+
+
 def main() -> int:
     web, shared = read("main/web_server.cpp"), read("main/api_shared.cpp")
-    problems = problems_of(web, shared)
+    problems = problems_of(web, shared) + stack_problems(web)
+    if not stack_problems(web.replace("config.stack_size = 16384;", "config.stack_size = 10240;", 1)):
+        problems.append("self-test 'a small stack': a damaged source was accepted")
     tries = {
         "a handler copies the settings": (web.replace("store::with_settings([&](const config::Settings& s) { limit = s.login_limit_per_minute; });", "limit = store::settings().login_limit_per_minute;", 1), shared),
         "the source check copies the settings": (web.replace("store::with_settings([&](const config::Settings& s) { allowed = adminsrc::allowed(source, s.admin_sources); });", "allowed = adminsrc::allowed(source, store::settings().admin_sources);", 1), shared),

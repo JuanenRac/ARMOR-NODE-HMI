@@ -218,14 +218,6 @@ async function loadConfig() {
   S.cfg = r.data.config; S.saved = JSON.stringify(S.cfg); S.channelAuto = r.data.channel_auto; S.firmware = r.data.firmware;
 }
 
-// The PIN of Bluetooth pairing is asked of the node only when an administrator wants to read it, and is forgotten when it is hidden.
-async function toggleBlePin() {
-  if (S.blePin !== undefined && S.blePin !== null) { S.blePin = null; render(false); return; }
-  const r = await api("GET", "ble-pin");
-  S.blePin = r.ok && r.data ? (r.data.pin || "") : null;
-  render(false);
-}
-
 async function reboot() {
   await api("POST", "reboot", {});
   S.rebooting = true; render();
@@ -313,7 +305,7 @@ function overviewPage() {
         s.hardware ? card(t("ovHardware"), kvf([[t("chip"), s.hardware.chip.toUpperCase() + " rev " + s.hardware.chip_revision + " · " + s.hardware.cores + " " + t("cores")],
       [t("flash"), s.hardware.flash_mb + " MB"], [t("psram"), s.hardware.psram_mb ? s.hardware.psram_mb + " MB" : t("none")],
       s.hardware.cpu_mhz ? [t("cpuFreq"), s.hardware.cpu_mhz + " MHz"] : null,
-      typeof s.hardware.wifi === "boolean" ? [t("radios"), [s.hardware.wifi ? "Wi-Fi" : null, s.hardware.ble ? "Bluetooth LE" : null].filter(Boolean).join(" · ") || t("none")] : null,
+      s.hardware.wifi ? [t("radios"), "Wi-Fi"] : null,
       typeof s.hardware.brownout_level === "number" ? [t("brownoutLevel"), String(s.hardware.brownout_level)] : null,
       typeof s.hardware.secure_boot === "boolean" ? [t("secureBoot"), s.hardware.secure_boot ? t("yes") : t("no")] : null,
       typeof s.hardware.flash_encryption === "boolean" ? [t("flashEncryption"), s.hardware.flash_encryption ? t("yes") : t("no")] : null,
@@ -348,7 +340,7 @@ function networkPage() {
       S.status && S.status.web && S.status.web.cert_sha256 ? el("p", { class: "muted mono" }, t("webFingerprint") + ": " + S.status.web.cert_sha256) : null, note(t("webNote"), "info")));
 }
 
-// What is not the network: the clock, Bluetooth, the periodic restart, the security of the node and the backup of the settings.
+// What is not the network: the clock, the periodic restart, the security of the node and the backup of the settings.
 function setupPage() {
   const cfg = S.cfg;
   return el("div", { class: "grid wide" },
@@ -359,11 +351,6 @@ function setupPage() {
       cfg.time.ntp_enabled ? field("ntp", "time.ntp") : el("div", { class: "actions" }, el("button", { class: "b", tip: "setTimeFromBrowser", disabled: !isAdmin(), onclick: setClockFromBrowser }, t("setTimeFromBrowser"))),
       S.status && S.status.time ? el("p", { class: "muted" }, t("localTime") + ": " + (S.status.time.set ? S.status.time.local : t("clockNotSet"))) : null,
       note(t("clockNote"), "info")),
-    card(t("bleTitle"), field("bleMode", "ble.mode", { type: "select", options: [["setup", t("bleSetup")], ["always", t("bleAlways")], ["off", t("bleOff")]] }), note(t("bleNote"), "info"),
-      field("blePasskeyMode", "ble.passkey_mode", { type: "select", rerender: true, options: [["derived", t("blePkDerived")], ["random_display", t("blePkRandom")], ["fixed", t("blePkFixed")]] }),
-      (S.cfg.ble || {}).passkey_mode === "fixed" ? field("blePasskeyPin", "ble.passkey_pin", { type: "password" }) : null,
-      isAdmin() ? el("div", { class: "actions" }, el("button", { class: "b", onclick: toggleBlePin }, S.blePin === undefined || S.blePin === null ? t("blePinShow") : t("blePinHide"))) : null,
-      isAdmin() && S.blePin !== undefined && S.blePin !== null ? (S.blePin === "" ? note(t("blePinNone"), "info") : el("p", { class: "note info" }, t("blePinIs") + ": ", el("b", { class: "mono" }, S.blePin))) : null),
     card(t("systemTitle"), field("autoRestart", "system.auto_restart_hours", { type: "select", number: true,
       options: [[0, t("autoRestartNever")], [1, t("autoRestart1")], [2, t("autoRestart2")], [3, t("autoRestart3")], [4, t("autoRestart4")], [6, t("autoRestart6")], [12, t("autoRestart12")], [24, t("autoRestart24")], [48, t("autoRestart48")]] }),
       note(t("autoRestartNote"), "info"),
@@ -500,12 +487,10 @@ function serverPage() {
     card(t("controlsTitle"), field("controlsAck", "controls.ack", { type: "select", options: [["pin", t("controlsAckPin")], ["confirm", t("controlsAckConfirm")], ["off", t("controlsAckOff")]] }),
       field("controlsPreflight", "controls.preflight", { type: "checkbox" }), field("controlsBeeps", "controls.countdown_beeps", { type: "checkbox" }),
       note(t("controlsNote"), "info")),
-    card(t("powerTitle"), field("powerEnabled", "power.enabled", { type: "checkbox", rerender: true }),
-      getValue("power.enabled") ? [field("powerLow", "power.low_percent", { type: "number", min: 5, max: 50 }), field("powerConfirm", "power.lost_confirm_s", { type: "number", min: 3, max: 120 })] : null,
-      field("storageEnabled", "storage.enabled", { type: "checkbox", rerender: true }),
+    card(t("storageTitle"), field("storageEnabled", "storage.enabled", { type: "checkbox", rerender: true }),
       getValue("storage.enabled") ? [field("storageSize", "storage.max_kb", { type: "number", min: 16, max: 4096 }), field("storageKeep", "storage.keep", { type: "number", min: 2, max: 10 }),
         el("div", { class: "actions" }, el("a", { class: "b", href: "api/v1/events-log", download: "panel_events.log" }, t("storageDownload")))] : null,
-      note(t("powerNote"), "info")),
+      note(t("storageNote"), "info")),
     card(t("cameraTitle"), field("cameraEnabled", "camera.enabled", { type: "checkbox", rerender: true }),
       getValue("camera.enabled") ? [field("cameraId", "camera.id", { max: 48, placeholder: "gate-camera" }), field("cameraRefresh", "camera.refresh_s", { type: "number", min: 2, max: 60 })] : null,
       note(t("cameraNote"), "info")));
