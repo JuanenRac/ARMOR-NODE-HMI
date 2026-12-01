@@ -296,6 +296,7 @@ extern "C" void app_main() {
           context.camera_id = s.camera.id;
           context.camera_refresh_s = s.camera.refresh_s;
           context.update_check = s.update_check;
+          context.time_zone = s.time.zone;
         });
         context.voice_enabled = voice_enabled && armor::audio::ready();
         context.ip = armor::network::status().ip;
