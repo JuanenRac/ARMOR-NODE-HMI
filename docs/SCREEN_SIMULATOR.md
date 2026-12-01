@@ -10,7 +10,7 @@
 
 ## The pictures
 
-Six scenes in each of the eight languages (48 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
+Fourteen scenes in each of the eight languages (and the start screen once: 113 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
 
 | Scene | What it shows |
 |---|---|
@@ -20,10 +20,16 @@ Six scenes in each of the eight languages (48 pictures, `images/screens/<languag
 | `armed` | the system armed and quiet |
 | `alarm` | armed, two critical alarms and a warning |
 | `paused` | the panel paused by the server |
+| `net_signin` | the network page: the administrator signs in, with the keyboard |
+| `net_form` | the settings of the network with a fixed address |
+| `net_keyboard` | the keyboard of digits on the address |
+| `net_search` | the Wi-Fi networks found |
+| `about` | the About page |
+| `update`, `installing`, `install_failed` | a newer release, its install and a failed one |
 
 ## Making them again
 
-The simulator is built and run only in GitHub Actions, by the workflow `hmi-screens.yml` (started by hand; it builds LVGL, so it is not part of the normal checks): it builds `simulator/`, draws the 48 pictures, turns them into PNG files (`simulator/ppm_to_png.py`, needs Pillow) and keeps them as an artifact for two weeks. Download the artifact into `images/screens/` to renew the pictures. The clock of the pictures is fixed (09:41), so two runs of the same code give the same pictures.
+The simulator is built and run only in GitHub Actions, by the workflow `hmi-screens.yml` (started by hand; it builds LVGL, so it is not part of the normal checks): it builds `simulator/`, draws the pictures, turns them into PNG files (`simulator/ppm_to_png.py`, needs Pillow) and keeps them as an artifact for two weeks. Download the artifact into `images/screens/` to renew the pictures. The clock of the pictures is fixed (09:41), so two runs of the same code give the same pictures.
 
 On a computer with CMake, a C++17 compiler and network access to fetch LVGL: `cmake -S simulator -B build-sim && cmake --build build-sim && build-sim/armor_hmi_screen_sim shots`, then `python simulator/ppm_to_png.py shots images/screens`.
 

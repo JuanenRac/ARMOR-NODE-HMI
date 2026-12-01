@@ -22,14 +22,14 @@
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-40%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-42%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.5.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: 102,399 checks in 40 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware has been built once (ESP-IDF 5.5.5, not checked by the continuous integration) and has never run on a board:** the screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and need their first power-up. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
+**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: 102,399 checks in 42 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware has been built once (ESP-IDF 5.5.5, not checked by the continuous integration) and has never run on a board:** the screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and need their first power-up. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
 
 ---
 
@@ -41,7 +41,7 @@
 | Maturity | Functional |
 | Role | Wall touch panel for ARMOR-SERVER (family: Clients, parent: ARMOR-SERVER) |
 | Stack | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Tests | 40 host programs and 8 Python checks (`ctest`) |
+| Tests | 42 host programs and 8 Python checks (`ctest`) |
 | Board | Guition JC1060P470C (1024x600, GT911) |
 | Runs on | A Guition JC1060P470C; host tests on any computer |
 | On real hardware | None yet: the firmware builds (ESP-IDF 5.5.5, not checked by CI) but has not run on the board |
@@ -58,7 +58,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Software | 🟠 | The firmware compiles for the ESP32-P4 in GitHub Actions and has never run on a board. |
-| Tests | 🟢 | 102,399 checks in 40 host programs pass (`ctest`): the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice exchange, the pins, the words of the screen in eight languages and the glyphs of its fonts. |
+| Tests | 🟢 | 102,399 checks in 42 host programs pass (`ctest`): the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice exchange, the pins, the words of the screen in eight languages and the glyphs of its fonts. |
 | Protocols and data | 🟡 | The exchange with the server and with the speech service ARMOR-VOICE-AI is tested against stand-ins; it is push to talk, plus an optional wake word (off by default) that has only run against stand-ins, and the number of the spoken challenge is shown on the screen. |
 | Interface | 🟠 | The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and wait for their first power-up. |
 | Hardware | 🔴 | The firmware has not run on the board: nothing has run on real equipment yet. |
@@ -214,7 +214,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-40 host test programs and 8 Python checks run under `ctest`, built with `-Werror`.
+42 host test programs and 8 Python checks run under `ctest`, built with `-Werror`.
 
 Python checks: the panel texts in eight languages, the tasks, the save paths, the Bluetooth session under its lock and the routes the panel calls (and, in some nodes, the HTTP codes or the glyphs of the fonts)
 
@@ -231,7 +231,7 @@ The host tests need any C++17 compiler (Linux, WSL, MSYS2); the web panel is als
 | You see | Because | Do |
 |---|---|---|
 | You lost the password or the node no longer joins the network | A node with set-up and no address after 90 s opens its own Wi-Fi `ARMOR-SETUP-xxxxxx` (open `http://192.168.4.1/`) | To start again use *Factory reset* in the panel, or erase the node and install the firmware again over USB |
-| A fixed address is needed, or a wrong one was typed | DHCP or a fixed address (mask, gateway, DNS) is chosen on the *Network* page or on the first screen, on every board; it applies after a restart, and a wrong address does not open the set-up access point | Join the node's own Wi-Fi network (keep it switched on, *Wi-Fi* page), open `http://192.168.4.1/` and correct it; without that network, erase the node and install again over USB |
+| A fixed address is needed, or a wrong one was typed | DHCP or a fixed address (mask, gateway, DNS) is chosen on the *Network* page or on the first screen, on every board; it applies after a restart, and a wrong address does not open the set-up access point | On the panel's screen: the *Network* button, with an administrator's password. Otherwise: join the node's own Wi-Fi network (keep it switched on, *Wi-Fi* page), open `http://192.168.4.1/` and correct it; without that network, erase the node and install again over USB |
 | An update from GitHub is refused | The release has no checksum or signature, they do not match (`e_no_checksum`, `e_no_signature`, `e_checksum_mismatch`, `e_bad_signature`), has no image for this board (`e_no_asset_for_board`) or is for another project (`e_wrong_firmware`) | Nothing changed on the node; try again or let an administrator upload the file by hand |
 | The voice does not start | `voice.enabled` is off, or `voice.url` is `required` or `invalid` | Turn it on in the panel and give a valid address; changing the host erases the token |
 | The footer says sending, then confirmed or the reason | An order is on its way, was confirmed for a few seconds, or was refused and keeps its reason | Read the reason; the server decides, not the panel |

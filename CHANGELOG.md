@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **Network settings on the screen** (the *Network* button): sign in as an administrator of the panel, search the Wi-Fi networks or type the name, and choose the cable or Wi-Fi and an automatic or a fixed address with a keyboard on the screen; it works with no network, so a wrong address or Wi-Fi password is corrected at the panel. `controls.screen_network_password` (on) asks for the password first. Eight languages; new host test. Seen in the screen simulator; not tried on a board.
+
 - **An About page on the screen** (the button at the bottom): the family mark, who made the panel, the licences of what it carries, and the facts that tell which image it is: version and build date, ESP-IDF, the hash of the program, the start of the key its updates must be signed with, board, chip and revision, memory, MAC and address, the version of the ESP32-C6 radio and how long it has run. The microphone of the voice assistant is drawn now (it was a musical note). Seen in the screen simulator; not tried on a board.
 
 - **A new look for the main screen:** the arm button, then a card each for the nodes, the energy and the voice assistant, with round icons, and the alarms in a card with a bell, like the solar screen of the family; the time zone (the cities) shows under the clock. Seen in the screen simulator; not tried on a board.

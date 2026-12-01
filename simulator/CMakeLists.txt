@@ -16,7 +16,7 @@ FetchContent_MakeAvailable(lvgl)
 
 set(MAIN "${CMAKE_CURRENT_SOURCE_DIR}/../main")
 add_executable(armor_hmi_screen_sim
-  main.cpp stubs.cpp "${MAIN}/ui.cpp"
+  main.cpp stubs.cpp "${MAIN}/ui.cpp" "${MAIN}/ui_network.cpp"
   "${MAIN}/fonts/hmi_font_latin_s.c" "${MAIN}/fonts/hmi_font_latin_m.c" "${MAIN}/fonts/hmi_font_latin_l.c"
   "${MAIN}/fonts/hmi_font_ja_s.c" "${MAIN}/fonts/hmi_font_ja_m.c" "${MAIN}/fonts/hmi_font_ja_l.c"
   "${MAIN}/fonts/hmi_font_zh_s.c" "${MAIN}/fonts/hmi_font_zh_m.c" "${MAIN}/fonts/hmi_font_zh_l.c")

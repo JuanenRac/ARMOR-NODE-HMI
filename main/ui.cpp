@@ -40,6 +40,7 @@
 #include "node_control.hpp"
 #include "power_watch.hpp"
 #include "server_link.hpp"
+#include "ui_network.hpp"
 #include "voice.hpp"
 
 LV_FONT_DECLARE(hmi_font_latin_s)
@@ -98,6 +99,8 @@ struct Screen {
   bool own_install = false;      // the install was started from the screen: the screen restarts the panel when it is done
   bool restart_asked = false;
   lv_obj_t *about_panel = nullptr, *about_button = nullptr, *about_button_label = nullptr;   // the About page: a cover built when it is opened
+  lv_obj_t *net_panel = nullptr, *net_button = nullptr, *net_button_label = nullptr;   // the network page (main/ui_network.cpp)
+  int net_offered = -1;          // whether the button is shown (not on a panel that has no user yet); -1: not decided
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
@@ -400,6 +403,18 @@ void on_about(lv_event_t*) {
   lv_obj_clear_flag(page, LV_OBJ_FLAG_HIDDEN);
 }
 
+// The network page: it works with no network, so it is the way back to a panel whose address or Wi-Fi is wrong. A panel with no user yet is set up from its web page.
+void on_network(lv_event_t*) {
+  const Context context = g_screen.context ? g_screen.context() : Context{};
+  if (context.setup) return;
+  ui_network::Look look;
+  look.language = g_screen.language;
+  look.small = font_for(g_screen.language, Size::kSmall);
+  look.normal = font_for(g_screen.language, Size::kNormal);
+  look.typed = font_for("en", Size::kSmall);
+  ui_network::open(g_screen.net_panel, look, context.network_password, context.restart);
+}
+
 // ---- the content ---------------------------------------------------------------------------------------------------------------------------------------------
 
 const char* link_key(hmi::Link link) {
@@ -436,6 +451,7 @@ bool apply_language(const std::string& language) {
   lv_label_set_text(g_screen.cam_button_label, text_of("cam_open").c_str());
   lv_label_set_text(g_screen.cam_close_label, text_of("cam_close").c_str());
   lv_label_set_text(g_screen.about_button_label, text_of("about_button").c_str());
+  lv_label_set_text(g_screen.net_button_label, text_of("net_button").c_str());
   return true;
 }
 
@@ -580,6 +596,14 @@ void refresh(lv_timer_t*) {
   const hmi::ViewModel& view = g_screen.view;
   if (!lv_obj_has_flag(g_screen.confirm, LV_OBJ_FLAG_HIDDEN) && g_screen.pf_wanted) update_preflight();
   update_countdown(context, news, view);
+  // the exit and entry delays need the main screen: the person may have to disarm
+  if (ui_network::is_open() && !lv_obj_has_flag(g_screen.cd_bar, LV_OBJ_FLAG_HIDDEN)) ui_network::close();
+  const int offered = context.setup ? 0 : 1;
+  if (offered != g_screen.net_offered) {
+    g_screen.net_offered = offered;
+    if (offered != 0) lv_obj_clear_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_width(g_screen.footer, offered != 0 ? 590 : 740);
+  }
   update_camera(context, view);
   const voice_task::View voice = voice_task::view();
 
@@ -827,6 +851,8 @@ void build(lv_obj_t* screen_object) {
   lv_label_set_long_mode(g_screen.footer, LV_LABEL_LONG_DOT);
   g_screen.about_button = make_button(screen_object, 780, 546, 140, 44, kBorder, on_about, &g_screen.about_button_label, Size::kSmall);
   lv_obj_set_style_text_color(g_screen.about_button_label, lv_color_hex(kText), 0);
+  g_screen.net_button = make_button(screen_object, 628, 546, 140, 44, kBorder, on_network, &g_screen.net_button_label, Size::kSmall);
+  lv_obj_set_style_text_color(g_screen.net_button_label, lv_color_hex(kText), 0);
   g_screen.version = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_align(g_screen.version, LV_ALIGN_BOTTOM_RIGHT, -20, -12);
 
@@ -857,6 +883,18 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_radius(g_screen.about_panel, 0, 0);
   lv_obj_clear_flag(g_screen.about_panel, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_add_flag(g_screen.about_panel, LV_OBJ_FLAG_HIDDEN);
+
+  // the network page: it covers the screen while it is open (built when it opens)
+  g_screen.net_panel = lv_obj_create(screen_object);
+  lv_obj_set_size(g_screen.net_panel, kScreenWidth, kScreenHeight);
+  lv_obj_set_pos(g_screen.net_panel, 0, 0);
+  lv_obj_set_style_bg_color(g_screen.net_panel, lv_color_hex(kBackground), 0);
+  lv_obj_set_style_bg_opa(g_screen.net_panel, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_width(g_screen.net_panel, 0, 0);
+  lv_obj_set_style_radius(g_screen.net_panel, 0, 0);
+  lv_obj_set_style_pad_all(g_screen.net_panel, 0, 0);
+  lv_obj_clear_flag(g_screen.net_panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(g_screen.net_panel, LV_OBJ_FLAG_HIDDEN);
 
   // the question before arming or disarming: it covers everything
   g_screen.confirm = lv_obj_create(screen_object);

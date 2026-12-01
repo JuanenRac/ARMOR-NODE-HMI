@@ -150,6 +150,23 @@ bool take_language(const std::string& directory, const std::string& language) {
   advance(1200);
   ok = save(directory, language, "disarmed") && ok;
 
+  // the network page: the sign-in with its keyboard, the form, the form with a keyboard and the networks found
+  touch(698, 568);
+  advance(500);
+  ok = save(directory, language, "net_signin") && ok;
+  touch(914, 32);    // "Sign in"
+  advance(600);
+  ok = save(directory, language, "net_form") && ok;
+  touch(850, 160);   // the address field: the keyboard of digits
+  advance(400);
+  ok = save(directory, language, "net_keyboard") && ok;
+  touch(453, 161);   // "Search"
+  advance(600);
+  ok = save(directory, language, "net_search") && ok;
+  touch(253, 170);   // "Back" of the list
+  advance(300);
+  touch(718, 32);    // "Back" of the page
+  advance(500);
   touch(850, 568);   // the About page, and back
   advance(300);
   ok = save(directory, language, "about") && ok;
