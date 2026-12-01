@@ -79,7 +79,7 @@ int main() {
     for (const auto language : screen::kLanguages) CHECK(screen::text(language, key) != key);
 
   // the document, read by the settings
-  config::Settings base;
+  config::Settings base = config::default_settings("a1b2c3");
   base.uplink = config::Uplink::kWifi;
   base.sta.enabled = true;
   base.sta.ssid = "OldRouter";
