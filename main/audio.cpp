@@ -1,5 +1,5 @@
-// ARMOR-NODE-HMI - the sound, following Waveshare's example for this board family (speaker_microphone): one I2S port in full duplex, the speaker on a standard stereo channel and the
-// microphones on a four-slot TDM channel, both driven through Espressif's esp_codec_dev (ES8389 for the output, ES7210 for the input).
+// ARMOR-NODE-HMI - the sound: one I2S port in full duplex and one ES8311 codec (speaker and one microphone) driven through Espressif's esp_codec_dev, with the NS4150 amplifier
+// switched on a pin of its own only while there is something to play. Not verified on a board.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #include "audio.hpp"
 
@@ -9,7 +9,6 @@
 #include <mutex>
 #include <vector>
 #include "driver/i2s_std.h"
-#include "driver/i2s_tdm.h"
 #include "esp_codec_dev.h"
 #include "esp_codec_dev_defaults.h"
 #include "esp_log.h"
@@ -54,37 +53,17 @@ bool open_i2s() {
   i2s_std_config_t tx{};
   tx.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(kRate);
   tx.slot_cfg = I2S_STD_PHILIP_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO);
-  tx.gpio_cfg.mclk = static_cast<gpio_num_t>(board::kI2sMclk);
-  tx.gpio_cfg.bclk = static_cast<gpio_num_t>(board::kI2sBclk);
-  tx.gpio_cfg.ws = static_cast<gpio_num_t>(board::kI2sWs);
-  tx.gpio_cfg.dout = static_cast<gpio_num_t>(board::kI2sDataOut);
+  tx.gpio_cfg.mclk = static_cast<gpio_num_t>(P4_PIN_I2S_MCLK);
+  tx.gpio_cfg.bclk = static_cast<gpio_num_t>(P4_PIN_I2S_BCLK);
+  tx.gpio_cfg.ws = static_cast<gpio_num_t>(P4_PIN_I2S_WS);
+  tx.gpio_cfg.dout = static_cast<gpio_num_t>(P4_PIN_I2S_DOUT);
   tx.gpio_cfg.din = I2S_GPIO_UNUSED;
   if (i2s_channel_init_std_mode(g_tx, &tx) != ESP_OK || i2s_channel_enable(g_tx) != ESP_OK) return false;
 
-  i2s_tdm_config_t rx{};
-  rx.clk_cfg.sample_rate_hz = kRate;
-  rx.clk_cfg.clk_src = I2S_CLK_SRC_DEFAULT;
-  rx.clk_cfg.ext_clk_freq_hz = 0;
-  rx.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_256;
-  rx.clk_cfg.bclk_div = 8;
-  rx.slot_cfg.data_bit_width = I2S_DATA_BIT_WIDTH_16BIT;
-  rx.slot_cfg.slot_bit_width = I2S_SLOT_BIT_WIDTH_AUTO;
-  rx.slot_cfg.slot_mode = I2S_SLOT_MODE_STEREO;
-  rx.slot_cfg.slot_mask = static_cast<i2s_tdm_slot_mask_t>(I2S_TDM_SLOT0 | I2S_TDM_SLOT1 | I2S_TDM_SLOT2 | I2S_TDM_SLOT3);
-  rx.slot_cfg.ws_width = I2S_TDM_AUTO_WS_WIDTH;
-  rx.slot_cfg.ws_pol = false;
-  rx.slot_cfg.bit_shift = true;
-  rx.slot_cfg.left_align = false;
-  rx.slot_cfg.big_endian = false;
-  rx.slot_cfg.bit_order_lsb = false;
-  rx.slot_cfg.skip_mask = false;
-  rx.slot_cfg.total_slot = 4;
-  rx.gpio_cfg.mclk = static_cast<gpio_num_t>(board::kI2sMclk);
-  rx.gpio_cfg.bclk = static_cast<gpio_num_t>(board::kI2sBclk);
-  rx.gpio_cfg.ws = static_cast<gpio_num_t>(board::kI2sWs);
+  i2s_std_config_t rx = tx;
   rx.gpio_cfg.dout = I2S_GPIO_UNUSED;
-  rx.gpio_cfg.din = static_cast<gpio_num_t>(board::kI2sDataIn);
-  if (i2s_channel_init_tdm_mode(g_rx, &rx) != ESP_OK || i2s_channel_enable(g_rx) != ESP_OK) return false;
+  rx.gpio_cfg.din = static_cast<gpio_num_t>(P4_PIN_I2S_DIN);
+  if (i2s_channel_init_std_mode(g_rx, &rx) != ESP_OK || i2s_channel_enable(g_rx) != ESP_OK) return false;
 
   audio_codec_i2s_cfg_t i2s_config{};
   i2s_config.port = static_cast<i2s_port_t>(board::kI2sPort);
@@ -94,19 +73,19 @@ bool open_i2s() {
   return g_data_if != nullptr;
 }
 
-esp_codec_dev_handle_t make_speaker() {
-  const audio_codec_gpio_if_t* gpio_if = audio_codec_new_gpio();
+// One codec for both directions: the same device plays and records.
+esp_codec_dev_handle_t make_codec() {
   audio_codec_i2c_cfg_t i2c_config{};
   i2c_config.port = I2C_NUM_0;
-  i2c_config.addr = ES8389_CODEC_DEFAULT_ADDR;
+  i2c_config.addr = ES8311_CODEC_DEFAULT_ADDR;
   i2c_config.bus_handle = boardio::bus();
   const audio_codec_ctrl_if_t* control = audio_codec_new_i2c_ctrl(&i2c_config);
   if (control == nullptr) return nullptr;
-  es8389_codec_cfg_t codec{};
+  es8311_codec_cfg_t codec{};
   codec.ctrl_if = control;
-  codec.gpio_if = gpio_if;
-  codec.codec_mode = ESP_CODEC_DEV_WORK_MODE_DAC;
-  codec.pa_pin = GPIO_NUM_NC;       // the amplifier is switched by the I/O expander
+  codec.gpio_if = audio_codec_new_gpio();
+  codec.codec_mode = ESP_CODEC_DEV_WORK_MODE_BOTH;
+  codec.pa_pin = GPIO_NUM_NC;       // the amplifier is switched by boardio::set_amplifier
   codec.pa_reverted = false;
   codec.master_mode = false;
   codec.use_mclk = true;
@@ -115,29 +94,10 @@ esp_codec_dev_handle_t make_speaker() {
   codec.invert_sclk = false;
   codec.hw_gain.pa_voltage = 5;
   codec.hw_gain.codec_dac_voltage = 3.3;
-  const audio_codec_if_t* codec_if = es8389_codec_new(&codec);
+  const audio_codec_if_t* codec_if = es8311_codec_new(&codec);
   if (codec_if == nullptr) return nullptr;
   esp_codec_dev_cfg_t device{};
-  device.dev_type = ESP_CODEC_DEV_TYPE_OUT;
-  device.codec_if = codec_if;
-  device.data_if = g_data_if;
-  return esp_codec_dev_new(&device);
-}
-
-esp_codec_dev_handle_t make_microphone() {
-  audio_codec_i2c_cfg_t i2c_config{};
-  i2c_config.port = I2C_NUM_0;
-  i2c_config.addr = ES7210_CODEC_DEFAULT_ADDR;
-  i2c_config.bus_handle = boardio::bus();
-  const audio_codec_ctrl_if_t* control = audio_codec_new_i2c_ctrl(&i2c_config);
-  if (control == nullptr) return nullptr;
-  es7210_codec_cfg_t codec{};
-  codec.ctrl_if = control;
-  codec.mic_selected = ES7210_SEL_MIC1 | ES7210_SEL_MIC2 | ES7210_SEL_MIC3 | ES7210_SEL_MIC4;
-  const audio_codec_if_t* codec_if = es7210_codec_new(&codec);
-  if (codec_if == nullptr) return nullptr;
-  esp_codec_dev_cfg_t device{};
-  device.dev_type = ESP_CODEC_DEV_TYPE_IN;
+  device.dev_type = ESP_CODEC_DEV_TYPE_IN_OUT;
   device.codec_if = codec_if;
   device.data_if = g_data_if;
   return esp_codec_dev_new(&device);
@@ -165,12 +125,7 @@ void apply_volume(int percent) {
 
 bool open_microphone() {
   if (g_microphone_open) return true;
-  esp_codec_dev_sample_info_t format{};
-  format.sample_rate = kRate;
-  format.channel = static_cast<std::uint8_t>(mic::kSlots);   // the line is a four-slot TDM one: every read must ask for the four channels
-  format.channel_mask = ESP_CODEC_DEV_MAKE_CHANNEL_MASK(0) | ESP_CODEC_DEV_MAKE_CHANNEL_MASK(1) | ESP_CODEC_DEV_MAKE_CHANNEL_MASK(2) | ESP_CODEC_DEV_MAKE_CHANNEL_MASK(3);
-  format.bits_per_sample = 16;
-  if (esp_codec_dev_open(g_microphone, &format) != ESP_CODEC_DEV_OK) return false;
+  if (!open_speaker()) return false;   // the one device is opened once, for both directions
   esp_codec_dev_set_in_gain(g_microphone, 30.0f);
   g_microphone_open = true;
   return true;
@@ -265,12 +220,11 @@ bool start() {
   if (g_ready) return true;
   if (boardio::bus() == nullptr) return false;
   if (!open_i2s()) { ESP_LOGE(kTag, "the I2S port could not be started"); return false; }
-  g_speaker = make_speaker();
-  g_microphone = make_microphone();
-  if (g_speaker == nullptr) ESP_LOGE(kTag, "the speaker codec (ES8389) does not answer");
-  if (g_microphone == nullptr) ESP_LOGE(kTag, "the microphone codec (ES7210) does not answer");
+  g_speaker = make_codec();
+  g_microphone = g_speaker;
+  if (g_speaker == nullptr) ESP_LOGE(kTag, "the codec (ES8311) does not answer");
   g_ready = g_speaker != nullptr || g_microphone != nullptr;
-  if (g_ready) ESP_LOGI(kTag, "sound is up: speaker %s, microphones %s", g_speaker ? "yes" : "NO", g_microphone ? "yes" : "NO");
+  if (g_ready) ESP_LOGI(kTag, "sound is up: speaker and microphone");
   if (g_speaker != nullptr && g_audio_task == nullptr) xTaskCreate(audio_task, "audio", 4096, nullptr, 3, &g_audio_task);
   return g_ready;
 }
@@ -305,7 +259,7 @@ std::size_t record(std::int16_t* out, std::size_t max_samples, const std::functi
   std::lock_guard<std::mutex> guard(g_lock);
   if (!open_microphone()) return 0;
   constexpr std::size_t kFrames = 320;   // 20 ms at 16 kHz
-  std::int16_t frame[kFrames * mic::kSlots];   // the four interleaved channels of the TDM line
+  std::int16_t frame[kFrames * mic::kSlots];   // the two interleaved channels of the line
   std::size_t taken = 0;
   while (taken + kFrames <= max_samples && keep_going()) {
     if (esp_codec_dev_read(g_microphone, frame, sizeof frame) != ESP_CODEC_DEV_OK) break;

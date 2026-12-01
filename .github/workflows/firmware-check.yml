@@ -1,0 +1,60 @@
+# =============================================================================
+# A.R.M.O.R. - Build of the firmware of the touch panel (ESP32-P4)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# Compiles the universal image of the panel in the official ESP-IDF container on every change of the firmware, for the two revisions of the chip, and keeps the images. It publishes,
+# signs and releases nothing, and holds no secret. A green run means that it compiles, not that it works on a board.
+
+name: Firmware check (ESP32-P4)
+
+on:
+  pull_request:
+    paths: ["main/**", "core/**", "components/**", "panel/**", "variants/**", "sdkconfig.*", "partitions.csv", "CMakeLists.txt", "tools/build_node.sh", "armor.project.json", ".github/workflows/firmware-check.yml"]
+  push:
+    branches: [main]
+    paths: ["main/**", "core/**", "components/**", "panel/**", "variants/**", "sdkconfig.*", "partitions.csv", "CMakeLists.txt", "tools/build_node.sh", "armor.project.json", ".github/workflows/firmware-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.board }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [jc1060-rev3, jc1060-rev1]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image in the ESP-IDF container
+        shell: bash
+        env:
+          BOARD: ${{ matrix.board }}
+        run: |
+          set -euo pipefail
+          export ARMOR_BUILD_CPUSET="0-$(( $(nproc) - 1 ))"
+          bash tools/build_node.sh generic "$BOARD"
+          mkdir -p out
+          cp "dist/generic-$BOARD.bin" "out/armor-hmi-$BOARD-complete.bin"
+          cp "build/generic-$BOARD/armor_hmi.bin" "out/armor-hmi-$BOARD-app.bin"
+          (cd out && sha256sum ./*.bin > SHA256SUMS)
+
+      - name: Keep the images
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hmi-${{ matrix.board }}
+          path: out/*
+          retention-days: 30
+          if-no-files-found: error

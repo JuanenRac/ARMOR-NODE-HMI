@@ -15,21 +15,21 @@
   <a href="README_por.md">🇵🇹 Português</a>
 </p>
 
-### Das Touch-Panel des Hauses: ein 7-Zoll-Bildschirm an der Wand, der den Systemzustand zeigt, es scharf und unscharf schaltet und Alarme quittiert, mit Mikrofon und Lautsprecher für den kommenden Sprachassistenten (ein Knoten der Familie auf dem ESP32-S3-Touch-LCD-7C-BOX mit eigener Webseite für die Einstellungen)
+### Das Touch-Panel des Hauses: ein 7-Zoll-Bildschirm an der Wand, der den Systemzustand zeigt, es scharf und unscharf schaltet und Alarme quittiert, mit Mikrofon und Lautsprecher für den kommenden Sprachassistenten (ein Knoten der Familie auf dem Guition JC1060P470C mit eigener Webseite für die Einstellungen)
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 oder neuer">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Sprache">
-  <img src="https://img.shields.io/badge/Board-ESP32--S3--Touch--LCD--7C--BOX-e7352c.svg" alt="Board">
+  <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-39%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-40%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.5.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Reifegrad">
 </p>
 
 ---
 
-**Ehrlichkeitsprüfung - was heute läuft:** Was nicht von der Platine abhängt, ist real und auf einem Computer getestet (die Einstellungen, was das Panel vom Server weiß und wann das veraltet ist, der Zwangsalarm, der nie angezeigt wird, das Sprachgespräch und die lange Antwort des Sprachdienstes, die Pins der Platine, die Texte des Bildschirms in acht Sprachen und die Glyphen seiner Schriften, die Release- und Signaturprüfungen: 102,399 Prüfungen in 39 Testprogrammen), ebenso die Webseite (gegen einen Ersatz in einem echten Browser ausgeführt). **Die Firmware wurde einmal gebaut (ESP-IDF 5.5.5, von der kontinuierlichen Integration nicht geprüft) und lief nie auf einer Platine:** Bildschirm, Touch, Ton und die Verbindung zum Server sind nach Waveshares Beispielen für diese Platinenfamilie geschrieben und brauchen ihr erstes Einschalten. Der Sprachdienst (ARMOR-VOICE-AI) beantwortet die Anfragen dieses Panels; es gibt kein Aktivierungswort: Man tippt zum Sprechen.
+**Ehrlichkeitsprüfung - was heute läuft:** Was nicht von der Platine abhängt, ist real und auf einem Computer getestet (die Einstellungen, was das Panel vom Server weiß und wann das veraltet ist, der Zwangsalarm, der nie angezeigt wird, das Sprachgespräch und die lange Antwort des Sprachdienstes, die Pins der Platine, die Texte des Bildschirms in acht Sprachen und die Glyphen seiner Schriften, die Release- und Signaturprüfungen: 102,399 Prüfungen in 40 Testprogrammen), ebenso die Webseite (gegen einen Ersatz in einem echten Browser ausgeführt). **Die Firmware wurde einmal gebaut (ESP-IDF 5.5.5, von der kontinuierlichen Integration nicht geprüft) und lief nie auf einer Platine:** Bildschirm, Touch, Ton und die Verbindung zum Server sind nach den Unterlagen des Herstellers geschrieben und brauchen ihr erstes Einschalten. Der Sprachdienst (ARMOR-VOICE-AI) beantwortet die Anfragen dieses Panels; es gibt kein Aktivierungswort: Man tippt zum Sprechen.
 
 ---
 
@@ -40,10 +40,10 @@
 | Version | `0.5.3` |
 | Reifegrad | Funktionsfähig |
 | Rolle | Wand-Touchpanel für ARMOR-SERVER (Familie: Clients, übergeordnet: ARMOR-SERVER) |
-| Technik | C++17, ESP-IDF 5.5.5, LVGL, ESP32-S3 |
-| Tests | 39 Host-Programmen und 9 Python-Prüfungen (`ctest`) |
-| Platine | Waveshare ESP32-S3-Touch-LCD-7C-BOX (800x480, GT911) |
-| Läuft auf | Ein Waveshare ESP32-S3-Touch-LCD-7C-BOX; Host-Tests auf jedem Computer |
+| Technik | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
+| Tests | 40 Host-Programmen und 8 Python-Prüfungen (`ctest`) |
+| Platine | Guition JC1060P470C (1024x600, GT911) |
+| Läuft auf | Ein Guition JC1060P470C; Host-Tests auf jedem Computer |
 | Auf echter Hardware | Noch keiner: die Firmware baut (ESP-IDF 5.5.5, von der CI nicht geprüft), lief aber nicht auf der Platine |
 | Lizenz | GPL-3.0-or-later |
 
@@ -57,10 +57,10 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
-| Software | 🟠 | Die Firmware lässt sich bauen (ESP-IDF 5.5.5), der Build wird aber nicht von der kontinuierlichen Integration geprüft, und sie lief nie auf einer Platine. |
-| Tests | 🟢 | 102.399 Prüfungen in 39 Host-Programmen bestehen (`ctest`): die Einstellungen, was das Panel vom Server weiß und wann das veraltet ist, der nie angezeigte Zwangsalarm, der Sprachaustausch, die Pins, die Texte des Bildschirms in acht Sprachen und die Glyphen seiner Schriften. |
+| Software | 🟠 | Die Firmware wird in GitHub Actions für den ESP32-P4 gebaut und lief nie auf einer Platine. |
+| Tests | 🟢 | 102.399 Prüfungen in 40 Host-Programmen bestehen (`ctest`): die Einstellungen, was das Panel vom Server weiß und wann das veraltet ist, der nie angezeigte Zwangsalarm, der Sprachaustausch, die Pins, die Texte des Bildschirms in acht Sprachen und die Glyphen seiner Schriften. |
 | Protokolle und Daten | 🟡 | Der Austausch mit dem Server und mit dem Sprachdienst ARMOR-VOICE-AI ist gegen Nachbildungen getestet; es ist Push-to-Talk, dazu ein optionales Weckwort (standardmäßig aus), nur gegen Nachbildungen getestet, und die Zahl der gesprochenen Herausforderung erscheint auf dem Bildschirm. |
-| Oberfläche | 🟠 | Die Webseite lief gegen eine Nachbildung in einem echten Browser; Bildschirm, Touch und Ton sind nach den Beispielen von Waveshare geschrieben und warten auf das erste Einschalten. |
+| Oberfläche | 🟠 | Die Webseite lief gegen eine Nachbildung in einem echten Browser; Bildschirm, Touch und Ton sind nach den Unterlagen des Herstellers geschrieben und warten auf das erste Einschalten. |
 | Hardware | 🔴 | Die Firmware lief nicht auf der Platine: Bisher lief nichts auf echten Geräten. |
 | Sicherheit | 🟠 | Der Einrichtungscode, die Anmeldebegrenzung, die Bluetooth-PIN, der Umgang mit Zwang und die signierten Aktualisierungen sind auf dem Host getestet; es gab keine unabhängige Prüfung. |
 | Aktualisierungen | 🟠 | Die Hash- und Signaturprüfungen bestehen auf dem Host; eine Aktualisierung über die Luft wurde nie auf einer Platine ausgeführt. |
@@ -70,10 +70,10 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 ## 🎯 Überblick
 
 * **Ein Client von ARMOR-SERVER wie die Android-App:** Es meldet sich mit einem Benutzer an, den ein Administrator dafür angelegt hat, fragt alle paar Sekunden `GET /api/v1/panel/summary` ab (wenige hundert Byte: Modus, Knoten online und die Alarme, die einen Menschen brauchen) und schaltet scharf, unscharf oder quittiert, wenn die Person die Taste berührt und bestätigt. Antwortet der Server nicht mehr, sagt der Bildschirm, dass das Gezeigte alt ist, und die Taste ist gesperrt. Er hört den Live-Kanal des Servers ab (ein WebSocket), damit eine Änderung sofort erscheint, und fragt wie bisher, wenn der Kanal fehlt, schweigt oder abgeschaltet ist.
-* **Der Bildschirm (800x480, LVGL):** der Modus in der Farbe des schlimmsten ungesehenen Alarms, eine große Scharf/Unscharf-Taste mit vorheriger Rückfrage, die Knoten online, die Alarme (die ungesehenen zuerst), eine Nacht, die ihn dimmt, Ruhezustand nach einer Zeit ohne Berührung, ein Ton und Aufwecken bei neuem Alarm sowie acht Sprachen mit Akzenten, Japanisch und Chinesisch mit genau für die verwendeten Zeichen erzeugten Schriften.
+* **Der Bildschirm (1024x600, LVGL):** der Modus in der Farbe des schlimmsten ungesehenen Alarms, eine große Scharf/Unscharf-Taste mit vorheriger Rückfrage, die Knoten online, die Alarme (die ungesehenen zuerst), eine Nacht, die ihn dimmt, Ruhezustand nach einer Zeit ohne Berührung, ein Ton und Aufwecken bei neuem Alarm sowie acht Sprachen mit Akzenten, Japanisch und Chinesisch mit genau für die verwendeten Zeichen erzeugten Schriften.
 * **Ein Knoten wie die anderen:** derselbe Einstellungsspeicher, WLAN, Webseite in acht Sprachen, Bluetooth-Einrichtung vom Handy, Firmware-Update mit Rückfall und HTTPS wie ARMOR-NODE-RADAR, ARMOR-NODE-SOLAR und ARMOR-NODE-ELECTRICAL (sie teilen `ARMOR-COMMON/firmware_base`), dazu Seiten für Server, Bildschirm, Ton und Sprache; es meldet sich per MQTT bei Studio an, damit Studio es mit seiner Seite auflistet.
 * **Der Sprachassistent, Push-to-talk:** Eine Berührung öffnet das Mikrofon, das Audio geht nur an den Sprachdienst, dessen Adresse in den Einstellungen steht (standardmäßig aus), die Antwort wird angezeigt und gesprochen; Reihenfolge der Schritte, Zeitlimits und die Wirkung einer Berührung sind ein getesteter Zustandsautomat, und das Panel führt keinen Befehl von selbst aus ([der Vertrag](docs/VOICE.md)). Die Aufnahme geht als Rohbytes in einer Binäranfrage hinaus und die gesprochene Antwort kommt als Bytes zurück; einem Server, der das nicht annimmt, wird die ältere Anfrage geschickt.
-* **Das Board:** Waveshare ESP32-S3-Touch-LCD-7C-BOX (32 MB Flash, 16 MB PSRAM, 7-Zoll-RGB-Bildschirm mit GT911-Touch, vier Mikrofone, ein Lautsprecher); die Pins stammen aus Waveshares Beispielen, und ein Test beweist, dass keine zwei Funktionen einen GPIO teilen ([das Board](docs/HARDWARE.md)).
+* **Das Board:** Guition JC1060P470C (ESP32-P4 mit einem ESP32-C6 für WLAN, 16 MB Flash, 32 MB PSRAM, 7-Zoll-MIPI-DSI-Bildschirm 1024x600 mit GT911-Touch, Ethernet, ein Mikrofon, ein Lautsprecher). Zuerst das Kabel, WLAN als zweiter Weg. Auf diesem Board gibt es keine Einrichtung per Bluetooth und keine Batterieanzeige, auch wenn andere Abschnitte davon sprechen. Nicht auf einer Platine geprüft ([das Board](docs/HARDWARE.md)).
 * **Signierte Over-the-Air-Updates:** der Knoten installiert von GitHub nur ein Abbild, dessen SHA-256 stimmt und das eine gültige Ed25519-Signatur des Betreuers trägt (der öffentliche Schlüssel steckt in der Firmware, der private verlässt den Betreuer nie); eine von einem Administrator im Panel von Hand hochgeladene Datei wird weiterhin akzeptiert. Seiten und Meldungen des Panels sind in acht Sprachen.
 * **Bluetooth-Kopplung mit PIN:** die sechsstellige PIN wird aus dem Einrichtungscode abgeleitet, auf der USB-Konsole ausgegeben und einem Administrator im Panel angezeigt; das Telefon muss sie eingeben, bevor es die Einstellungen des Knotens schreiben darf.
 * **Noch nicht:** eine erste Kompilierung und ein erster Start der Firmware, das Weckwort auf der Platine mit einem trainierten Modell, der Sprachdienst auf dem Jetson und eine Kameraansicht auf dem Bildschirm.
@@ -84,7 +84,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * **Steuerung vom Server aus:** Studio kann den Knoten sauber neu starten, bis zu einer Stunde pausieren (er läuft von selbst weiter), seine Arbeit in den Standby setzen (ohne Ende, über Neustarts hinweg gespeichert, der Knoten bleibt verbunden und antwortet weiter), ihn sich zeigen lassen, einen Diagnose-Schnappschuss anfordern und ihn als in Wartung markieren (`armor/control/<Knoten>/...`, der Vertrag `node_control` von ARMOR-COMMON). Jeder Befehl besteht aus zwei Schritten mit einem Einmal-Token, das zu dieser Operation gehört; nur der Server darf sie am Broker schreiben, und es gibt kein Zurücksetzen auf Werkseinstellungen, kein Löschen und keinen Tiefschlaf. Solange das Panel pausiert oder im Standby ist, zeigt der Bildschirm eine eigene Anzeige, die das sagt, und nimmt keine Berührung an; bei der Aufforderung, sich zu melden, blinkt oben ein Balken (nie ein Ton). Der Code wird von allen Knoten geteilt und auf einem Rechner getestet; auf einer Platine ist er noch nicht gelaufen.
 * **Diagnose ohne Kabel:** Nach einem unsauberen Start (Absturz, Watchdog, Spannungseinbruch, fehlgeschlagene Speicherreservierung) nennt der Gesundheitsbericht zehn Minuten lang den Grund; ein Absturz hinterlässt sein Core-Dump, das man im Panel ansehen, herunterladen oder löschen kann; die gespeicherten Einstellungen werden vor jeder Firmware-Installation kopiert und wiederhergestellt, falls ein Update sie beschädigt; und ein Administrator kann den Knoten über den Server mit einem Einmal-Token nach einem Diagnosepaket oder seinem Protokoll fragen.
 * **Eine Sirene, die sich wiederholt, und Töne in Reihenfolge:** Jeder Ton läuft durch eine Prioritätswarteschlange (Sirene, Alarm, Stimme, Bestätigung, Hinweis); die Sirene wiederholt sich, solange es unquittierte kritische Alarme gibt (`audio.siren_repeat_s` 30, `audio.siren_max_repeats` 10), und Alarme behalten eine Mindestlautstärke (`audio.critical_min_volume` 40); die Stimme weicht einem Alarm.
-* **Eine batteriegepufferte Uhr:** Der Chip PCF85063A der Platine liefert beim Start die Uhrzeit, wenn der Knoten noch keine echte Zeit hat und der Chip vertrauenswürdig ist, und wird bei jeder Synchronisierung oder Zeiteinstellung korrigiert (`time.rtc_enabled`, standardmäßig an).
+* **Eine batteriegepufferte Uhr:** Der Chip RX8025T der Platine liefert beim Start die Uhrzeit, wenn der Knoten noch keine echte Zeit hat und der Chip vertrauenswürdig ist, und wird bei jeder Synchronisierung oder Zeiteinstellung korrigiert (`time.rtc_enabled`, standardmäßig an).
 * **Der Zustand eines Befehls auf dem Bildschirm:** Die Fußzeile zeigt, dass der Befehl gesendet wird, solange er unterwegs ist, und einige Sekunden lang, dass er bestätigt wurde; eine Ablehnung behält dort wie bisher ihren Grund.
 * **Optionales Versiegeln gespeicherter Geheimnisse:** standardmäßig aus (`security.seal_secrets` oder `nodes.nvs_encryption` des Servers). Eingeschaltet werden die Passwörter, Token, Schlüssel, PINs und Passwort-Hashes, die der Knoten speichert, mit ChaCha20-Poly1305 versiegelt, alles andere bleibt lesbar; Ein- und Ausschalten schreibt sie ohne Verlust um, auch wenn der Knoten mittendrin stehen bleibt. Es wird kein eFuse gebrannt und der Flash nicht verschlüsselt: Der Schlüssel liegt in einer Partition desselben Chips und schützt daher **nicht** vor jemandem, der die Platine hat; ein Knoten, der vor dieser Partition installiert wurde, behält seine Geheimnisse unverändert, bis er mit der neuen Partitionstabelle geflasht wird.
 
@@ -163,7 +163,7 @@ Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echt
 | Sprachaudio an einen unerwarteten Ort | Standardmäßig aus (`voice.enabled` falsch); das Audio geht nur an den Dienst, dessen Adresse in den Einstellungen steht (die Adresse wird geprüft, und ein Hostwechsel löscht das Token); das Panel führt von sich aus keinen Befehl aus, und es gibt kein Aktivierungswort: Es ist Push-to-Talk |
 | Eine Sirene, die niemand hört | Eine einzige Prioritätswarteschlange (Sirene, Alarm, Sprache, Bestätigung, Hinweis); die Sirene wiederholt sich, solange kritische Alarme unquittiert sind (`audio.siren_repeat_s` 30, 10 bis 600, 0 = keine Wiederholung; `audio.siren_max_repeats` 10), und die kritische Lautstärke sinkt nie unter `audio.critical_min_volume` (40 %) |
 
-Die Firmware wurde einmal gebaut und lief nie auf einer Platine: Bildschirm, Touch, Ton und Serververbindung sind nach den Beispielen von Waveshare geschrieben und warten auf das erste Einschalten. Lies [SECURITY.md](SECURITY.md), um eine Schwachstelle zu melden.
+Die Firmware wurde einmal gebaut und lief nie auf einer Platine: Bildschirm, Touch, Ton und Serververbindung sind nach den Unterlagen des Herstellers geschrieben und warten auf das erste Einschalten. Lies [SECURITY.md](SECURITY.md), um eine Schwachstelle zu melden.
 
 ## 🔌 Schnittstellen
 
@@ -171,7 +171,7 @@ Die Firmware wurde einmal gebaut und lief nie auf einer Platine: Bildschirm, Tou
 |---|---|
 | ARMOR-SERVER | `GET /api/v1/panel/summary` alle `server.poll_s` (3 s, 1 bis 60) nur solange der Live-Kanal ausgefallen ist, und der WebSocket `/api/v1/panel/events`, solange `server.live_events` wahr ist (Standard): Die Zusammenfassung kommt, wenn sich Modus, Alarme, Knoten oder Energie ändern; der eigene Benutzer des Panels hat die Rolle `panel` |
 | Sprache | Das Audio eines Turns geht über den Server an ARMOR-VOICE-AI (`/api/v1/voice/turn`, mit optionalem Multipart-Body); `core/voice_session.hpp` ist die Zustandsmaschine (Reihenfolge der Schritte, Zeitgrenzen, was eine Berührung bewirkt); siehe [docs/VOICE.md](docs/VOICE.md) |
-| Hardware | Waveshare ESP32-S3-Touch-LCD-7C-BOX: 7-Zoll-RGB-Bildschirm 800x480, GT911-Touch, vier Mikrofone, ein Lautsprecher, RTC PCF85063A (`time.rtc_enabled`, standardmäßig wahr), 32 MB Flash und 16 MB PSRAM; ein Test belegt, dass keine Funktion ein GPIO teilt |
+| Hardware | Guition JC1060P470C: 7-Zoll-MIPI-DSI-Bildschirm 1024x600 (JD9165), GT911-Touch, Ethernet (IP101), WLAN über einen ESP32-C6, ES8311-Codec mit einem Mikrofon und einem Lautsprecher, RTC RX8025T (`time.rtc_enabled`, standardmäßig true), 16 MB Flash und 32 MB PSRAM; ein Test belegt, dass sich keine Funktionen einen GPIO teilen |
 
 ## ⚙️ Konfiguration
 
@@ -193,7 +193,7 @@ Die Firmware wurde einmal gebaut und lief nie auf einer Platine: Bildschirm, Tou
 
 ## 🚀 Schnellstart
 
-**Voraussetzungen:** ein C++17-Compiler für die Host-Tests; der ESP-IDF-5.5.5-Container zum Bauen des Images; ein Waveshare ESP32-S3-Touch-LCD-7C-BOX.
+**Voraussetzungen:** ein C++17-Compiler für die Host-Tests; der ESP-IDF-5.5.5-Container zum Bauen des Images; ein Guition JC1060P470C.
 
 ```bash
 cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir build/host   # host tests, -Werror
@@ -214,7 +214,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-39 Host-Testprogramme und 9 Python-Prüfungen laufen unter `ctest`, mit `-Werror` gebaut.
+40 Host-Testprogramme und 8 Python-Prüfungen laufen unter `ctest`, mit `-Werror` gebaut.
 
 Python-Prüfungen: die Panel-Texte in acht Sprachen, die Tasks, die Speicherpfade, die Bluetooth-Sitzung unter ihrer Sperre und die vom Panel aufgerufenen Routen (und in manchen Knoten die HTTP-Codes oder die Glyphen der Schriften)
 
@@ -266,9 +266,10 @@ ARMOR-NODE-HMI/
 ├── firmware_base.lock                   die Version der gemeinsamen Basis, mit der diese Kopie abgeglichen wurde
 ├── partitions.csv                       die Flash-Tabelle
 ├── sdkconfig.defaults                   die Firmware-Einstellungen
-├── sdkconfig.board.lcd7box              die Einstellungen einer Platine
+├── sdkconfig.board.jc1060               die Einstellungen einer Platine
+├── components/                          die Bildschirmplatine
+├── variants/                            weitere Image-Optionen
 ├── secrets/                             Beispiel der Knotendatei (die echten sind nicht versioniert)
-├── dependencies.lock                    die festgelegten Versionen der ESP-IDF-Komponenten
 ├── build-test.sh build-test.bat         Tests über den gemeinsamen Workflow ausführen
 └── .gitattributes .gitignore            Git-Einstellungen
 ```
@@ -281,7 +282,7 @@ ARMOR-NODE-HMI/
 
 * Die Firmware wurde einmal gebaut (ESP-IDF 5.5.5), der Build wird aber nicht von der kontinuierlichen Integration geprüft, und sie lief nie auf einer Platine.
 * Der Austausch mit dem Server und mit dem Sprachdienst ARMOR-VOICE-AI ist gegen Nachbildungen getestet; es ist Push-to-Talk, dazu ein optionales Weckwort (standardmäßig aus), nur gegen Nachbildungen getestet, und die Zahl der gesprochenen Herausforderung erscheint auf dem Bildschirm.
-* Die Webseite lief gegen eine Nachbildung in einem echten Browser; Bildschirm, Touch und Ton sind nach den Beispielen von Waveshare geschrieben und warten auf das erste Einschalten.
+* Die Webseite lief gegen eine Nachbildung in einem echten Browser; Bildschirm, Touch und Ton sind nach den Unterlagen des Herstellers geschrieben und warten auf das erste Einschalten.
 * Die Firmware lief nicht auf der Platine: Bisher lief nichts auf echten Geräten.
 * Der Einrichtungscode, die Anmeldebegrenzung, die Bluetooth-PIN, der Umgang mit Zwang und die signierten Aktualisierungen sind auf dem Host getestet; es gab keine unabhängige Prüfung.
 * Die Hash- und Signaturprüfungen bestehen auf dem Host; eine Aktualisierung über die Luft wurde nie auf einer Platine ausgeführt.

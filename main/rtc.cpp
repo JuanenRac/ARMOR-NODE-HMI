@@ -9,7 +9,7 @@
 #include "esp_log.h"
 #include "board_io.hpp"
 #include "clock_sync.hpp"
-#include "core/pcf85063a.hpp"
+#include "core/rx8025t.hpp"
 
 namespace armor::rtc {
 namespace {
@@ -33,10 +33,11 @@ bool write_registers(std::uint8_t first, const std::uint8_t* data, std::size_t c
 
 // What the chip holds now: the reading and its moment (UTC). False when the chip does not answer.
 bool read_time(Reading& reading, std::int64_t& epoch) {
-  std::array<std::uint8_t, kTimeRegisters> regs{};
-  if (!read_registers(kFirstTimeRegister, regs.data(), regs.size())) return false;
+  rx8025t::Registers regs{};
+  std::uint8_t flags = 0;
+  if (!read_registers(rx8025t::kFirstTimeRegister, regs.data(), regs.size()) || !read_registers(rx8025t::kFlagRegister, &flags, 1)) return false;
   DateTime moment;
-  reading = decode(regs, moment);
+  reading = rx8025t::decode_registers(regs, flags, moment);
   epoch = reading == Reading::kInvalid ? 0 : to_epoch(moment);
   return true;
 }
@@ -51,14 +52,15 @@ void follow(std::int64_t node_epoch) {
   if (!should_write(node_epoch, reading, held)) return;
   DateTime moment;
   if (!from_epoch(node_epoch, moment)) return;
-  std::uint8_t control = 0;
-  if (read_registers(kControl1, &control, 1)) {
-    const std::uint8_t wanted = control1_for_running(control);
-    if (wanted != control) write_registers(kControl1, &wanted, 1);   // running, 24 hour mode
+  const rx8025t::Registers regs = rx8025t::encode_registers(moment);
+  std::uint8_t flags = 0;
+  if (write_registers(rx8025t::kFirstTimeRegister, regs.data(), regs.size()) && read_registers(rx8025t::kFlagRegister, &flags, 1)) {
+    const std::uint8_t wanted = rx8025t::flags_after_write(flags);
+    if (wanted != flags) write_registers(rx8025t::kFlagRegister, &wanted, 1);   // the time is good again
+    ESP_LOGI(kTag, "the battery-backed clock was set (%04d-%02d-%02d %02d:%02d:%02d UTC)", moment.year, moment.month, moment.day, moment.hour, moment.minute, moment.second);
+  } else {
+    ESP_LOGW(kTag, "the battery-backed clock could not be written");
   }
-  const std::array<std::uint8_t, kTimeRegisters> regs = encode(moment);
-  if (write_registers(kFirstTimeRegister, regs.data(), regs.size())) ESP_LOGI(kTag, "the battery-backed clock was set (%04d-%02d-%02d %02d:%02d:%02d UTC)", moment.year, moment.month, moment.day, moment.hour, moment.minute, moment.second);
-  else ESP_LOGW(kTag, "the battery-backed clock could not be written");
 }
 }  // namespace
 
@@ -69,13 +71,13 @@ bool start(bool enabled) {
   if (g_present) return true;
   i2c_device_config_t device{};
   device.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-  device.device_address = kAddress;
+  device.device_address = rx8025t::kAddress;
   device.scl_speed_hz = 100000;
   if (i2c_master_bus_add_device(boardio::bus(), &device, &g_device) != ESP_OK) { g_device = nullptr; return false; }
   Reading reading = Reading::kInvalid;
   std::int64_t held = 0;
   if (!read_time(reading, held)) {
-    ESP_LOGW(kTag, "the battery-backed clock does not answer at 0x%02x", kAddress);
+    ESP_LOGW(kTag, "the battery-backed clock does not answer at 0x%02x", rx8025t::kAddress);
     return false;
   }
   g_present = true;

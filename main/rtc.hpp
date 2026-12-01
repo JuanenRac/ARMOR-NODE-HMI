@@ -1,5 +1,5 @@
-// ARMOR-NODE-HMI - the board's battery-backed clock (PCF85063A) as the node's source of time when it has no time server yet: it sets the node's clock from the chip at start and keeps the chip
-// right whenever a time server or the panel sets the node's clock. What the registers mean and when to read or write them is core/pcf85063a.hpp (tested on a computer); this file is the
+// ARMOR-NODE-HMI - the board's battery-backed clock (RX8025T) as the node's source of time when it has no time server yet: it sets the node's clock from the chip at start and keeps the chip
+// right whenever a time server or the panel sets the node's clock. What the registers mean and when to read or write them is core/rx8025t.hpp and core/pcf85063a.hpp (tested on a computer); this file is the
 // I2C transfers. Nothing here has been tried on a board.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #pragma once

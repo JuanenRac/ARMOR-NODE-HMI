@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI - host tests of the microphone's samples out of a four-slot frame.
+// ARMOR-NODE-HMI - host tests of the microphone's samples out of a stereo frame.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #include <cstdint>
 #include <vector>
@@ -11,7 +11,7 @@ using namespace armor::mic;
 static void test_each_slot_is_its_own_microphone() {
   // frame n holds 1000*slot + n, so a mixed-up slot shows at once
   std::vector<std::int16_t> stream;
-  for (int n = 0; n < 6; ++n) for (int slot = 0; slot < 4; ++slot) stream.push_back(static_cast<std::int16_t>(1000 * slot + n));
+  for (int n = 0; n < 6; ++n) for (int slot = 0; slot < 2; ++slot) stream.push_back(static_cast<std::int16_t>(1000 * slot + n));
   for (std::size_t slot = 0; slot < kSlots; ++slot) {
     std::int16_t out[6] = {};
     CHECK(extract_slot(stream.data(), 6, slot, out) == 6);
@@ -20,9 +20,9 @@ static void test_each_slot_is_its_own_microphone() {
 }
 
 static void test_the_listened_slot_is_the_first_and_never_mixes_two() {
-  CHECK(kSlots == 4 && kUsedSlot == 0);
+  CHECK(kSlots == 2 && kUsedSlot == 0);
   std::vector<std::int16_t> stream;
-  for (int n = 0; n < 320; ++n) for (int slot = 0; slot < 4; ++slot) stream.push_back(static_cast<std::int16_t>(slot == 0 ? n : -1 - slot));
+  for (int n = 0; n < 320; ++n) for (int slot = 0; slot < 2; ++slot) stream.push_back(static_cast<std::int16_t>(slot == 0 ? n : -1 - slot));
   std::vector<std::int16_t> out(320);
   CHECK(extract_slot(stream.data(), 320, kUsedSlot, out.data()) == 320);
   bool clean = true;
@@ -33,9 +33,9 @@ static void test_the_listened_slot_is_the_first_and_never_mixes_two() {
 static void test_bad_arguments_write_nothing() {
   std::int16_t in[8] = {1, 2, 3, 4, 5, 6, 7, 8}, out[2] = {99, 99};
   CHECK(extract_slot(nullptr, 2, 0, out) == 0 && extract_slot(in, 2, 0, nullptr) == 0);
-  CHECK(extract_slot(in, 2, 4, out) == 0 && out[0] == 99 && out[1] == 99);   // a slot the line does not have
+  CHECK(extract_slot(in, 2, 2, out) == 0 && out[0] == 99 && out[1] == 99);   // a slot the line does not have
   CHECK(extract_slot(in, 0, 0, out) == 0 && out[0] == 99);                   // no frames
-  CHECK(extract_slot(in, 2, 3, out) == 2 && out[0] == 4 && out[1] == 8);
+  CHECK(extract_slot(in, 2, 1, out) == 2 && out[0] == 2 && out[1] == 4);
 }
 
 int main() {

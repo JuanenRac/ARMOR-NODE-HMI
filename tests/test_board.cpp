@@ -1,60 +1,27 @@
-// ARMOR-NODE-HMI - host tests of the board's pins and of the screen's words.
+// ARMOR-NODE-HMI - the board's pins: no GPIO has two functions, and the screen is the one the user interface is drawn for.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #include <set>
 #include <string>
 
 #include "../core/board_s3.hpp"
-#include "../core/screen_text.hpp"
 #include "check.hpp"
 
-using namespace armor;
-
-static void test_pins() {
-  CHECK(!board::kHasEthernet && std::string(board::kId) == "lcd7box");
-  CHECK(board::kLcdWidth == 800 && board::kLcdHeight == 480);
-  // the data lines of the display are the pins the list of used pins holds, in the same order
-  for (std::size_t i = 0; i < board::kLcdData.size(); ++i) CHECK(board::kUsedGpios[4 + i] == board::kLcdData[i]);
-  std::set<int> seen;
-  for (int gpio : board::kUsedGpios) { CHECK(seen.insert(gpio).second); CHECK(!board::chip_reserved(gpio)); CHECK(gpio >= 0 && gpio <= 48); }
-  CHECK(seen.size() == board::kUsedGpios.size());
-  CHECK(seen.count(board::kI2cSda) == 1 && seen.count(board::kI2cScl) == 1 && seen.count(board::kTouchInterrupt) == 1);
-  // the pins the chip keeps for itself are recognised
-  for (int gpio : {19, 20, 22, 26, 32, 33, 35, 37}) CHECK(board::chip_reserved(gpio));
-  for (int gpio : {0, 1, 3, 4, 21, 38, 47, 48}) CHECK(!board::chip_reserved(gpio));
-  // the expander's lines are all different bits of one byte
-  const int lines[] = {board::kExpanderTouchReset, board::kExpanderBacklight, board::kExpanderAmplifier, board::kExpanderSdSelect, board::kExpanderBusSelect};
-  std::set<int> bits(std::begin(lines), std::end(lines));
-  CHECK(bits.size() == 5);
-  for (int line : lines) CHECK(line >= 0 && line < 8);
-}
-
-static void test_text() {
-  // every row has a key and a text in each of the eight languages
-  std::set<std::string_view> keys;
-  for (const screen::Row& row : screen::kRows) {
-    CHECK(!row.key.empty());
-    CHECK(keys.insert(row.key).second);   // no key twice
-    for (std::string_view text : row.text) CHECK(!text.empty());
-  }
-  // no text carries a stray format placeholder (none is formatted), and every reason an order can fail has its words in every language
-  for (const screen::Row& row : screen::kRows) for (std::string_view text : row.text) CHECK(text.find('%') == std::string_view::npos);
-  for (std::string_view language : screen::kLanguages)
-    for (const char* key : {"action_no_answer", "action_forbidden", "action_failed", "voice_idle"}) CHECK(screen::text(language, key) != key && !screen::text(language, key).empty());
-  CHECK(screen::text("es", "armed") == "ARMADO" && screen::text("de", "disarmed") == "UNSCHARF" && screen::text("ja", "yes") == "はい");
-  CHECK(screen::text("xx", "yes") == "Yes");                    // an unknown language is English
-  CHECK(screen::text("en", "no-such-key") == "no-such-key");   // an unknown key is itself
-  // alarm codes: the server's code, or the generic alarm
-  CHECK(screen::alarm_text("es", "smoke") == "Humo detectado");
-  CHECK(screen::alarm_text("fr", "device_offline") == "Un appareil ne répond plus");
-  CHECK(screen::alarm_text("en", "some_new_code") == "Alarm");
-  // Japanese and Chinese need the font: without it the screen is English
-  CHECK(screen::effective_language("ja", false) == "en" && screen::effective_language("zh", false) == "en");
-  CHECK(screen::effective_language("ja", true) == "ja" && screen::effective_language("zh", true) == "zh");
-  CHECK(screen::effective_language("de", false) == "de" && screen::effective_language("??", false) == "en");
-}
-
 int main() {
-  test_pins();
-  test_text();
-  FINISH("test_board");
+  using namespace armor;
+  CHECK(board::kHasEthernet);
+  CHECK(std::string(board::kId) == "jc1060-rev3");   // without the build's sdkconfig: the revision of the default image
+  CHECK(std::string(board::kName) == "Guition JC1060P470C");
+  CHECK(board::kLcdWidth == 1024 && board::kLcdHeight == 600);
+  CHECK(board::kAudioSampleRate == 16000);
+
+  const int pins[] = {P4_PIN_I2C_SDA, P4_PIN_I2C_SCL, P4_PIN_ETH_MDC, P4_PIN_ETH_MDIO, P4_PIN_ETH_PHY_RST, P4_PIN_ETH_REF_CLK, P4_PIN_ETH_TXD0, P4_PIN_ETH_TXD1, P4_PIN_ETH_TX_EN,
+                      P4_PIN_ETH_RXD0, P4_PIN_ETH_RXD1, P4_PIN_ETH_CRS_DV, P4_PIN_C6_CLK, P4_PIN_C6_CMD, P4_PIN_C6_D0, P4_PIN_C6_D1, P4_PIN_C6_D2, P4_PIN_C6_D3, P4_PIN_C6_RESET,
+                      P4_PIN_I2S_MCLK, P4_PIN_I2S_BCLK, P4_PIN_I2S_WS, P4_PIN_I2S_DOUT, P4_PIN_I2S_DIN, P4_PIN_AMPLIFIER};
+  std::set<int> seen;
+  for (int gpio : pins) {
+    CHECK(gpio >= 0 && gpio <= 54);
+    CHECK(seen.insert(gpio).second);
+  }
+  CHECK(seen.count(23) == 0);   // the default pin of the backlight (a setting of the build)
+  FINISH("board");
 }

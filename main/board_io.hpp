@@ -1,23 +1,19 @@
-// ARMOR-NODE-HMI - the small chips of the board that are not the screen: the I2C bus and the I/O expander (backlight, touch reset, speaker amplifier).
+// ARMOR-NODE-HMI - the small things of the board that are not the screen itself: the I2C bus, the backlight and the speaker's amplifier.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #pragma once
-#include <cstdint>
 
 #include "driver/i2c_master.h"
 
 namespace armor::boardio {
 
-// Starts the I2C bus (SDA 47, SCL 48) and the expander on it. Everything starts off: no backlight, no amplifier, the touch controller held in reset.
+// Starts the I2C bus (SDA 7, SCL 8) and leaves the backlight and the amplifier off. False when the bus could not be started.
 bool init();
 
-// The bus the touch controller, the audio codecs, the clock and the battery gauge share.
+// The bus the touch controller, the audio codec and the clock share (nullptr before init()).
 i2c_master_bus_handle_t bus();
 
-// 0 switches the backlight off; 1..100 is the brightness (the expander's own PWM, never below 5 %).
+// 0 switches the backlight off; 1..100 is the brightness (never below 5 %).
 void set_backlight(int percent);
-
-// Resets the touch controller with the interrupt line held low, so that it answers at its usual address (0x5D).
-void reset_touch(bool alternative_address = false);   // true: the interrupt line is held high while the controller wakes, so it answers at 0x14 instead of 0x5D
 
 // The speaker's power amplifier: on only while there is something to play (it hisses when left on).
 void set_amplifier(bool on);

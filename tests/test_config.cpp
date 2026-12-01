@@ -26,8 +26,10 @@ static void test_defaults() {
   CHECK(s.display.brightness == 80 && s.display.sleep_s == 300);
   CHECK(s.audio.volume == 60 && !s.voice.enabled && s.voice.wake_name == "armor");
   CHECK(s.audio.critical_min_volume == 40 && s.audio.siren_repeat_s == 30 && s.audio.siren_max_repeats == 10);   // an alarm is heard and repeated unless the owner says otherwise
-  CHECK(s.uplink == config::Uplink::kWifi);   // this board has no cable
-  CHECK(has(config::validate(s), "sta.enabled", "required"));   // no way in at all is not a valid panel
+  CHECK(s.uplink == config::Uplink::kEthernet);   // this board has a cable port
+  config::Settings radio_only = s;
+  radio_only.uplink = config::Uplink::kWifi;
+  CHECK(has(config::validate(radio_only), "sta.enabled", "required"));   // Wi-Fi with no network is not a way in
   CHECK(config::validate(valid_settings()).empty());
   CHECK(std::string(s.ap.ssid) == "ARMOR-NODE-HMI");
 }

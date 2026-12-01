@@ -15,21 +15,21 @@
   🇵🇹 <b>Português</b>
 </p>
 
-### O painel tátil da casa: um ecrã de 7 polegadas na parede que mostra o estado do sistema, arma e desarma e reconhece alarmes, com um microfone e um altifalante para o assistente de voz que virá (um nó da família na ESP32-S3-Touch-LCD-7C-BOX, com a sua própria página web para as definições)
+### O painel tátil da casa: um ecrã de 7 polegadas na parede que mostra o estado do sistema, arma e desarma e reconhece alarmes, com um microfone e um altifalante para o assistente de voz que virá (um nó da família na Guition JC1060P470C, com a sua própria página web para as definições)
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
-  <img src="https://img.shields.io/badge/Board-ESP32--S3--Touch--LCD--7C--BOX-e7352c.svg" alt="Board">
+  <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-39%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-40%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.5.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** O que não depende da placa é real e está testado num computador (as definições, o que o painel sabe do servidor e quando está desatualizado, o alarme de coação que nunca é mostrado, a conversa de voz e a resposta longa do serviço de voz, os pinos da placa, os textos do ecrã em oito idiomas e os glifos das suas fontes, as verificações de versão e assinatura: 102,399 verificações em 39 programas de teste), e a página web também (executada contra um substituto num navegador real). **O firmware foi compilado uma vez (ESP-IDF 5.5.5, não verificado pela integração contínua) e nunca correu numa placa:** o ecrã, o toque, o som e a ligação ao servidor estão escritos a partir dos exemplos da Waveshare para esta família de placas e precisam do primeiro arranque. O serviço de voz (ARMOR-VOICE-AI) responde aos pedidos deste painel; não há palavra de ativação: toca-se para falar.
+**Verificação de honestidade - o que funciona hoje:** O que não depende da placa é real e está testado num computador (as definições, o que o painel sabe do servidor e quando está desatualizado, o alarme de coação que nunca é mostrado, a conversa de voz e a resposta longa do serviço de voz, os pinos da placa, os textos do ecrã em oito idiomas e os glifos das suas fontes, as verificações de versão e assinatura: 102,399 verificações em 40 programas de teste), e a página web também (executada contra um substituto num navegador real). **O firmware foi compilado uma vez (ESP-IDF 5.5.5, não verificado pela integração contínua) e nunca correu numa placa:** o ecrã, o toque, o som e a ligação ao servidor estão escritos a partir dos documentos do fabricante e precisam do primeiro arranque. O serviço de voz (ARMOR-VOICE-AI) responde aos pedidos deste painel; não há palavra de ativação: toca-se para falar.
 
 ---
 
@@ -40,10 +40,10 @@
 | Versão | `0.5.3` |
 | Maturidade | Funcional |
 | Função | Painel tátil de parede para o ARMOR-SERVER (família: Clients, pai: ARMOR-SERVER) |
-| Tecnologia | C++17, ESP-IDF 5.5.5, LVGL, ESP32-S3 |
-| Testes | 39 programas de anfitrião e 9 em Python (`ctest`) |
-| Placa | Waveshare ESP32-S3-Touch-LCD-7C-BOX (800x480, GT911) |
-| Funciona em | Uma Waveshare ESP32-S3-Touch-LCD-7C-BOX; testes de anfitrião em qualquer computador |
+| Tecnologia | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
+| Testes | 40 programas de anfitrião e 8 em Python (`ctest`) |
+| Placa | Guition JC1060P470C (1024x600, GT911) |
+| Funciona em | Uma Guition JC1060P470C; testes de anfitrião em qualquer computador |
 | Em hardware real | Nenhum ainda: o firmware compila (ESP-IDF 5.5.5, não verificado pela CI) mas não correu na placa |
 | Licença | GPL-3.0-or-later |
 
@@ -57,10 +57,10 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 
 | Área | Estado | O que significa aqui |
 |---|---|---|
-| Software | 🟠 | O firmware compila (ESP-IDF 5.5.5), mas a compilação não é verificada pela integração contínua e nunca funcionou numa placa. |
-| Testes | 🟢 | Passam 102.399 verificações em 39 programas de anfitrião (`ctest`): as definições, o que o painel sabe do servidor e quando isso está desatualizado, o alarme de coação que nunca se mostra, a troca de voz, os pinos, os textos do ecrã em oito idiomas e os glifos dos seus tipos de letra. |
+| Software | 🟠 | O firmware compila para o ESP32-P4 no GitHub Actions e nunca correu numa placa. |
+| Testes | 🟢 | Passam 102.399 verificações em 40 programas de anfitrião (`ctest`): as definições, o que o painel sabe do servidor e quando isso está desatualizado, o alarme de coação que nunca se mostra, a troca de voz, os pinos, os textos do ecrã em oito idiomas e os glifos dos seus tipos de letra. |
 | Protocolos e dados | 🟡 | A troca com o servidor e com o serviço de voz ARMOR-VOICE-AI é testada contra simulações; é premir para falar, mais uma palavra de ativação opcional (desligada por defeito) testada apenas contra simulações, e o número do desafio de voz aparece no ecrã. |
-| Interface | 🟠 | A página web correu contra uma simulação num navegador real; o ecrã, o toque e o som foram escritos a partir dos exemplos da Waveshare e esperam a primeira ligação. |
+| Interface | 🟠 | A página web correu contra uma simulação num navegador real; o ecrã, o toque e o som foram escritos a partir dos documentos do fabricante e esperam a primeira ligação. |
 | Hardware | 🔴 | O firmware não funcionou na placa: nada funcionou ainda em equipamentos reais. |
 | Segurança | 🟠 | O código de configuração, o limite de acessos, o PIN Bluetooth, o tratamento da coação e as atualizações assinadas estão testados no anfitrião; não houve revisão independente. |
 | Atualizações | 🟠 | As verificações de hash e de assinatura passam no anfitrião; uma atualização pelo ar nunca foi executada numa placa. |
@@ -70,10 +70,10 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 ## 🎯 Visão geral
 
 * **Um cliente do ARMOR-SERVER, como a aplicação Android:** inicia sessão com um utilizador que um administrador criou para ele, pede `GET /api/v1/panel/summary` (algumas centenas de bytes: o modo, os nós ligados e os alarmes que precisam de uma pessoa) a cada poucos segundos e, quando a pessoa toca no botão e confirma, arma, desarma ou reconhece. Se o servidor deixa de responder, o ecrã diz que o que mostra é antigo e o botão fica desativado. Ouve o canal em direto do servidor (um WebSocket) para que uma alteração se veja de imediato, e pergunta como antes quando o canal falta, se cala ou está desligado.
-* **O ecrã (800x480, LVGL):** o modo na cor do pior alarme que ninguém viu, um grande botão de armar/desarmar com uma pergunta primeiro, os nós ligados, os alarmes (os não vistos primeiro), uma noite que o escurece, um repouso após algum tempo sem toques, um som e um despertar quando chega um alarme novo, e oito idiomas com acentos, japonês e chinês desenhados com tipos de letra gerados exatamente para os carateres usados.
+* **O ecrã (1024x600, LVGL):** o modo na cor do pior alarme que ninguém viu, um grande botão de armar/desarmar com uma pergunta primeiro, os nós ligados, os alarmes (os não vistos primeiro), uma noite que o escurece, um repouso após algum tempo sem toques, um som e um despertar quando chega um alarme novo, e oito idiomas com acentos, japonês e chinês desenhados com tipos de letra gerados exatamente para os carateres usados.
 * **Um nó como os outros:** o mesmo armazenamento de definições, Wi-Fi, página web em oito idiomas, configuração por Bluetooth a partir do telemóvel, atualização de firmware com retrocesso e HTTPS como o ARMOR-NODE-RADAR, o ARMOR-NODE-SOLAR e o ARMOR-NODE-ELECTRICAL (partilham `ARMOR-COMMON/firmware_base`), mais páginas para o servidor, o ecrã, o som e a voz; diz ao Studio que existe por MQTT para que o Studio o liste com a sua página.
 * **O assistente de voz, premir para falar:** um toque abre o microfone, o áudio vai só para o serviço de fala cujo endereço está nas definições (desativado por omissão), a resposta mostra-se e diz-se em voz alta; a ordem dos passos, os limites de tempo e o que faz um toque são uma máquina de estados testada, e o painel não executa nenhum comando por si só ([o contrato](docs/VOICE.md)). A gravação segue como bytes num pedido binário e a resposta falada volta como bytes; a um servidor que não a aceite envia-se o pedido antigo.
-* **A placa:** Waveshare ESP32-S3-Touch-LCD-7C-BOX (32 MB de flash, 16 MB de PSRAM, um ecrã RGB de 7 polegadas com toque GT911, quatro microfones, um altifalante); os pinos vêm dos exemplos da Waveshare e um teste prova que nenhumas duas funções partilham um GPIO ([a placa](docs/HARDWARE.md)).
+* **A placa:** Guition JC1060P470C (ESP32-P4 com um ESP32-C6 para o Wi-Fi, 16 MB de flash, 32 MB de PSRAM, ecrã MIPI-DSI de 7 polegadas 1024x600 com toque GT911, Ethernet, um microfone, um altifalante). Primeiro o cabo, o Wi-Fi como outra via. Nesta placa não há configuração por Bluetooth nem leitura de bateria, digam o que disserem outras secções. Não verificada numa placa ([a placa](docs/HARDWARE.md)).
 * **Atualizações pelo ar assinadas:** o nó só instala do GitHub uma imagem cujo SHA-256 coincide e que leva uma assinatura Ed25519 válida do responsável (a chave pública está no firmware, a privada nunca sai do responsável); um ficheiro carregado à mão por um administrador no painel continua a ser aceite. As páginas e mensagens do painel estão em oito idiomas.
 * **Emparelhamento Bluetooth com PIN:** o PIN de seis dígitos deriva do código de configuração, é impresso na consola USB e mostrado a um administrador no painel; o telemóvel tem de o introduzir antes de poder escrever as definições do nó.
 * **Ainda não:** uma primeira compilação e arranque do firmware, a palavra de ativação na placa com um modelo treinado, o serviço de fala no Jetson, e uma vista das câmaras no ecrã.
@@ -84,7 +84,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **Controlo a partir do servidor:** o Studio pode reiniciar o nó de forma limpa, pô-lo em pausa até uma hora (retoma sozinho), pôr o seu trabalho em espera (sem fim, mantida nos reinícios, o nó continua ligado e a responder), fazê-lo mostrar-se, pedir um instantâneo de diagnóstico e marcá-lo em manutenção (`armor/control/<nó>/...`, o contrato `node_control` do ARMOR-COMMON). Cada ordem tem dois passos com um token de uso único que pertence a essa operação, só o servidor as pode escrever no broker, e não existe reposição de fábrica, apagamento nem sono profundo. Enquanto o painel está em pausa ou em espera, o ecrã mostra um ecrã próprio que o diz e não aceita toques; quando lhe pedem que se identifique, pisca uma barra no topo (nunca um som). O código é partilhado por todos os nós e testado num computador; ainda não correu numa placa.
 * **Diagnóstico sem cabo:** depois de um arranque que não foi limpo (um bloqueio, um watchdog, uma quebra de alimentação, uma reserva de memória falhada), o relatório de saúde diz o motivo durante dez minutos; uma falha deixa o seu core dump para ver, descarregar ou apagar a partir do painel; as definições guardadas são copiadas antes de cada instalação de firmware e recuperadas se uma atualização as danificar; e um administrador pode pedir ao nó, através do servidor, um pacote de diagnóstico ou o seu registo com um token de utilização única.
 * **Uma sirene que se repete e sons por ordem:** todo o som passa por uma fila com prioridades (sirene, alarme, voz, confirmação, aviso); a sirene repete-se enquanto houver alarmes críticos por reconhecer (`audio.siren_repeat_s` 30, `audio.siren_max_repeats` 10) e os alarmes mantêm um volume mínimo (`audio.critical_min_volume` 40); a voz cede perante um alarme.
-* **Um relógio com bateria:** o chip PCF85063A da placa dá a hora no arranque quando o nó ainda não tem hora real e o chip é de confiança, e é corrigido sempre que a hora é sincronizada ou acertada (`time.rtc_enabled`, ativado por predefinição).
+* **Um relógio com bateria:** o chip RX8025T da placa dá a hora no arranque quando o nó ainda não tem hora real e o chip é de confiança, e é corrigido sempre que a hora é sincronizada ou acertada (`time.rtc_enabled`, ativado por predefinição).
 * **O estado de uma ordem, no ecrã:** o rodapé diz que a ordem está a ser enviada enquanto vai a caminho e que foi confirmada durante alguns segundos quando passou; uma recusa mantém aí o seu motivo, como antes.
 * **Selagem opcional dos segredos guardados:** desativada por predefinição (`security.seal_secrets`, ou `nodes.nvs_encryption` do servidor). Ativada, as palavras-passe, os tokens, as chaves, os PIN e os hashes de palavras-passe que o nó guarda ficam selados com ChaCha20-Poly1305 e tudo o resto continua legível; ativá-la ou desativá-la reescreve-os sem perder nada, mesmo que o nó pare a meio. Não se queima nenhum eFuse nem se cifra a flash: a chave está numa partição do mesmo chip, pelo que **não** protege contra quem tenha a placa, e um nó instalado antes dessa partição mantém os segredos como estavam até ser gravado com a nova tabela de partições.
 
@@ -163,7 +163,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Áudio de voz para um sítio inesperado | Desligada por omissão (`voice.enabled` falso); o áudio só vai para o serviço cujo endereço está nas definições (o endereço é validado e mudar de anfitrião apaga o token); o painel não executa nenhuma ordem por si e não há palavra de ativação: é premir para falar |
 | Uma sirene que ninguém ouve | Uma única fila de prioridade (sirene, alarme, voz, confirmação, aviso); a sirene repete-se enquanto houver alarmes críticos por reconhecer (`audio.siren_repeat_s` 30, de 10 a 600, 0 = sem repetições; `audio.siren_max_repeats` 10) e o volume crítico nunca desce de `audio.critical_min_volume` (40 %) |
 
-O firmware foi compilado uma vez e nunca correu numa placa: o ecrã, o tátil, o som e a ligação ao servidor estão escritos a partir dos exemplos da Waveshare, à espera do primeiro arranque. Leia [SECURITY.md](SECURITY.md) para comunicar uma vulnerabilidade.
+O firmware foi compilado uma vez e nunca correu numa placa: o ecrã, o tátil, o som e a ligação ao servidor estão escritos a partir dos documentos do fabricante, à espera do primeiro arranque. Leia [SECURITY.md](SECURITY.md) para comunicar uma vulnerabilidade.
 
 ## 🔌 Interfaces
 
@@ -171,7 +171,7 @@ O firmware foi compilado uma vez e nunca correu numa placa: o ecrã, o tátil, o
 |---|---|
 | ARMOR-SERVER | `GET /api/v1/panel/summary` a cada `server.poll_s` (3 s, de 1 a 60) só enquanto o canal em direto está em baixo, e o WebSocket `/api/v1/panel/events` enquanto `server.live_events` for verdadeiro (predefinição): o resumo chega quando mudam o modo, os alarmes, os nós ou a energia; o utilizador próprio do painel tem o papel `panel` |
 | Voz | O áudio de um turno vai para o ARMOR-VOICE-AI através do servidor (`/api/v1/voice/turn`, com corpo multipart opcional); `core/voice_session.hpp` é a máquina de estados (ordem dos passos, limites de tempo, o que faz um toque); veja [docs/VOICE.md](docs/VOICE.md) |
-| Hardware | Waveshare ESP32-S3-Touch-LCD-7C-BOX: ecrã RGB de 7 polegadas 800x480, tátil GT911, quatro microfones, um altifalante, RTC PCF85063A (`time.rtc_enabled`, verdadeiro por omissão), 32 MB de flash e 16 MB de PSRAM; um teste prova que nenhuma função partilha um GPIO |
+| Hardware | Guition JC1060P470C: ecrã MIPI-DSI de 7 polegadas 1024x600 (JD9165), toque GT911, Ethernet (IP101), Wi-Fi através de um ESP32-C6, codec ES8311 com um microfone e um altifalante, RTC RX8025T (`time.rtc_enabled`, true por omissão), 16 MB de flash e 32 MB de PSRAM; um teste prova que nenhuma função partilha um GPIO |
 
 ## ⚙️ Configuração
 
@@ -193,7 +193,7 @@ O firmware foi compilado uma vez e nunca correu numa placa: o ecrã, o tátil, o
 
 ## 🚀 Início rápido
 
-**Requisitos:** um compilador C++17 para os testes de anfitrião; o contentor ESP-IDF 5.5.5 para compilar a imagem; uma Waveshare ESP32-S3-Touch-LCD-7C-BOX.
+**Requisitos:** um compilador C++17 para os testes de anfitrião; o contentor ESP-IDF 5.5.5 para compilar a imagem; uma Guition JC1060P470C.
 
 ```bash
 cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir build/host   # host tests, -Werror
@@ -214,7 +214,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-39 programas de teste de anfitrião e 9 verificações Python correm com `ctest`, compiladas com `-Werror`.
+40 programas de teste de anfitrião e 8 verificações Python correm com `ctest`, compiladas com `-Werror`.
 
 Verificações Python: os textos do painel em oito línguas, as tarefas, os caminhos de gravação, a sessão Bluetooth sob o seu bloqueio e as rotas que o painel chama (e, em alguns nós, os códigos HTTP ou os glifos dos tipos de letra)
 
@@ -266,9 +266,10 @@ ARMOR-NODE-HMI/
 ├── firmware_base.lock                   a versão da base partilhada de que esta cópia foi sincronizada
 ├── partitions.csv                       a tabela da flash
 ├── sdkconfig.defaults                   as definições do firmware
-├── sdkconfig.board.lcd7box              as definições de uma placa
+├── sdkconfig.board.jc1060               as definições de uma placa
+├── components/                          a placa do ecrã
+├── variants/                            outras definições
 ├── secrets/                             exemplo do ficheiro do nó (os verdadeiros não são versionados)
-├── dependencies.lock                    as versões fixadas dos componentes ESP-IDF
 ├── build-test.sh build-test.bat         executar os testes pelo fluxo partilhado
 └── .gitattributes .gitignore            definições do Git
 ```
@@ -281,7 +282,7 @@ ARMOR-NODE-HMI/
 
 * O firmware foi compilado uma vez (ESP-IDF 5.5.5), mas a compilação não é verificada pela integração contínua e nunca funcionou numa placa.
 * A troca com o servidor e com o serviço de voz ARMOR-VOICE-AI é testada contra simulações; é premir para falar, mais uma palavra de ativação opcional (desligada por defeito) testada apenas contra simulações, e o número do desafio de voz aparece no ecrã.
-* A página web correu contra uma simulação num navegador real; o ecrã, o toque e o som foram escritos a partir dos exemplos da Waveshare e esperam a primeira ligação.
+* A página web correu contra uma simulação num navegador real; o ecrã, o toque e o som foram escritos a partir dos documentos do fabricante e esperam a primeira ligação.
 * O firmware não funcionou na placa: nada funcionou ainda em equipamentos reais.
 * O código de configuração, o limite de acessos, o PIN Bluetooth, o tratamento da coação e as atualizações assinadas estão testados no anfitrião; não houve revisão independente.
 * As verificações de hash e de assinatura passam no anfitrião; uma atualização pelo ar nunca foi executada numa placa.

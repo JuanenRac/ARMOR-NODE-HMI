@@ -2,7 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #include <cstdio>
 
-#include "../core/pcf85063a.hpp"
+#include "../core/rx8025t.hpp"
 
 static int failures = 0;
 static int checks = 0;
@@ -112,7 +112,24 @@ static void test_control_register() {
   CHECK(control1_for_running(0xFF) == 0xDD && control1_for_running(0x81) == 0x81);   // the other bits stay
 }
 
+static void test_the_registers_of_the_chip_of_the_board() {
+  namespace rx = rx8025t;
+  DateTime moment;
+  moment.year = 2026; moment.month = 3; moment.day = 9; moment.hour = 21; moment.minute = 45; moment.second = 7;
+  const rx::Registers regs = rx::encode_registers(moment);
+  CHECK(regs[0] == 0x07 && regs[1] == 0x45 && regs[2] == 0x21 && regs[4] == 0x09 && regs[5] == 0x03 && regs[6] == 0x26);
+  CHECK(regs[3] == 0x02);   // a Monday: one bit per day, Sunday first
+  DateTime back;
+  CHECK(rx::decode_registers(regs, 0, back) == Reading::kOk && to_epoch(back) == to_epoch(moment));
+  CHECK(rx::decode_registers(regs, rx::kFlagVoltageLow, back) == Reading::kOscillatorStopped);   // the chip says it lost its supply
+  rx::Registers broken = regs;
+  broken[5] = 0x13;
+  CHECK(rx::decode_registers(broken, 0, back) == Reading::kInvalid);
+  CHECK(rx::flags_after_write(0x23) == 0x21 && rx::flags_after_write(0x00) == 0x00);
+}
+
 int main() {
+  test_the_registers_of_the_chip_of_the_board();
   test_bcd();
   test_days_in_month();
   test_decode();

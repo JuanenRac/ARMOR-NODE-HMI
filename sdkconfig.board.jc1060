@@ -1,0 +1,3 @@
+# ARMOR-NODE-HMI, board profile jc1060: the Guition JC1060P470C with the new panel ("V2" on the label of the case). Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# The shared Kconfig of the node projects asks for a board of its own family; "s3-wifi" only means "no extra Ethernet chip to set up" there. The cable port of this board is the chip's own (main/board_ethernet.cpp).
+CONFIG_ARMOR_BOARD_S3_WIFI=y

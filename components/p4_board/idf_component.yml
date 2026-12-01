@@ -1,0 +1,7 @@
+## The managed components of the screen and the touch of the board.
+dependencies:
+  idf: ">=5.5.0"
+  lvgl/lvgl: "~9.3.0"
+  espressif/esp_lvgl_port: "~2.6.0"
+  espressif/esp_lcd_jd9165: "~2.0.2"
+  espressif/esp_lcd_touch_gt911: "^1.1.3"
