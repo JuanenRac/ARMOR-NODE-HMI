@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **An eye on the password fields of the screen** (sign-in and Wi-Fi) shows what is being typed and hides it again, as on the solar screen of the family.
+
 - **The log helps to tell why the panel restarted:** at start it says whether the run before restarted because the SDIO link to the radio (ESP32-C6) failed, which otherwise looks like any crash, and every failed allocation is counted and told with the memory left for transfers. Not tried on a board.
 
 - **More internal memory for the network:** the screens (LVGL) and, where it can, lwIP take the external RAM first, and 64 KB of internal memory are held back from ordinary allocations (it was 32). The solar screen of the family, on the same board, had repeated warnings of the radio link that no memory was left to receive. Not tried on a board.

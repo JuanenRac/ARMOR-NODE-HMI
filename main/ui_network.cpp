@@ -107,6 +107,14 @@ void focus(lv_obj_t* field) {
 
 void on_field(lv_event_t* event) { focus(lv_event_get_target_obj(event)); }
 
+// The eye of a secret field: shows what is being typed and hides it again. A password the node keeps is never in the field.
+void on_eye(lv_event_t* event) {
+  lv_obj_t* area = static_cast<lv_obj_t*>(lv_event_get_user_data(event));
+  const bool hidden = lv_textarea_get_password_mode(area);
+  lv_textarea_set_password_mode(area, !hidden);
+  lv_label_set_text(lv_obj_get_child(lv_event_get_target_obj(event), 0), hidden ? LV_SYMBOL_EYE_CLOSE : LV_SYMBOL_EYE_OPEN);
+}
+
 lv_obj_t* field(int x, int y, int width, const std::string& value, std::uint32_t longest, bool numeric, bool secret) {
   lv_obj_t* object = lv_textarea_create(g_page.root);
   lv_textarea_set_one_line(object, true);
@@ -115,13 +123,27 @@ lv_obj_t* field(int x, int y, int width, const std::string& value, std::uint32_t
   if (numeric) lv_textarea_set_accepted_chars(object, "0123456789.");
   lv_textarea_set_text(object, value.c_str());
   lv_obj_set_pos(object, x, y);
-  lv_obj_set_width(object, width);
+  lv_obj_set_width(object, secret ? width - 62 : width);
   lv_obj_set_style_text_font(object, g_page.look.typed, 0);
   lv_obj_set_style_text_color(object, lv_color_hex(kText), 0);
   lv_obj_set_style_bg_color(object, lv_color_hex(kPanel), 0);
   lv_obj_set_style_border_color(object, lv_color_hex(kBorder), 0);
   lv_obj_set_user_data(object, numeric ? reinterpret_cast<void*>(1) : nullptr);
   lv_obj_add_event_cb(object, on_field, LV_EVENT_CLICKED, nullptr);
+  if (secret) {
+    lv_obj_t* eye = lv_button_create(g_page.root);
+    lv_obj_set_pos(eye, x + width - 56, y);
+    lv_obj_set_size(eye, 56, 42);
+    lv_obj_set_style_bg_color(eye, lv_color_hex(kBorder), 0);
+    lv_obj_set_style_radius(eye, 10, 0);
+    lv_obj_set_style_shadow_width(eye, 0, 0);
+    lv_obj_add_event_cb(eye, on_eye, LV_EVENT_CLICKED, object);
+    lv_obj_t* symbol = lv_label_create(eye);
+    lv_obj_set_style_text_font(symbol, &lv_font_montserrat_24, 0);   // the built-in font has the symbol; the screen's own fonts do not
+    lv_obj_set_style_text_color(symbol, lv_color_hex(kText), 0);
+    lv_label_set_text(symbol, LV_SYMBOL_EYE_OPEN);
+    lv_obj_center(symbol);
+  }
   return object;
 }
 
