@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **The log helps to tell why the panel restarted:** at start it says whether the run before restarted because the SDIO link to the radio (ESP32-C6) failed, which otherwise looks like any crash, and every failed allocation is counted and told with the memory left for transfers. Not tried on a board.
+
+- **More internal memory for the network:** the screens (LVGL) and, where it can, lwIP take the external RAM first, and 64 KB of internal memory are held back from ordinary allocations (it was 32). The solar screen of the family, on the same board, had repeated warnings of the radio link that no memory was left to receive. Not tried on a board.
+
 - **Network settings on the screen** (the *Network* button): sign in as an administrator of the panel, search the Wi-Fi networks or type the name, and choose the cable or Wi-Fi and an automatic or a fixed address with a keyboard on the screen; it works with no network, so a wrong address or Wi-Fi password is corrected at the panel. `controls.screen_network_password` (on) asks for the password first. Eight languages; new host test. Seen in the screen simulator; not tried on a board.
 
 - **An About page on the screen** (the button at the bottom): the family mark, who made the panel, the licences of what it carries, and the facts that tell which image it is: version and build date, ESP-IDF, the hash of the program, the start of the key its updates must be signed with, board, chip and revision, memory, MAC and address, the version of the ESP32-C6 radio and how long it has run. The microphone of the voice assistant is drawn now (it was a musical note). Seen in the screen simulator; not tried on a board.
