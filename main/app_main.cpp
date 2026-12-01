@@ -12,6 +12,7 @@
  * anything: arming and disarming are the person's, confirmed on the screen, and the server's.
  */
 #include <cstdio>
+#include <cstdlib>
 #include <algorithm>
 #include <atomic>
 #include <memory>
@@ -35,6 +36,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "lvgl.h"
 #include "sdkconfig.h"
 #include "audio.hpp"
 #include "ble_provision.hpp"
@@ -93,6 +95,19 @@ constexpr std::uint32_t kLinkFailedMark = 0x51D10FA1u;
 RTC_NOINIT_ATTR std::uint32_t g_link_failed_mark;
 
 std::atomic<std::uint32_t> g_failed{0}, g_failed_bytes{0}, g_failed_caps{0};
+
+// The screen that stops being drawn: the drawing task notes when it last ran, presence_task looks.
+constexpr std::uint32_t kStuckMark = 0x5C2EE57Cu;
+RTC_NOINIT_ATTR std::uint32_t g_stuck_mark;
+std::atomic<std::uint32_t> g_drawn_s{0};
+std::atomic<bool> g_drawing{false};
+std::uint32_t seconds_up() { return static_cast<std::uint32_t>(esp_timer_get_time() / 1000000); }
+void check_drawing() {
+  if (!g_drawing.load() || seconds_up() - g_drawn_s.load() <= 120) return;
+  g_stuck_mark = kStuckMark;
+  ESP_LOGE("armor-hmi", "the screen has not been drawn for two minutes: restarting");
+  std::abort();
+}
 // Called by the allocator itself: it only counts, the log line is written by presence_task.
 void on_allocation_failed(std::size_t size, std::uint32_t caps, const char*) {
   g_failed.fetch_add(1);
@@ -103,6 +118,8 @@ void on_allocation_failed(std::size_t size, std::uint32_t caps, const char*) {
 void watch_memory_and_radio() {
   if (g_link_failed_mark == kLinkFailedMark) ESP_LOGE(kTag, "the run before restarted itself because the SDIO link to the radio failed");
   g_link_failed_mark = 0;
+  if (g_stuck_mark == kStuckMark && esp_reset_reason() != ESP_RST_POWERON) ESP_LOGE(kTag, "the run before restarted itself because the screen stopped being drawn");
+  g_stuck_mark = 0;
   heap_caps_register_failed_alloc_callback(&on_allocation_failed);
 }
 
@@ -119,6 +136,7 @@ void report_failed_allocations() {
 void presence_task(void*) {
   for (;;) {
     report_failed_allocations();
+    check_drawing();
     struct Presence { bool mqtt_enabled = false; int heartbeat_s = 2; std::string node_id, node_name; } s;   // only what this task needs, not a copy of every setting
     armor::store::with_settings([&s](const armor::config::Settings& all) { s.mqtt_enabled = all.mqtt.enabled; s.heartbeat_s = all.mqtt.heartbeat_s; s.node_id = all.node_id; s.node_name = all.node_name; });
     const armor::network::Status n = armor::network::status();
@@ -396,6 +414,12 @@ extern "C" void app_main() {
       return context;
     });
     xTaskCreate(screen_task, "screen", 4096, nullptr, 2, nullptr);
+    if (armor::display::lock(2000)) {
+      g_drawn_s.store(seconds_up());
+      lv_timer_create([](lv_timer_t*) { g_drawn_s.store(seconds_up()); }, 1000, nullptr);   // runs in the drawing task, so it stops when that task does
+      g_drawing.store(true);
+      armor::display::unlock();
+    }
   }
 
   // A periodic, unconditional restart the panel can turn on (0: never) - a board left running for weeks without anyone touching it.

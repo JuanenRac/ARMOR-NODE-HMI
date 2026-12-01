@@ -6,5 +6,6 @@ dependencies:
   espressif/esp_codec_dev: "~1.5.0"
   espressif/esp_websocket_client: "~1.5.0"   # the live channel to the server (main/server_link.cpp)
   # the ESP32-P4 has no radio: the Wi-Fi of the ESP32-C6 of the board is reached over SDIO with these two components of Espressif
-  espressif/esp_wifi_remote: "~1.6.5"
-  espressif/esp_hosted: "~3.1.0"
+  # exact versions: the same code gives the same radio stack, and app_main.cpp names a function of this one
+  espressif/esp_wifi_remote: "==1.6.5"
+  espressif/esp_hosted: "==3.1.0"
