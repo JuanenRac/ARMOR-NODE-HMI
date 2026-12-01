@@ -38,6 +38,7 @@ add_executable(test_screens_edges test_screens_edges.cpp)
 
 add_executable(test_logic test_logic.cpp)
 add_executable(test_install_watch test_install_watch.cpp)
+add_executable(test_update_confirm test_update_confirm.cpp)
 add_executable(test_zone_label test_zone_label.cpp)
 
 # rules shared with the other nodes (ARMOR-COMMON/firmware_base/tests)
@@ -102,6 +103,7 @@ add_test(NAME diag COMMAND test_diag)
 add_test(NAME screens_edges COMMAND test_screens_edges)
 add_test(NAME logic COMMAND test_logic)
 add_test(NAME install_watch COMMAND test_install_watch)
+add_test(NAME update_confirm COMMAND test_update_confirm)
 add_test(NAME zone_label COMMAND test_zone_label)
 add_test(NAME screen_net COMMAND test_screen_net)
 

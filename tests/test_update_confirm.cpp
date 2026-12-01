@@ -1,0 +1,47 @@
+// ARMOR-NODE-HMI host tests - whether a new image is confirmed, waited for or rolled back.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+#include "../core/update_confirm.hpp"
+#include "check.hpp"
+
+using namespace armor::update_confirm;
+
+int main() {
+  Facts facts;
+  facts.needs_address = true;
+  facts.has_address = true;
+  facts.up_s = kMinRunS - 1;
+  CHECK(judge(facts, 300) == Verdict::kWait);
+  facts.up_s = kMinRunS;
+  CHECK(judge(facts, 300) == Verdict::kConfirm);
+
+  // a network is set up: the panel's own access point does not stand for an address
+  facts.has_address = false;
+  facts.own_ap = true;
+  CHECK(!reachable(facts));
+  CHECK(judge(facts, 300) == Verdict::kWait);
+  facts.up_s = 299;
+  CHECK(judge(facts, 300) == Verdict::kWait);
+  facts.up_s = 300;
+  CHECK(judge(facts, 300) == Verdict::kGoBack);
+  facts.has_address = true;   // an address that arrives at the last look still counts
+  CHECK(judge(facts, 300) == Verdict::kConfirm);
+
+  // no network set up (set-up mode, access point alone): the access point is the way in
+  facts.needs_address = false;
+  facts.has_address = false;
+  facts.up_s = kMinRunS;
+  CHECK(judge(facts, 300) == Verdict::kConfirm);
+  facts.own_ap = false;
+  CHECK(judge(facts, 300) == Verdict::kWait);
+  facts.up_s = 300;
+  CHECK(judge(facts, 300) == Verdict::kGoBack);
+  facts.has_address = true;
+  CHECK(reachable(facts));
+
+  // a deadline shorter than the minimum run never rolls back an image before that
+  facts.has_address = false;
+  facts.up_s = kMinRunS - 1;
+  CHECK(judge(facts, 10) == Verdict::kWait);
+
+  FINISH("test_update_confirm");
+}

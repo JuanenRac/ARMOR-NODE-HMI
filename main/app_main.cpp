@@ -11,6 +11,7 @@
  * it needs to draw. It also tells the server it exists (armor/node/<id>/health and /info over MQTT) so that Studio lists it with its web page. The screen never decides
  * anything: arming and disarming are the person's, confirmed on the screen, and the server's.
  */
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -49,6 +50,7 @@
 #include "core/fw_trust.hpp"
 #include "core/netplan.hpp"
 #include "core/screen_text.hpp"
+#include "core/update_confirm.hpp"
 #include "core/server_view.hpp"
 #include "display.hpp"
 #include "event_store.hpp"
@@ -175,32 +177,42 @@ void screen_task(void*) {
   }
 }
 
-// A freshly installed firmware is on probation: once the web page is up and has stayed up for a while, it is confirmed; if it could not start, the boot loader is told to go
-// back to the previous image now.
+// A firmware installed over the network is on probation: with its web page up it is confirmed once the panel has an address (core/update_confirm.hpp; its own access point counts only when
+// no network is set up); without that for CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S seconds, or when the web page could not start, the boot loader goes back to the previous image.
+constexpr std::uintptr_t kPanelOk = 1, kNeedsAddress = 2;
 void confirm_firmware_task(void* argument) {
-  const bool panel_ok = argument != nullptr;
+  const auto flags = reinterpret_cast<std::uintptr_t>(argument);
   const esp_partition_t* running = esp_ota_get_running_partition();
   esp_ota_img_states_t state;
   if (esp_ota_get_state_partition(running, &state) == ESP_OK && state == ESP_OTA_IMG_PENDING_VERIFY) {
-    if (!panel_ok) {
+    if ((flags & kPanelOk) == 0) {
       ESP_LOGE(kTag, "the new firmware could not start its web page: going back to the previous one");
       esp_ota_mark_app_invalid_rollback_and_reboot();
     }
-    vTaskDelay(pdMS_TO_TICKS(30000));
-    // A panel that is up is not enough: a node that cannot be reached (no address from the network, no access point of its own) would stay that way and need a cable to be rescued. The image
-    // is confirmed once the node can be reached, and goes back to the previous one when five minutes pass without.
-    bool reachable = false;
-    for (int waited = 0; waited < 300 && !reachable; waited += 5) {
+    armor::update_confirm::Facts facts;
+    facts.needs_address = (flags & kNeedsAddress) != 0;
+    ESP_LOGW(kTag, "the new firmware is on probation: rolled back after %d s without %s", CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S,
+             facts.needs_address ? "an address from the network" : "a way to reach the panel");
+    auto verdict = armor::update_confirm::Verdict::kWait;
+    while (verdict == armor::update_confirm::Verdict::kWait) {
+      vTaskDelay(pdMS_TO_TICKS(5000));
       const armor::network::Status link = armor::network::status();
-      reachable = link.has_ip || link.ap_active;
-      if (!reachable) vTaskDelay(pdMS_TO_TICKS(5000));
+      facts.has_address = link.has_ip;
+      facts.own_ap = link.ap_active;
+      facts.up_s += 5;
+      verdict = armor::update_confirm::judge(facts, CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S);
     }
-    if (!reachable) {
-      ESP_LOGE(kTag, "the new firmware could not be reached on any network: going back to the previous one");
-      esp_ota_mark_app_invalid_rollback_and_reboot();
+    if (verdict == armor::update_confirm::Verdict::kGoBack) {
+      ESP_LOGE(kTag, "the new firmware has %s after %u s: going back to the previous one", facts.needs_address ? "no address from the network" : "no way to be reached",
+               static_cast<unsigned>(facts.up_s));
+      const esp_err_t error = esp_ota_mark_app_invalid_rollback_and_reboot();   // returns only when it could not
+      ESP_LOGE(kTag, "there is no previous firmware to go back to (%s): this one stays", esp_err_to_name(error));
+    } else {
+      esp_ota_mark_app_valid_cancel_rollback();
+      ESP_LOGI(kTag, "the new firmware is confirmed after %u s", static_cast<unsigned>(facts.up_s));
     }
-    esp_ota_mark_app_valid_cancel_rollback();
-    ESP_LOGI(kTag, "the new firmware is confirmed");
+  } else if (esp_ota_get_last_invalid_partition() != nullptr) {
+    ESP_LOGW(kTag, "the other slot holds an update that was not confirmed: the version that runs is not that one");
   }
   vTaskDelete(nullptr);
 }
@@ -427,7 +439,9 @@ extern "C" void app_main() {
 
   if (setup) xTaskCreate(setup_reminder_task, "setup-hint", 3072, nullptr, 2, nullptr);
   xTaskCreate(presence_task, "presence", 4096, nullptr, 2, nullptr);
-  xTaskCreate(confirm_firmware_task, "confirm", 3072, panel_ok ? reinterpret_cast<void*>(1) : nullptr, 2, nullptr);
+  // an address is expected when the cable or a Wi-Fi network is set up (the rescue access point opened later does not change that)
+  const std::uintptr_t confirm_flags = (panel_ok ? kPanelOk : 0) | ((plan.station || plan.wired) && !plan.ap.setup ? kNeedsAddress : 0);
+  xTaskCreate(confirm_firmware_task, "confirm", 3072, reinterpret_cast<void*>(confirm_flags), 2, nullptr);
   // Bluetooth goes last: its controller takes a large share of the internal memory, and every task above (the broker link, the health report, the confirmation of a new image) must already exist.
   armor::ble_provision::start(settings, setup);   // only when the settings say so: Bluetooth stays unused otherwise
 }
