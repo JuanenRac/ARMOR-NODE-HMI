@@ -3,8 +3,8 @@
 
 Usage:  python tests/check_lvgl_config.py
 
-LVGL 9 has no `LV_MEM_CUSTOM` (that is a symbol of LVGL 8); the pool is moved to the C allocator with `LV_USE_CLIB_MALLOC`, so the large blocks go to the external RAM instead of a
-fixed pool inside the internal RAM. A configuration line for a symbol that does not exist is silently dropped by the build, so this checks the text: the symbol of LVGL 9 is on, the
+LVGL 9 has no `LV_MEM_CUSTOM` (that is a symbol of LVGL 8); its memory comes from functions of the firmware with `LV_USE_CUSTOM_MALLOC` (main/display.cpp), which take the external
+RAM first instead of a fixed pool inside the internal RAM. A configuration line for a symbol that does not exist is silently dropped by the build, so this checks the text: the symbol of LVGL 9 is on, the
 symbols of LVGL 8 are not set in any sdkconfig file, and the version that gets locked is LVGL 9.
 """
 import re
@@ -25,8 +25,11 @@ def main() -> int:
     if not files:
         failures.append("no sdkconfig defaults found")
     defaults = ROOT / "sdkconfig.defaults"
-    if "CONFIG_LV_USE_CLIB_MALLOC=y" not in active_lines(defaults):
-        failures.append("sdkconfig.defaults does not set CONFIG_LV_USE_CLIB_MALLOC=y")
+    if "CONFIG_LV_USE_CUSTOM_MALLOC=y" not in active_lines(defaults):
+        failures.append("sdkconfig.defaults does not set CONFIG_LV_USE_CUSTOM_MALLOC=y")
+    display = (ROOT / "main" / "display.cpp").read_text(encoding="utf-8")
+    if not re.search(r"void\* lv_malloc_core\(size_t size\) \{ return heap_caps_malloc_prefer\(size, 2, MALLOC_CAP_SPIRAM", display):
+        failures.append("main/display.cpp does not give LVGL the external RAM first")
     for path in files:
         for line in active_lines(path):
             if line.split("=", 1)[0] in LVGL8_ONLY:

@@ -36,7 +36,9 @@ CONFIG_CACHE_L2_CACHE_LINE_128B=y
 # JSON texts of the panel, which the stock 16384 kept in the internal memory); either falls back to the other kind when the first is full. 32 KB of the internal memory stay for what must be
 # there (DMA buffers, the stack of a new task) and for nothing else: a normal request reaches them only when everything else is gone.
 CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
-CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
+# this panel keeps 64 KB: the link to the radio (SDIO) takes a block of internal memory for every frame it receives; lwIP and Wi-Fi take the external RAM first
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 # A task may have its stack in the external RAM (xTaskCreateStatic): main/psram_mem.hpp says which ones may, and none that touches the flash does.
 CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y
 
@@ -71,8 +73,9 @@ CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY=n
 
 # LVGL: the fonts are the generated ones (main/fonts); the default font is only for the microphone symbol.
 CONFIG_LV_COLOR_DEPTH_16=y
-# LVGL 9 has no LV_MEM_CUSTOM: the pool is moved to the C allocator (the external RAM takes the large blocks) instead of the 64 KB pool inside the internal RAM.
-CONFIG_LV_USE_CLIB_MALLOC=y
+# LVGL 9 has no LV_MEM_CUSTOM: its memory comes from functions of the firmware (main/display.cpp) that take the external RAM first, for the small objects too, instead of the
+# 64 KB pool inside the internal RAM.
+CONFIG_LV_USE_CUSTOM_MALLOC=y
 CONFIG_LV_FONT_MONTSERRAT_14=y
 CONFIG_LV_FONT_MONTSERRAT_24=y
 CONFIG_LV_USE_SYSMON=n

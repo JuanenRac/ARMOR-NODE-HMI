@@ -10,6 +10,10 @@ idf_component_register(SRCS ${ARMOR_SOURCES}
                        REQUIRES ${ARMOR_REQUIRES})
 # a chip with no radio has no Wi-Fi address of its own: main/p4_mac.cpp answers with the factory one
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_read_mac" "-u __wrap_esp_read_mac")
+# LVGL calls these of display.cpp (CONFIG_LV_USE_CUSTOM_MALLOC): the linker has to take them before it looks for them
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-u lv_mem_init")
+# the restart esp_hosted makes when its link to the radio fails goes through app_main.cpp, which notes it first
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=eh_host_port_restart_host")
 
 # The web page (panel/) is compressed at configure time and embedded in the firmware: an update of the firmware updates the page.
 set(ARMOR_PANEL_DIR "${PROJECT_DIR}/panel")
