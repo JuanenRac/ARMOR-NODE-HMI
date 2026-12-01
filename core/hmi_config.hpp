@@ -166,6 +166,9 @@ struct Controls {
   bool preflight = false;
   // Beep while the exit or entry countdown runs (core/countdown.hpp). Off by default.
   bool countdown_beeps = false;
+  // The network page of the screen asks for the user and password of an administrator of this panel first (checked on the panel, so it works with no network). On: whoever stands at the panel
+  // could otherwise point it at another network.
+  bool screen_network_password = true;
 };
 
 // The battery of the panel (core/power_gauge.hpp): off by default. The gauge chip is read every few seconds; losing the mains (the battery giving for lost_confirm_s seconds in a row) and a low charge
@@ -513,6 +516,7 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     if (const json::Value* ack = controls->get("ack"); ack != nullptr && (!ack->is_string() || !hmi::parse_ack_mode(ack->text, s.controls.ack))) bad(problems, "controls.ack", "invalid");
     read_bool(*controls, "preflight", s.controls.preflight, "controls.preflight", problems);
     read_bool(*controls, "countdown_beeps", s.controls.countdown_beeps, "controls.countdown_beeps", problems);
+    read_bool(*controls, "screen_network_password", s.controls.screen_network_password, "controls.screen_network_password", problems);
   }
   if (const json::Value* camera = document.get("camera"); camera != nullptr && camera->is_object()) {
     read_bool(*camera, "enabled", s.camera.enabled, "camera.enabled", problems);
@@ -808,7 +812,7 @@ inline std::string to_json(const Settings& s, bool secrets) {
   w.key("tone_by_source").begin_object();
   for (int kind = 0; kind < hmi::kSourceKinds; ++kind) w.field(hmi::source_name(kind), hmi::tone_name(s.audio.tone_by_source[static_cast<std::size_t>(kind)]));
   w.end_object().end_object();
-  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).end_object();
+  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).end_object();
   w.key("camera").begin_object().field("enabled", s.camera.enabled).field("id", s.camera.id).field("refresh_s", s.camera.refresh_s).end_object();
   w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).end_object();
   w.key("storage").begin_object().field("enabled", s.storage.enabled).field("max_kb", s.storage.max_kb).field("keep", s.storage.keep).end_object();

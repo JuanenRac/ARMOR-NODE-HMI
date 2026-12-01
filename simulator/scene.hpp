@@ -5,6 +5,7 @@
 #include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
+#include "screen_net.hpp"
 #include "voice.hpp"
 #include "core/server_view.hpp"
 #include "core/view_model.hpp"
@@ -22,6 +23,7 @@ struct Scene {
   armor::voice_task::View voice;
   armor::github_update::Progress install;       // an install of a new firmware
   armor::github_update::CheckProgress check;   // the last look for a newer release
+  armor::screen_net::Result network;           // the last job of the network page
 };
 
 extern Scene g_scene;

@@ -486,6 +486,7 @@ function serverPage() {
       note(t("serverNote"), "info")),
     card(t("controlsTitle"), field("controlsAck", "controls.ack", { type: "select", options: [["pin", t("controlsAckPin")], ["confirm", t("controlsAckConfirm")], ["off", t("controlsAckOff")]] }),
       field("controlsPreflight", "controls.preflight", { type: "checkbox" }), field("controlsBeeps", "controls.countdown_beeps", { type: "checkbox" }),
+      field("controlsNetPassword", "controls.screen_network_password", { type: "checkbox" }),
       note(t("controlsNote"), "info")),
     card(t("storageTitle"), field("storageEnabled", "storage.enabled", { type: "checkbox", rerender: true }),
       getValue("storage.enabled") ? [field("storageSize", "storage.max_kb", { type: "number", min: 16, max: 4096 }), field("storageKeep", "storage.keep", { type: "number", min: 2, max: 10 }),

@@ -9,6 +9,8 @@ add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 add_executable(test_release test_release.cpp)
 add_executable(test_mqtt_tls test_mqtt_tls.cpp)
 add_executable(test_server_pin test_server_pin.cpp)
+# the network settings typed on the screen: the form, the document it makes and the setting of the password
+add_executable(test_screen_net test_screen_net.cpp)
 add_executable(test_base test_base.cpp)
 add_executable(test_clock test_clock.cpp)
 add_executable(test_config test_config.cpp)
@@ -101,6 +103,7 @@ add_test(NAME screens_edges COMMAND test_screens_edges)
 add_test(NAME logic COMMAND test_logic)
 add_test(NAME install_watch COMMAND test_install_watch)
 add_test(NAME zone_label COMMAND test_zone_label)
+add_test(NAME screen_net COMMAND test_screen_net)
 
 # the panel's texts, and the glyphs of the screen's fonts for every character the screen can draw
 find_package(Python3 COMPONENTS Interpreter)

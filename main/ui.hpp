@@ -23,6 +23,7 @@ struct Context {
   std::string camera_id;
   int camera_refresh_s = 5;
   bool update_check = false;      // system.update_check: look once a day for a newer release and offer it on the screen
+  bool network_password = true;   // controls.screen_network_password: the network page asks for an administrator of the panel first
   const char* board_id = "";      // which image of a release is this panel's (a constant: the updater keeps the pointer)
   // The facts of the About page: a key of core/screen_text.hpp and the value. Asked once, when the page is opened.
   std::function<std::vector<std::pair<std::string, std::string>>()> about;

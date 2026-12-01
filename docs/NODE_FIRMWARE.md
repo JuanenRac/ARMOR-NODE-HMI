@@ -115,7 +115,17 @@ Every node of the family is built with one ESP-IDF version, **5.5.5**: the conta
 
 Every board offers it, with only Wi-Fi or with a cable, for whichever connection the node uses: on the *Network* page and on the first screen (set-up). Automatic (DHCP) is the default; a fixed address takes the address, mask and gateway (checked together) and up to two DNS servers (with none, the gateway is used). A change applies after a restart.
 
-**A wrong fixed address.** The node counts it as having an address, so the set-up access point does not open for it: it opens by itself only when the node has no network of its own and gets no address in 90 seconds. To correct a wrong one, join the node's own Wi-Fi network (keep it switched on, *Wi-Fi* page) and open `192.168.4.1`. With neither, erase the node and install the firmware again over USB (this firmware does not read the BOOT button).
+**A wrong fixed address.** The node counts it as having an address, so the set-up access point does not open for it: it opens by itself only when the node has no network of its own and gets no address in 90 seconds. Correct a wrong one on the screen itself (*Network*, below), or join the node's own Wi-Fi network (keep it switched on, *Wi-Fi* page) and open `192.168.4.1`. With neither, erase the node and install the firmware again over USB (this firmware does not read the BOOT button).
+
+## Network settings on the screen
+
+The *Network* button at the bottom of the screen changes the way into the panel without any network and without the web page, so a wrong address, a changed Wi-Fi password or a new router can always be put right at the panel itself:
+
+* the way in (cable or Wi-Fi);
+* the Wi-Fi network, found with *Search* or typed, and its password (empty keeps the saved one of the same network; another network typed without a password is an open one);
+* the address: automatic (DHCP, the way out of any wrong figure) or fixed, with mask, gateway and DNS, checked before they are saved.
+
+A keyboard comes up when a field is touched. *Save* stores the settings with the same checks as the web page and restarts the panel. The page first asks for the **user and password of an administrator of this panel**, checked on the panel (not the PIN of the server, which cannot be asked with the network down); five wrong ones in a row make it wait, longer each time. `controls.screen_network_password` (on; web page, *Orders from the screen*) turns that question off. The page closes after three minutes without a touch, when the screen goes to sleep and when an exit or entry countdown runs. A panel with no user yet does not offer it (it is set up from its web page). The search needs the Wi-Fi radio to be running: on the cable with no access point of its own it says so and the name is typed. Tested on a computer and in the screen simulator; not tried on a board.
 
 ## Backup networks and brokers that are switched off
 

@@ -39,7 +39,7 @@ const config = {
   display: { brightness: 80, sleep_s: 300, night_brightness: 15, night_from: 22, night_to: 7 },
   audio: { volume: 60, alarm_sound: true, min_severity: "warning", critical_min_volume: 40, siren_repeat_s: 30, siren_max_repeats: 10, clip_max_bytes: 200000, tone_by_source: { device: "auto", solar: "auto", electrical: "auto", network: "auto", alarm: "auto", other: "auto" } },
   voice: { enabled: false, url: "", wake_name: "armor", listen_s: 8, wake_word: false, wake_local: false, binary_turn: true, token_set: false, end_of_speech: false, silence_ms: 900, min_speech_ms: 250, level_percent: 300, min_level: 200, lead_ms: 4000, calibrate_ms: 300 },
-  controls: { ack: "pin", preflight: false, countdown_beeps: false },
+  controls: { ack: "pin", preflight: false, countdown_beeps: false, screen_network_password: true },
   camera: { enabled: false, id: "", refresh_s: 5 },
   power: { enabled: false, low_percent: 20, lost_confirm_s: 10 },
   storage: { enabled: false, max_kb: 256, keep: 4 },

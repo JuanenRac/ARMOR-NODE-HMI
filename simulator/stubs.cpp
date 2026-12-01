@@ -11,6 +11,7 @@
 #include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
+#include "screen_net.hpp"
 #include "server_link.hpp"
 #include "voice.hpp"
 
@@ -73,6 +74,37 @@ void camera_open(const std::string&, int) {}
 void camera_close() {}
 bool camera_take(std::uint32_t&, std::string&, std::uint32_t&, std::uint32_t&, std::string&) { return false; }
 }  // namespace server_link
+namespace screen_net {
+// The network page: the sign-in is always right, the search finds three made-up networks, a save asks for no restart.
+Current current() {
+  Current out;
+  out.form.cable_available = true;
+  out.form.dhcp = false;
+  out.form.ssid = out.stored.ssid = "HomeRouter";
+  out.stored.password_set = true;
+  out.form.address = out.ip = "192.168.1.50";
+  out.form.netmask = "255.255.255.0";
+  out.form.gateway = out.gateway = "192.168.1.1";
+  out.form.dns1 = "192.168.1.1";
+  return out;
+}
+Result result() { return sim::g_scene.network; }
+namespace {
+bool answer(Job job) {
+  Result& r = sim::g_scene.network;
+  r.serial += 1;
+  r.job = job;
+  r.ok = true;
+  return true;
+}
+}  // namespace
+bool sign_in(const std::string&, const std::string&) { return answer(Job::kSignIn); }
+bool search() {
+  sim::g_scene.network.networks = {{"HomeRouter", -48}, {"Workshop", -63}, {"Guests", -79}};
+  return answer(Job::kSearch);
+}
+bool save(const std::string&) { return answer(Job::kSave); }
+}  // namespace screen_net
 namespace github_update {
 Progress progress() { return sim::g_scene.install; }
 CheckProgress check_progress() { return sim::g_scene.check; }

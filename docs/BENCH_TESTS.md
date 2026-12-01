@@ -15,6 +15,7 @@ The software of these checks is done and tested on a computer; what is left need
 | Memory after a day | the screen | leave the panel open for 24 hours and read the free internal memory | no fragmentation (the minimum free does not fall below 70 % of the first reading) |
 | Graphics memory | the build | read the generated `sdkconfig` | `CONFIG_LV_USE_CLIB_MALLOC` and `LV_MEM_SIZE` are what the build guide says |
 | Audio and touch | the board | read the four-slot audio and the GT911 address | both match the board |
+| Network page of the screen | the board and two Wi-Fi networks | give a wrong fixed address from the web page and restart; on the panel touch *Network*, sign in, choose the automatic address, save; then search, join the other network typing its password, save; type a wrong password for it and correct it again from the screen | the panel comes back each time with no web page and no BOOT button; the search lists the networks also while a wrong one is being joined; the keyboard is usable on the real touch panel; the page closes after three minutes |
 | Voice upload | the board, and the speech service directly | speak to the panel | the new multipart format is used; if it fails the panel returns to the old one and remembers it for 10 minutes |
 
 ## Checks every node needs on a real board
