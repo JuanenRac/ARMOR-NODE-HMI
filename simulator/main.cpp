@@ -162,6 +162,28 @@ bool take_language(const std::string& directory, const std::string& language) {
   ok = save(directory, language, "paused") && ok;
   sim::g_scene.control.state = armor::control::State::kRunning;
   advance(600);
+
+  // a newer release is known: the header offers it
+  scene_disarmed();
+  sim::g_scene.check.state = "done";
+  sim::g_scene.check.result.update_available = true;
+  sim::g_scene.check.result.latest_version = "9.9.9";
+  advance(1200);
+  ok = save(directory, language, "update") && ok;
+
+  // its install, half way, and one that fails
+  sim::g_scene.install.state = "downloading";
+  sim::g_scene.install.got = 1'100'000;
+  sim::g_scene.install.total = 2'200'000;
+  advance(1200);
+  ok = save(directory, language, "installing") && ok;
+  sim::g_scene.install.state = "failed";
+  sim::g_scene.install.error = "bad_signature";
+  advance(1200);
+  ok = save(directory, language, "install_failed") && ok;
+  sim::g_scene.install = {};
+  sim::g_scene.check = {};
+  advance(600);
   return ok;
 }
 }  // namespace

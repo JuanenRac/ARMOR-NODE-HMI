@@ -241,6 +241,8 @@ struct Settings {
   // Wrong passwords the whole node lets through in a minute, from all addresses and names together (auth::LoginThrottle). 30 is how the node has always behaved; 0 turns this limit off (the limit of
   // each address and each person stays); at most 120.
   int login_limit_per_minute = 30;
+  // Look once a day (and 90 s after the start) for a newer release on GitHub and offer it on the screen. Installing is always a person's touch. Off: the panel only looks when asked.
+  bool update_check = true;
   // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). Off, as the node always was: they are readable text. Turning it on needs no
   // eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
   bool seal_secrets = false;
@@ -584,6 +586,7 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
   if (const json::Value* ui = document.get("ui"); ui != nullptr && ui->is_object()) read_text(*ui, "language", s.language, 4, "ui.language", problems);
   if (const json::Value* system = document.get("system"); system != nullptr && system->is_object()) {
     read_int(*system, "auto_restart_hours", s.auto_restart_hours, 0, 48, "system.auto_restart_hours", problems);
+    read_bool(*system, "update_check", s.update_check, "system.update_check", problems);
     read_int(*system, "login_limit_per_minute", s.login_limit_per_minute, 0, 120, "system.login_limit_per_minute", problems);
   }
   if (const json::Value* security = document.get("security"); security != nullptr && security->is_object()) {
@@ -822,7 +825,7 @@ inline std::string to_json(const Settings& s, bool secrets) {
   w.key("retry").begin_object().field("wifi_first_ms", s.retry_wifi_first_ms).field("wifi_max_ms", s.retry_wifi_max_ms).field("mqtt_first_ms", s.retry_mqtt_first_ms).field("mqtt_max_ms", s.retry_mqtt_max_ms).field("scatter_percent", s.retry_scatter_percent).end_object();
   w.key("ui").begin_object().field("language", s.language).end_object();
   w.key("time").begin_object().field("ntp_enabled", s.time.ntp_enabled).field("rtc_enabled", s.time.rtc_enabled).field("ntp", s.time.ntp).field("zone", s.time.zone).end_object();
-  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).end_object();
+  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("update_check", s.update_check).end_object();
   w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_invalidate_rejected", s.ota_invalidate_rejected).field("control_require_sig", s.control_require_sig);
   if (secrets) w.field("command_key", s.command_key); else w.field("command_key_set", !s.command_key.empty());
   w.end_object();

@@ -36,6 +36,7 @@
 #include "contract_version.hpp"
 #include "improv_serial.hpp"
 #include "core/alarm_clip.hpp"
+#include "core/board_s3.hpp"
 #include "core/netplan.hpp"
 #include "core/screen_text.hpp"
 #include "core/server_view.hpp"
@@ -294,11 +295,14 @@ extern "C" void app_main() {
           context.camera = s.camera.enabled && !s.camera.id.empty();
           context.camera_id = s.camera.id;
           context.camera_refresh_s = s.camera.refresh_s;
+          context.update_check = s.update_check;
         });
         context.voice_enabled = voice_enabled && armor::audio::ready();
         context.ip = armor::network::status().ip;
         context.version = esp_app_get_description()->version;
         context.setup = armor::store::users_empty();
+        context.board_id = armor::board::kId;
+        context.restart = [] { armor::web::restart_after(2500); };
       }
       return context;
     });

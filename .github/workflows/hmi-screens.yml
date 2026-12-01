@@ -4,8 +4,8 @@
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 # Started by hand only (workflow_dispatch). It builds simulator/ (main/ui.cpp, the real screen, with LVGL 9 on a computer and stand-ins for the server link, the battery gauge, the
-# voice assistant and the display driver), draws the 1024x600 screen in the eight languages in six scenes (set-up, disarmed, the question before arming, armed, alarms and a paused
-# panel), turns the pictures into 128-colour PNG files of at most 400 KiB and keeps them as an artifact for two weeks. Evidence: simulator. It publishes and signs nothing.
+# voice assistant and the display driver), draws the 1024x600 screen in the eight languages in nine scenes (set-up, disarmed, the question before arming, armed, alarms, a paused
+# panel, a newer release, its install and a failed one), turns the pictures into 128-colour PNG files of at most 400 KiB and keeps them as an artifact for two weeks. Evidence: simulator. It publishes and signs nothing.
 
 name: Screen pictures (simulator)
 
@@ -32,6 +32,24 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      - name: Make the fonts of the screen from its texts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet fonttools==4.59.0
+          mkdir -p "$RUNNER_TEMP/fonts"
+          npm install --prefix "$RUNNER_TEMP/fonts" --ignore-scripts --no-audit --no-fund lv_font_conv@1.5.3 @fontsource/inter@5.2.8 @fontsource/noto-sans-jp@5.2.8 @fontsource/noto-sans-sc@5.2.8
+          ARMOR_FONT_MODULES="$RUNNER_TEMP/fonts/node_modules" python3 tools/make_fonts.py
+          python3 tests/check_font_glyphs.py
+
+      - name: Keep the fonts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hmi-fonts
+          path: main/fonts
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Build the simulator
         shell: bash
         run: |
@@ -46,7 +64,7 @@ jobs:
           mkdir -p shots
           ./build-sim/armor_hmi_screen_sim shots | tee shots/result.txt
           grep -q '^SCREENS=PASS languages=8$' shots/result.txt
-          test "$(ls shots/*.ppm | wc -l)" -eq 49
+          test "$(ls shots/*.ppm | wc -l)" -eq 73
 
       - name: Turn them into small PNG files
         shell: bash

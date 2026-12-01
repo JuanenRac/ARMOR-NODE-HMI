@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
 #include "voice.hpp"
@@ -19,6 +20,8 @@ struct Scene {
   armor::node_control::Status control;
   armor::power_watch::View power;
   armor::voice_task::View voice;
+  armor::github_update::Progress install;       // an install of a new firmware
+  armor::github_update::CheckProgress check;   // the last look for a newer release
 };
 
 extern Scene g_scene;

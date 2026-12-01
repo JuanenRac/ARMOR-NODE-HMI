@@ -22,7 +22,20 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 124> kRows{{
+constexpr std::array<Row, 137> kRows{{
+    {"ota_title", {"Installing the new version", "Instalando la versión nueva", "Neue Version wird installiert", "Installation de la nouvelle version", "Installazione della nuova versione", "新しい版をインストール中", "正在安装新版本", "A instalar a nova versão"}},
+    {"ota_verify", {"Checking what was received", "Comprobando lo recibido", "Empfangenes wird geprüft", "Vérification du fichier reçu", "Verifica di quanto ricevuto", "受信内容を確認中", "正在检查接收内容", "A verificar o que foi recebido"}},
+    {"ota_restarting", {"Done: restarting", "Hecho: reiniciando", "Fertig: Neustart", "Terminé : redémarrage", "Fatto: riavvio", "完了：再起動します", "完成：正在重启", "Feito: a reiniciar"}},
+    {"ota_failed", {"The update was not installed", "No se instaló la actualización", "Das Update wurde nicht installiert", "La mise à jour n'a pas été installée", "L'aggiornamento non è stato installato", "更新はインストールされませんでした", "更新未安装", "A atualização não foi instalada"}},
+    {"ota_stalled", {"No progress for 90 seconds. The panel restarts with the version it has.", "Sin avance en 90 segundos. El panel se reinicia con la versión que tiene.", "90 Sekunden kein Fortschritt. Das Panel startet mit seiner Version neu.", "Aucune progression depuis 90 secondes. Le panneau redémarre avec sa version.", "Nessun avanzamento da 90 secondi. Il pannello si riavvia con la versione che ha.", "90秒間進行がありません。現在の版でパネルを再起動します。", "90 秒没有进展。面板将用现有版本重启。", "Sem avanço há 90 segundos. O painel reinicia com a versão que tem."}},
+    {"ota_why_download", {"The download did not finish", "La descarga no terminó", "Der Download wurde nicht fertig", "Le téléchargement n'a pas abouti", "Il download non è terminato", "ダウンロードが完了しませんでした", "下载未完成", "A transferência não terminou"}},
+    {"ota_why_refused", {"The file was refused by the checks", "El archivo no pasó las comprobaciones", "Die Datei hat die Prüfung nicht bestanden", "Le fichier a été refusé par les contrôles", "Il file non ha superato i controlli", "ファイルが検査で拒否されました", "文件未通过检查", "O ficheiro não passou nas verificações"}},
+    {"ota_why_not_newer", {"There is no newer version", "No hay una versión más nueva", "Es gibt keine neuere Version", "Il n'y a pas de version plus récente", "Non c'è una versione più nuova", "新しい版はありません", "没有更新的版本", "Não há uma versão mais recente"}},
+    {"ota_why_no_file", {"The release has no file for this panel", "La versión no trae archivo para este panel", "Die Version hat keine Datei für dieses Panel", "La version n'a pas de fichier pour ce panneau", "La versione non ha un file per questo pannello", "このパネル用のファイルがありません", "该版本没有适用于此面板的文件", "A versão não tem ficheiro para este painel"}},
+    {"ota_why_write", {"The file could not be written", "No se pudo escribir el archivo", "Die Datei konnte nicht geschrieben werden", "Le fichier n'a pas pu être écrit", "Non è stato possibile scrivere il file", "ファイルを書き込めませんでした", "无法写入文件", "Não foi possível escrever o ficheiro"}},
+    {"ota_why_other", {"The install ended with an error", "La instalación terminó con un error", "Die Installation endete mit einem Fehler", "L'installation a fini sur une erreur", "L'installazione è finita con un errore", "インストールはエラーで終了しました", "安装因错误结束", "A instalação terminou com um erro"}},
+    {"update_button", {"Update", "Actualizar", "Update", "Mettre à jour", "Aggiorna", "更新", "更新", "Atualizar"}},
+    {"confirm_update", {"Install the new version now?", "¿Instalar ahora la versión nueva?", "Neue Version jetzt installieren?", "Installer la nouvelle version ?", "Installare ora la nuova versione?", "新しい版を今インストールしますか？", "现在安装新版本吗？", "Instalar agora a nova versão?"}},
     {"splash_kind", {"Touch panel", "Panel táctil", "Touch-Panel", "Panneau tactile", "Pannello touch", "パネル", "面板", "Painel tátil"}},
     {"armed", {"ARMED", "ARMADO", "SCHARF", "ARMÉ", "ATTIVO", "警戒中", "已布防", "ARMADO"}},
     {"disarmed", {"DISARMED", "DESARMADO", "UNSCHARF", "DÉSARMÉ", "DISATTIVO", "解除中", "已撤防", "DESARMADO"}},
