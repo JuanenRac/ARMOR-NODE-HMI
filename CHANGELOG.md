@@ -12,6 +12,8 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The web panel has a larger stack** (16 KB for HTTP, 18 KB for HTTPS), so that saving the settings does not restart the node when they grow. A host check keeps it from shrinking. Not tried on a board.
+
 - **Panel: the address of the node can be chosen on every board.** DHCP or a fixed address, mask, gateway and DNS on the *Network* page (a fixed address could only be typed with the cable as the way in) and, new, on the first screen (set-up). The panel says that it applies after a restart and how to get back to a node with a wrong address. The panel no longer says that holding BOOT erases the settings: this firmware does not read that button.
 
 ### Changed
