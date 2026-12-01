@@ -28,8 +28,11 @@ Wi-Fi, the broker and the users like any other node. Saving a change that needs 
 
 ## Updating
 
-*Firmware and log* uploads a new image over the air. The boot loader keeps the old one until the new one has stayed up for 30 seconds with its web page running (and, before that, until it has an address or its own network, for five minutes at most); if it does not come up, it
-goes back by itself.
+*Firmware and log* uploads a new image over the air. The boot loader keeps the old one while the new one is on probation. It is confirmed after 30 seconds with its web page running and, when the cable or a Wi-Fi network is set up, an
+address from that network (the panel's own access point, the rescue one included, is not enough; with no network set up it is). Without that for five minutes
+(`CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S`, 90 to 1800 seconds), or if the web page does not start, the panel goes back to the previous firmware by itself, and so does a restart during the
+probation. A router that is off for longer than that therefore undoes an update, which is then installed again by hand. A normal start and a confirmed firmware are never rolled back
+(`core/update_confirm.hpp`; the log says why). Tried on a computer only, not on a board.
 
 ## Tests that do not need a board
 

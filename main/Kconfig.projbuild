@@ -116,6 +116,13 @@ config ARMOR_HEARTBEAT_S
     range 2 300
     default 10
 
+config ARMOR_OTA_CONFIRM_DEADLINE_S
+    int "Seconds an update over the network has to get an address before it is rolled back"
+    range 90 1800
+    default 300
+    help
+        A firmware installed over the network is confirmed after 30 seconds with the web page up and, when the cable or a Wi-Fi network is set up, an address (the panel's own access point is not enough then). Without that within this time the panel goes back to the previous firmware. Leave room for a router that is starting too, after a power cut. A normal start or a confirmed firmware is never rolled back.
+
 endmenu
 
 endmenu
