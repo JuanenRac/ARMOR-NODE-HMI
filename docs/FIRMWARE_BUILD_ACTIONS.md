@@ -11,7 +11,7 @@ starts it, from the Actions tab (*Firmware build (manual)* > *Run workflow*) or 
 | Input | Meaning |
 |---|---|
 | `project` | the node repository to build: ARMOR-NODE-HMI, ARMOR-NODE-ALARM, ARMOR-NODE-ELECTRICAL, ARMOR-NODE-RADAR or ARMOR-NODE-SOLAR |
-| `board` | the board (for example `lcd7box`, `s3-wifi`, `s3-eth`); empty means the default board of that project |
+| `board` | the board: `jc1060-rev3` or `jc1060-rev1` for the touch panel, `s3-eth` or `s3-wifi` for the other nodes; empty builds every board of the project |
 | `ref` | branch, tag or commit of that repository (default `main`) |
 | `idf_image` | the ESP-IDF container, `espressif/idf:vX.Y[.Z]` (default `espressif/idf:v5.5.5`) |
 

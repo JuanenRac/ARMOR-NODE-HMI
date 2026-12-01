@@ -6,21 +6,22 @@ the adjustments listed at the end of [HARDWARE](HARDWARE.md).
 ## Building
 
 ```bash
-tools/build_node.sh generic             # the UNIVERSAL image for the Waveshare ESP32-S3-Touch-LCD-7C-BOX: dist/generic-lcd7box.bin
-tools/build_node.sh salon               # reads secrets/salon.conf (copy secrets/node.conf.example), writes dist/salon-lcd7box.bin
+tools/build_node.sh generic             # the UNIVERSAL image for the Guition JC1060P470C (chip revision 3.x): dist/generic-jc1060-rev3.bin
+tools/build_node.sh generic jc1060-rev1 # the same for a board whose chip is revision 1.x
+tools/build_node.sh salon               # reads secrets/salon.conf (copy secrets/node.conf.example), writes dist/salon-jc1060-rev3.bin
 ```
 
 The script runs the official `espressif/idf:v5.5.5` container (Linux, or WSL on Windows with Docker); one image is for one board. The first build needs the Internet: ESP-IDF's
-component manager fetches LVGL, `esp_lvgl_port`, the GT911 driver and `esp_codec_dev` (`main/idf_component.yml`). With ESP-IDF installed on the machine (for example by the Espressif
-extension of VS Code) the same project builds (it is how the first build was made, on Windows with ESP-IDF 5.5.5) with `idf.py -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.board.lcd7box" set-target esp32s3 build`.
+component manager fetches LVGL, `esp_lvgl_port`, the GT911 driver, `esp_codec_dev` and the Wi-Fi bridge to the ESP32-C6 (`main/idf_component.yml`, `components/p4_board/idf_component.yml`). With ESP-IDF installed on the machine (for example by the Espressif
+extension of VS Code) the same project builds (it is how the first build was made, on Windows with ESP-IDF 5.5.5) with `idf.py -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.board.jc1060" set-target esp32p4 build` (add `;variants/rev1` for a chip of revision 1.x).
 
-Flash the merged image at address 0: `python -m esptool --chip esp32s3 -p COMx write_flash 0x0 dist/generic-lcd7box.bin`.
+Flash the merged image at address 0: `python -m esptool --chip esp32p4 -p COMx write_flash 0x0 dist/generic-jc1060-rev3.bin` (an image is for one board: flash a `rev3` image only on a chip of revision 3.x).
 
 ## Setting it up
 
 A panel with no user is in **set-up**: it opens the Wi-Fi network `ARMOR-SETUP-xxxxxx` and writes a setup code on its USB console every 15 seconds; its screen shows the address to open
 (`http://192.168.4.1/`). Join the network from a phone, open the address, enter the code and make the administrator (and, if you want, the Wi-Fi it should join). The panel then
-restarts. Bluetooth does the same job from the Android app (see [BLE_PROVISIONING](BLE_PROVISIONING.md)).
+restarts. This board has no Bluetooth set-up (the ESP32-P4 has no radio of its own): the panel is set up from its web page, over the cable or over the USB cable with Improv.
 
 In the web page: *Server* (the address, the port and the user of the panel; make that user in Studio with the role *Panel*, which can read the summary, arm, disarm and acknowledge and nothing else), *Screen and sound*, *Voice assistant*, then the
 Wi-Fi, the broker and the users like any other node. Saving a change that needs a restart says so.
@@ -56,6 +57,8 @@ The board has two kinds of memory: some 300 KB of internal memory, which the rad
 None of it has been measured on a board yet: compare the line of the log before and after the update on the same node, with the same radars and the panel open, and expect more internal memory free than before.
 
 ## Self-protection
+
+This board has no Bluetooth set-up: what the points below say about Bluetooth (its memory, its window, the log lines) is the shared firmware's and does not run here. The rules about the guard, the gate, the dead-man switch and the web watch do.
 
 A node that runs for months has to notice when it is in trouble and put it right by itself, without turning into a restart loop. The rules are pure functions in `core/node_guard.hpp` and `core/ble_window.hpp` (tested on a computer in `tests/test_base.cpp`); `main/node_guard.cpp` reads the real values and acts. All of it is shared by the five nodes (`ARMOR-COMMON/firmware_base`). The thresholds are starting values, to be compared with the readings of a real board.
 
@@ -104,7 +107,7 @@ What the node says about itself when it misbehaves, so that nobody has to be at 
 Every node of the family is built with one ESP-IDF version, **5.5.5**: the container `espressif/idf:v5.5.5` of `tools/build_node.sh`, or an install of 5.5.5 on the machine (never mix the two in one build directory). To rebuild:
 
 1. Start from clean build directories: delete `build/<profile>` and `.compile/<profile>` (a cached `sdkconfig` keeps the values of an older build).
-2. Build one image at a time: `tools/build_node.sh generic` (board `s3-eth`) and `tools/build_node.sh generic s3-wifi`; on Windows use WSL with Docker, or PowerShell with the ESP-IDF 5.5.5 environment loaded (not Git Bash) and `idf.py -B build/<profile> -D SDKCONFIG=build/<profile>/sdkconfig -D "SDKCONFIG_DEFAULTS=<the defaults of the script>" set-target esp32s3 build`.
+2. Build one image at a time: `tools/build_node.sh generic` (board `jc1060-rev3`) and `tools/build_node.sh generic jc1060-rev1`; on Windows use WSL with Docker, or PowerShell with the ESP-IDF 5.5.5 environment loaded (not Git Bash) and `idf.py -B build/<profile> -D SDKCONFIG=build/<profile>/sdkconfig -D "SDKCONFIG_DEFAULTS=<the defaults of the script>" set-target esp32p4 build`.
 3. Check what was built: `python tools/check_sdkconfig.py` fails when a line of `sdkconfig.defaults` was not taken, when the build says another ESP-IDF than 5.5.5 and, where the node has a `dependencies.lock`, when the lock names another one.
 4. Check the image: the version of the firmware is inside the `.bin` (`grep -a` for it), `dist/<name>.bin` is the merged image, and a public image holds no fleet secret (the script refuses one that does).
 
