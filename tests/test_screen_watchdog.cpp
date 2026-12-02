@@ -1,4 +1,4 @@
-// ARMOR host tests of the rules of the watchdog over the drawing task (system.watchdog_guard, off by default).
+// ARMOR host tests of the rules of the watchdog over the drawing task (system.watchdog_guard, on by default).
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 #include <cstdint>
 #include <cstdio>

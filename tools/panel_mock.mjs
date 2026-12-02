@@ -44,7 +44,7 @@ const config = {
   power: { enabled: false, low_percent: 20, lost_confirm_s: 10 },
   storage: { enabled: false, max_kb: 256, keep: 4 },
   time: { ntp_enabled: true, rtc_enabled: true, ntp: "pool.ntp.org", zone: "CET-1CEST,M3.5.0,M10.5.0/3" },
-  system: { auto_restart_hours: 0, login_limit_per_minute: 30, gateway_rescue: true, gateway_rescue_after_s: 300, watchdog_guard: false, watchdog_s: 30 },
+  system: { auto_restart_hours: 0, login_limit_per_minute: 30, gateway_rescue: true, gateway_rescue_after_s: 300, watchdog_guard: true, watchdog_s: 30 },
   security: { seal_secrets: false },
   web: { mode: "both" },
   ble: { mode: "setup" },

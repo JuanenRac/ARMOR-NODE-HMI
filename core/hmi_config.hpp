@@ -251,8 +251,8 @@ struct Settings {
   bool gateway_rescue = true;
   int gateway_rescue_after_s = gatewayrescue::kDefaultAfterS;
   // The task watchdog of the chip set to PANIC and the drawing task among the tasks it watches: a screen that stops restarts the node after `watchdog_s` seconds (core/screen_watchdog.hpp).
-  // Off, as the node always was: the watchdog stays as the build left it. Applies after a restart.
-  bool watchdog_guard = false;
+  // On by default: a screen that stops restarts the node. Off: the watchdog stays as the build left it (as the node was before). Applies after a restart.
+  bool watchdog_guard = true;
   int watchdog_s = screenwatch::kDefaultTimeoutS;
   // Look once a day (and 90 s after the start) for a newer release on GitHub and offer it on the screen. Installing is always a person's touch. Off: the panel only looks when asked.
   bool update_check = true;
