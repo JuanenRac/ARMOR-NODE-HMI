@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The description of the project and its architecture picture now speak of the new screen:** the 7-inch 1024x600 MIPI-DSI touch screen of the Guition JC1060P470C (ESP32-P4 with an ESP32-C6 for Wi-Fi), with one microphone and no Bluetooth set-up, instead of the old Waveshare ESP32-S3 board; the set-up code guide names the new board. Documentation only; the firmware has never run on the board.
 - **A slow client no longer holds the web server:** a request body has a total time limit (20 s plus 1 s per KB) on top of the fifteen seconds without a byte, the login body is at most a kilobyte, and what a refused request left unread is read away with a time limit; a client that sends one byte now and then loses the connection (the same rules as the field nodes, with host tests).
 
 ## [0.5.4] - Network settings and About page on the screen, restart and memory safeguards
