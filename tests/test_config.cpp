@@ -172,6 +172,15 @@ static void test_document() {
   CHECK(!config::load("{\"system\":{\"login_limit_per_minute\":121}}", base, out, problems) && has(problems, "system.login_limit_per_minute", "range"));
   problems.clear();
   { config::Settings zero = base; zero.login_limit_per_minute = 0; config::Settings back; CHECK(config::load(config::to_json(zero, true), base, back, problems) && back.login_limit_per_minute == 0); }
+  // the rescue network of a wrong fixed address: on and 300 s until the settings say otherwise, read, written and refused out of range; a document without it keeps it
+  problems.clear();
+  CHECK(base.gateway_rescue && base.gateway_rescue_after_s == 300);
+  CHECK(config::load("{\"system\":{\"gateway_rescue\":false,\"gateway_rescue_after_s\":600}}", base, out, problems) && !out.gateway_rescue && out.gateway_rescue_after_s == 600);
+  CHECK(config::to_json(out, true).find("\"gateway_rescue\":false,\"gateway_rescue_after_s\":600") != std::string::npos);
+  { config::Settings kept; problems.clear(); CHECK(config::load("{\"system\":{\"auto_restart_hours\":0}}", out, kept, problems) && !kept.gateway_rescue && kept.gateway_rescue_after_s == 600); }
+  problems.clear();
+  CHECK(!config::load("{\"system\":{\"gateway_rescue_after_s\":119}}", base, out, problems) && has(problems, "system.gateway_rescue_after_s", "range"));
+  problems.clear();
   // sealing the stored secrets is a setting: off until it says otherwise, read from "security", refused when it is not a flag, and written back
   problems.clear();
   CHECK(!base.seal_secrets);

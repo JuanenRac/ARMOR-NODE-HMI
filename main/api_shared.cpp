@@ -21,6 +21,7 @@
 #include "esp_timer.h"
 #include "chip_temp.hpp"
 #include "clock_sync.hpp"
+#include "gateway_rescue.hpp"
 #include "github_update.hpp"
 #include "core/board_s3.hpp"
 #include "core/json.hpp"
@@ -92,7 +93,8 @@ void write_network(json::Writer& w) {
   w.key("network").begin_object().field("board", n.board).field("ethernet_available", n.ethernet_available).field("ethernet_ok", n.ethernet_ok)
       .field("layout", n.layout).field("link_up", n.link_up).field("has_ip", n.has_ip).field("ip", n.ip).field("netmask", n.netmask).field("gateway", n.gateway)
       .field("dns", n.dns).field("mac", n.mac).field("ap_active", n.ap_active).field("ap_setup", n.ap_setup).field("ap_ssid", n.ap_ssid).field("ap_channel", n.ap_channel)
-      .field("ap_clients", n.ap_clients).field("sta_connected", n.sta_connected).field("sta_ssid", n.sta_ssid).field("sta_rssi", n.sta_rssi).end_object();
+      .field("ap_clients", n.ap_clients).field("sta_connected", n.sta_connected).field("sta_ssid", n.sta_ssid).field("sta_rssi", n.sta_rssi)
+      .field("gateway_rescue", gatewayrescue::is_open()).field("gateway_rescue_ssid", gatewayrescue::ssid()).end_object();
 }
 
 // The date and time the node holds, in its own zone, and whether a time server has set it.

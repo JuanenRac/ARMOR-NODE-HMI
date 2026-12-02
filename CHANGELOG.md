@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **A fixed address that gets no answer from the gateway opens the rescue network:** with `system.gateway_rescue` on (the default) and a fixed address, the panel that hears nothing from its gateway for `system.gateway_rescue_after_s` seconds (300 by default, 120 to 3600) opens its set-up Wi-Fi network, with its password, so the address can be corrected from the web panel; nothing is erased, it closes when the gateway answers again and never under a firmware upload. Shared with the other nodes and tested on a computer; the panel offers both settings in the eight languages. Nothing here has run on a board.
 - **Shared firmware base brought level with the solar node:** `github_update::writing()` and the check of the status LED (only where a node has one) are in the base, so the copy of this node matches it again. Tested on a computer; no board.
 - **An update over the network is only kept if the panel gets an address:** when the cable or a Wi-Fi network is set up, the panel's own (rescue) access point no longer counts, so a firmware that cannot join the network goes back to the previous one. The time it has is a build setting (`CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S`, five minutes by default). Normal starts and confirmed firmware are not touched; the log says what happened. Not tried on a board.
 
