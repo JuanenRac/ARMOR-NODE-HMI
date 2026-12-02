@@ -54,7 +54,7 @@ Pairing a phone over Bluetooth asks for a **six-digit PIN**. It is not a second 
 
 A public image never shows the code anywhere but the USB console, so this is the way in:
 
-1. **Connect the board's USB port to a computer.** On the Waveshare ESP32-S3-ETH use its USB-C port. The board appears as a serial port (`COM5`, `COM6`... in the Windows Device Manager; `/dev/ttyACM0` on Linux; `/dev/cu.usbmodem...` on macOS).
+1. **Connect the board's USB port to a computer.** On the Guition JC1060P470C (the board of this panel) use its USB port. The board appears as a serial port (`COM5`, `COM6`... in the Windows Device Manager; `/dev/ttyACM0` on Linux; `/dev/cu.usbmodem...` on macOS).
 2. **Open a serial monitor at 115200 baud.** Any of these works:
    * `python -m serial.tools.miniterm COM6 115200` (needs `pip install pyserial`; Ctrl+] leaves)
    * `idf.py -p COM6 monitor` (ESP-IDF)

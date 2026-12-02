@@ -2,7 +2,7 @@
   "repo": "ARMOR-NODE-HMI",
   "ecosystem": "armor",
   "tagline": "The touch panel of the house: it shows what the server knows, takes the PIN on the screen and talks to the assistant; it carries out no command by itself.",
-  "description": "The firmware of ARMOR-NODE-HMI drives a 7-inch touch screen, a speaker and four microphones on a Waveshare ESP32-S3 board, shows the summary that ARMOR-SERVER sends, marks it stale when it is old and never shows the duress alarm. The firmware has been built once with ESP-IDF 5.5.5 and has never run on a board.",
+  "description": "The firmware of ARMOR-NODE-HMI drives a 7-inch 1024x600 touch screen, a speaker and a microphone on the Guition JC1060P470C board (an ESP32-P4 with an ESP32-C6 for Wi-Fi), shows the summary that ARMOR-SERVER sends, marks it stale when it is old and never shows the duress alarm. The firmware has been built once with ESP-IDF 5.5.5 and has never run on a board.",
   "columns": [
     "WHAT IS CONNECTED",
     "THIS FIRMWARE",
@@ -15,9 +15,9 @@
       "level": "untested",
       "title": "Screen, touch, audio",
       "lines": [
-        "7 inch RGB 800x480, GT911 touch,",
-        "four microphones, a speaker and",
-        "an RTC; written from examples"
+        "7 inch 1024x600, GT911 touch,",
+        "a microphone, a speaker, an RTC;",
+        "ESP32-P4, never run on the board"
       ]
     },
     {
@@ -27,7 +27,7 @@
       "title": "Browser, phone",
       "lines": [
         "the panel of the node, and the",
-        "set-up over Bluetooth"
+        "set-up and rescue Wi-Fi network"
       ]
     },
     {
@@ -113,15 +113,15 @@
       "id": "ota",
       "column": 1,
       "level": "contract",
-      "title": "github_update, ble",
+      "title": "github_update, rescue",
       "lines": [
         "signed updates with rollback;",
-        "Bluetooth set-up with a PIN;",
+        "set-up and rescue Wi-Fi network;",
         "never run on a board"
       ],
       "code": [
         "main/github_update.cpp",
-        "main/ble_provision.cpp"
+        "main/gateway_rescue.cpp"
       ]
     },
     {
