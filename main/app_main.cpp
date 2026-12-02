@@ -314,7 +314,7 @@ extern "C" void app_main() {
   ESP_ERROR_CHECK(esp_event_loop_create_default());
   const armor::config::Settings settings = armor::store::settings();
   const bool setup = armor::store::users_empty();
-  armor::screenwatch::start(settings.watchdog_guard, settings.watchdog_s);   // system.watchdog_guard (off by default): the task watchdog restarts the node when the drawing task stops
+  armor::screenwatch::start(settings.watchdog_guard, settings.watchdog_s);   // system.watchdog_guard (on by default): the task watchdog restarts the node when the drawing task stops
   ESP_LOGI(kTag, "A.R.M.O.R. touch panel %s, firmware %s, MAC tail %s%s", settings.node_id.c_str(), esp_app_get_description()->version, armor::store::mac_tail().c_str(), setup ? ", NOT SET UP YET" : "");
   if (armor::store::settings_are_stored()) {
     const armor::config::Problems problems = armor::config::validate(settings);

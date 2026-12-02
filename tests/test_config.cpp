@@ -181,9 +181,11 @@ static void test_document() {
   problems.clear();
   CHECK(!config::load("{\"system\":{\"gateway_rescue_after_s\":119}}", base, out, problems) && has(problems, "system.gateway_rescue_after_s", "range"));
   problems.clear();
-  // the watchdog over the drawing task: off and 30 s until the settings say otherwise, read, written and refused out of range
+  // the watchdog over the drawing task: on and 30 s until the settings say otherwise, read, written and refused out of range
   problems.clear();
-  CHECK(!base.watchdog_guard && base.watchdog_s == 30);
+  CHECK(base.watchdog_guard && base.watchdog_s == 30);
+  { config::Settings off; problems.clear(); CHECK(config::load("{\"system\":{\"watchdog_guard\":false}}", base, off, problems) && !off.watchdog_guard && config::to_json(off, true).find("\"watchdog_guard\":false") != std::string::npos); }   // it can still be turned off
+  problems.clear();
   CHECK(config::load("{\"system\":{\"watchdog_guard\":true,\"watchdog_s\":45}}", base, out, problems) && out.watchdog_guard && out.watchdog_s == 45);
   CHECK(config::to_json(out, true).find("\"watchdog_guard\":true,\"watchdog_s\":45") != std::string::npos);
   { config::Settings kept; problems.clear(); CHECK(config::load("{\"system\":{\"auto_restart_hours\":0}}", out, kept, problems) && kept.watchdog_guard && kept.watchdog_s == 45); }   // a document without it keeps what was there
