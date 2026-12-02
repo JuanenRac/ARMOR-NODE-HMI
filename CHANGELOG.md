@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A slow client no longer holds the web server:** a request body has a total time limit (20 s plus 1 s per KB) on top of the fifteen seconds without a byte, the login body is at most a kilobyte, and what a refused request left unread is read away with a time limit; a client that sends one byte now and then loses the connection (the same rules as the field nodes, with host tests).
+
 ## [0.5.4] - Network settings and About page on the screen, restart and memory safeguards
 
 - **A fixed address that gets no answer from the gateway opens the rescue network:** with `system.gateway_rescue` on (the default) and a fixed address, the panel that hears nothing from its gateway for `system.gateway_rescue_after_s` seconds (300 by default, 120 to 3600) opens its set-up Wi-Fi network, with its password, so the address can be corrected from the web panel; nothing is erased, it closes when the gateway answers again and never under a firmware upload. Shared with the other nodes and tested on a computer; the panel offers both settings in the eight languages. Nothing here has run on a board.

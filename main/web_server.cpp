@@ -32,6 +32,7 @@
 #include "core/admin_sources.hpp"
 #include "core/auth.hpp"
 #include "core/board_s3.hpp"
+#include "core/body_guard.hpp"
 #include "core/netplan.hpp"
 #include "core/json.hpp"
 #include "core/web_policy.hpp"
@@ -186,22 +187,35 @@ bool read_body(httpd_req_t* r, std::string& body, std::size_t limit = kMaxBody) 
   if (r->content_len > limit) return false;
   body.resize(r->content_len);
   std::size_t got = 0;
-  std::int64_t last_data_us = esp_timer_get_time();
+  // Two limits (core/body_guard.hpp): fifteen seconds without a byte, because a client that announces a body and sends nothing used to keep the only thread of the server here for ever; and a total
+  // one (20 s plus 1 s per KB), so that one byte now and then does not keep that thread either.
+  bodyguard::BodyClock pace(esp_timer_get_time(), bodyguard::json_total_us(r->content_len));
   while (got < r->content_len) {
+    if (pace.over(esp_timer_get_time())) return false;
     const int n = httpd_req_recv(r, body.data() + got, r->content_len - got);
-    // A client that announces a body and sends nothing used to keep the only thread of the server here for ever: after fifteen seconds without a byte the request is given up.
-    if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (esp_timer_get_time() - last_data_us > 15000000) return false; continue; }
+    if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (pace.stalled(esp_timer_get_time())) return false; continue; }
     if (n <= 0) return false;
-    last_data_us = esp_timer_get_time();
+    pace.got_data(esp_timer_get_time());
     got += static_cast<std::size_t>(n);
   }
   return true;
 }
 
+// What a handler left unread of the body (it refused the request before reading it, or gave up on it) is read away here, with a time limit and before the answer's connection is reused. The
+// server's own clean-up would read it with none: a client that sends a byte every few seconds kept the thread of the server for as long as it liked. When the limit passes, the connection is
+// closed (an error from the handler does that).
+esp_err_t finish_body(httpd_req_t* r, esp_err_t result) {
+  if (r->content_len == 0) return result;
+  const bool done = bodyguard::drain([r](char* buffer, std::size_t size) { return httpd_req_recv(r, buffer, size); }, [] { return static_cast<std::int64_t>(esp_timer_get_time()); }, HTTPD_SOCK_ERR_TIMEOUT);
+  if (done) return result;
+  ESP_LOGW(kTag, "a request body was not read to its end in time: the connection is closed");
+  return ESP_FAIL;
+}
+
 // The body as a JSON object, or an error already sent.
-bool read_json(httpd_req_t* r, json::Value& document) {
+bool read_json(httpd_req_t* r, json::Value& document, std::size_t limit = kMaxBody) {
   std::string body;
-  if (!read_body(r, body)) { send_error(r, 413, "too_large"); return false; }
+  if (!read_body(r, body, limit)) { send_error(r, 413, "too_large"); return false; }
   if (!json::parse(body, document) || !document.is_object()) { send_error(r, 400, "not_json"); return false; }
   return true;
 }
@@ -371,7 +385,7 @@ esp_err_t post_login(httpd_req_t* r) {
   if (header(r, "X-Requested-With") != "armor") return send_error(r, 403, "forbidden");
   if (store::users_empty()) return send_error(r, 403, "setup_required");
   json::Value in;
-  if (!read_json(r, in)) return ESP_OK;
+  if (!read_json(r, in, bodyguard::kLoginBodyMax)) return ESP_OK;   // nobody has signed in yet: a kilobyte is plenty
   const std::uint32_t source = source_of(r);
   const std::string user = in.string_or("user", ""), password = in.string_or("password", "");
   // Wrong passwords are counted for the person as well as for the address: a guess against one account is slowed down wherever it comes from, and behind the server's proxy (where every
@@ -956,17 +970,19 @@ esp_err_t api_handler(httpd_req_t* r) {
 }
 
 // A request that does not end is said (req_watch.hpp).
-esp_err_t watched_api_handler(httpd_req_t* r) { return reqwatch::run(r, is_tls(r), api_handler); }
+esp_err_t watched_api_handler(httpd_req_t* r) { return finish_body(r, reqwatch::run(r, is_tls(r), api_handler)); }
 
-esp_err_t page_handler(httpd_req_t* r) {
+esp_err_t page_answer(httpd_req_t* r) {
   const std::string uri = r->uri;
   if (uri == "/app.js") return send_asset(r, app_js_gz_start, app_js_gz_end, "text/javascript");
   if (uri == "/style.css") return send_asset(r, style_css_gz_start, style_css_gz_end, "text/css");
   return send_asset(r, index_html_gz_start, index_html_gz_end, "text/html");
 }
 
+esp_err_t page_handler(httpd_req_t* r) { return finish_body(r, page_answer(r)); }
+
 // In https mode the plain-HTTP port only sends the browser to the same address over HTTPS.
-esp_err_t redirect_handler(httpd_req_t* r) {
+esp_err_t redirect_answer(httpd_req_t* r) {
   const std::string location = webpolicy::redirect_location(header(r, "Host"), r->uri);
   if (location.empty()) return send_error(r, 400, "bad_host");
   httpd_resp_set_status(r, "308 Permanent Redirect");
@@ -974,6 +990,8 @@ esp_err_t redirect_handler(httpd_req_t* r) {
   httpd_resp_set_hdr(r, "Cache-Control", "no-store");
   return httpd_resp_send(r, nullptr, 0);
 }
+
+esp_err_t redirect_handler(httpd_req_t* r) { return finish_body(r, redirect_answer(r)); }
 
 void register_handlers(httpd_handle_t server, bool redirect_only) {
   const httpd_method_t methods[] = {HTTP_GET, HTTP_POST, HTTP_PUT, HTTP_DELETE};
