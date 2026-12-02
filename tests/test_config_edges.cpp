@@ -66,6 +66,7 @@ static void test_each_member_refuses_a_wrong_value() {
       {"ui", "language", Kind::kText},
       {"system", "auto_restart_hours", Kind::kInt, 0, 48}, {"system", "login_limit_per_minute", Kind::kInt, 0, 120},
       {"system", "gateway_rescue", Kind::kBool}, {"system", "gateway_rescue_after_s", Kind::kInt, 120, 3600},
+      {"system", "watchdog_guard", Kind::kBool}, {"system", "watchdog_s", Kind::kInt, 10, 120},
       {"security", "seal_secrets", Kind::kBool},
   };
   const std::string long_text = "\"" + std::string(20000, 'x') + "\"";

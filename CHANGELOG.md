@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A frozen screen can restart the node within seconds (setting, off by default):** `system.watchdog_guard` sets the task watchdog of the chip to panic and makes the drawing task report to it every second; if the screen stops for `system.watchdog_s` seconds (30 by default, 10 to 120) the node restarts and the next start says "watchdog". Off, nothing changes (the two-minute check stays). On the System page of the web panel, in the eight languages with help; applies after a restart. The Wi-Fi search of the screen already runs in its own task, not in the drawing task. Rules tested on a computer; not tried on a board.
 - **A slow client no longer holds the web server:** a request body has a total time limit (20 s plus 1 s per KB) on top of the fifteen seconds without a byte, the login body is at most a kilobyte, and what a refused request left unread is read away with a time limit; a client that sends one byte now and then loses the connection (the same rules as the field nodes, with host tests).
 
 ## [0.5.4] - Network settings and About page on the screen, restart and memory safeguards

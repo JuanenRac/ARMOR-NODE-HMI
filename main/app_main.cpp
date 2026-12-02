@@ -42,6 +42,7 @@
 #include "audio.hpp"
 #include "ble_provision.hpp"
 #include "gateway_rescue.hpp"
+#include "screen_watchdog.hpp"
 #include "github_update.hpp"
 #include "clock_sync.hpp"
 #include "contract_version.hpp"
@@ -313,6 +314,7 @@ extern "C" void app_main() {
   ESP_ERROR_CHECK(esp_event_loop_create_default());
   const armor::config::Settings settings = armor::store::settings();
   const bool setup = armor::store::users_empty();
+  armor::screenwatch::start(settings.watchdog_guard, settings.watchdog_s);   // system.watchdog_guard (off by default): the task watchdog restarts the node when the drawing task stops
   ESP_LOGI(kTag, "A.R.M.O.R. touch panel %s, firmware %s, MAC tail %s%s", settings.node_id.c_str(), esp_app_get_description()->version, armor::store::mac_tail().c_str(), setup ? ", NOT SET UP YET" : "");
   if (armor::store::settings_are_stored()) {
     const armor::config::Problems problems = armor::config::validate(settings);
@@ -452,7 +454,7 @@ extern "C" void app_main() {
     xTaskCreate(screen_task, "screen", 4096, nullptr, 2, nullptr);
     if (armor::display::lock(2000)) {
       g_drawn_s.store(seconds_up());
-      lv_timer_create([](lv_timer_t*) { g_drawn_s.store(seconds_up()); }, 1000, nullptr);   // runs in the drawing task, so it stops when that task does
+      lv_timer_create([](lv_timer_t*) { g_drawn_s.store(seconds_up()); armor::screenwatch::report(); }, armor::screenwatch::kReportEveryMs, nullptr);   // runs in the drawing task, so it stops when that task does
       g_drawing.store(true);
       armor::display::unlock();
     }
