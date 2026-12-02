@@ -4,50 +4,31 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-### Added
+## [0.5.4] - Network settings and About page on the screen, restart and memory safeguards
 
 - **A fixed address that gets no answer from the gateway opens the rescue network:** with `system.gateway_rescue` on (the default) and a fixed address, the panel that hears nothing from its gateway for `system.gateway_rescue_after_s` seconds (300 by default, 120 to 3600) opens its set-up Wi-Fi network, with its password, so the address can be corrected from the web panel; nothing is erased, it closes when the gateway answers again and never under a firmware upload. Shared with the other nodes and tested on a computer; the panel offers both settings in the eight languages. Nothing here has run on a board.
 - **Shared firmware base brought level with the solar node:** `github_update::writing()` and the check of the status LED (only where a node has one) are in the base, so the copy of this node matches it again. Tested on a computer; no board.
 - **An update over the network is only kept if the panel gets an address:** when the cable or a Wi-Fi network is set up, the panel's own (rescue) access point no longer counts, so a firmware that cannot join the network goes back to the previous one. The time it has is a build setting (`CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S`, five minutes by default). Normal starts and confirmed firmware are not touched; the log says what happened. Not tried on a board.
-
 - **A screen that stops being drawn restarts after two minutes** and the next start says so in the log, instead of staying frozen. The versions of the radio components are fixed (`esp_hosted` 3.1.0, `esp_wifi_remote` 1.6.5). Not tried on a board.
-
 - **An eye on the password fields of the screen** (sign-in and Wi-Fi) shows what is being typed and hides it again, as on the solar screen of the family.
-
 - **The log helps to tell why the panel restarted:** at start it says whether the run before restarted because the SDIO link to the radio (ESP32-C6) failed, which otherwise looks like any crash, and every failed allocation is counted and told with the memory left for transfers. Not tried on a board.
-
 - **More internal memory for the network:** the screens (LVGL) and, where it can, lwIP take the external RAM first, and 64 KB of internal memory are held back from ordinary allocations (it was 32). The solar screen of the family, on the same board, had repeated warnings of the radio link that no memory was left to receive. Not tried on a board.
-
 - **Network settings on the screen** (the *Network* button): sign in as an administrator of the panel, search the Wi-Fi networks or type the name, and choose the cable or Wi-Fi and an automatic or a fixed address with a keyboard on the screen; it works with no network, so a wrong address or Wi-Fi password is corrected at the panel. `controls.screen_network_password` (on) asks for the password first. Eight languages; new host test. Seen in the screen simulator; not tried on a board.
-
 - **An About page on the screen** (the button at the bottom): the family mark, who made the panel, the licences of what it carries, and the facts that tell which image it is: version and build date, ESP-IDF, the hash of the program, the start of the key its updates must be signed with, board, chip and revision, memory, MAC and address, the version of the ESP32-C6 radio and how long it has run. The microphone of the voice assistant is drawn now (it was a musical note). Seen in the screen simulator; not tried on a board.
-
 - **A new look for the main screen:** the arm button, then a card each for the nodes, the energy and the voice assistant, with round icons, and the alarms in a card with a bell, like the solar screen of the family; the time zone (the cities) shows under the clock. Seen in the screen simulator; not tried on a board.
-
 - **The screen says when a newer version is out** (setting `system.update_check`, on by default): 90 seconds after the node has an address and then once a day it asks GitHub; a button in the header names the version, and a touch asks before installing it. Tested on a computer and in the screen simulator; not tried on a board.
-
 - **An install says what it is doing on the screen:** bar and percentage, then the check of what was received; one with no progress for 90 seconds is given up and the panel restarts with the version it has, and one that fails says why for 20 seconds. Not tried on a board.
-
 - **The web server task uses less of its stack:** the copies of the settings its requests make (more than a kilobyte each) are on the heap now, and a host check refuses a new one on the stack. Not tried on a board.
-
 - **Each backup Wi-Fi network and backup broker can be switched off** without losing it: its name, address and password stay saved (and in the copy of the settings), and the node does not try it or check it. What was already saved stays on. Tested on a computer; not tried on a board.
-
-### Fixed
-
 - **The web panel has a larger stack** (16 KB for HTTP, 18 KB for HTTPS), so that saving the settings does not restart the node when they grow. A host check keeps it from shrinking. Not tried on a board.
-
 - **Panel: the address of the node can be chosen on every board.** DHCP or a fixed address, mask, gateway and DNS on the *Network* page (a fixed address could only be typed with the cable as the way in) and, new, on the first screen (set-up). The panel says that it applies after a restart and how to get back to a node with a wrong address. The panel no longer says that holding BOOT erases the settings: this firmware does not read that button.
-
-### Changed
 - The panel is now the Guition JC1060P470C (ESP32-P4 with an ESP32-C6, 7-inch 1024x600) instead of the Waveshare ESP32-S3-Touch-LCD-7C-BOX: screen, touch, cable and Wi-Fi network, sound (one microphone), battery-backed clock, flash layout and build. The images are `jc1060-rev3` and `jc1060-rev1` (revision of the chip). Not verified on a board.
 - No Bluetooth set-up and no battery reading on this board.
 - The web panel no longer offers them: the Bluetooth cards and the battery settings are gone from its pages and its help (the record of events stays), and the overview says the board has Wi-Fi.
 - An update from GitHub erases the slot piece by piece as the image arrives (not the whole image before the first byte) and gives up after 15 minutes. Screen pictures drawn again at 1024x600.
 - A start screen that says it is A.R.M.O.R. and which kind of node, for a few seconds.
 - While a new firmware is installed the screen shows a bar with the percentage received. Not verified on a board.
-
 - **The sign-in and set-up screens keep what is typed when the language changes:** user name, password, the ticks, the set-up code and the Wi-Fi of the first set-up were emptied by choosing another language. What was typed stays only in memory and is forgotten once the node has taken it. A shared test draws both screens in the eight languages. Not tried on a board.
-
 - **The Network page holds only the network** (connection, address, name, web access). The clock, Bluetooth, the periodic restart, the security of the node and the backup of the settings are on a new Configuration page, with its help topic, in the eight languages. Not tried on a board.
 
 ## [0.5.3] - Panel memory gate and request watch, UTF-8 tools and the current firmware base
