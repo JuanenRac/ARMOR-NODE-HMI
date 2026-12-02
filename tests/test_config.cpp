@@ -181,6 +181,17 @@ static void test_document() {
   problems.clear();
   CHECK(!config::load("{\"system\":{\"gateway_rescue_after_s\":119}}", base, out, problems) && has(problems, "system.gateway_rescue_after_s", "range"));
   problems.clear();
+  // the watchdog over the drawing task: off and 30 s until the settings say otherwise, read, written and refused out of range
+  problems.clear();
+  CHECK(!base.watchdog_guard && base.watchdog_s == 30);
+  CHECK(config::load("{\"system\":{\"watchdog_guard\":true,\"watchdog_s\":45}}", base, out, problems) && out.watchdog_guard && out.watchdog_s == 45);
+  CHECK(config::to_json(out, true).find("\"watchdog_guard\":true,\"watchdog_s\":45") != std::string::npos);
+  { config::Settings kept; problems.clear(); CHECK(config::load("{\"system\":{\"auto_restart_hours\":0}}", out, kept, problems) && kept.watchdog_guard && kept.watchdog_s == 45); }   // a document without it keeps what was there
+  problems.clear();
+  CHECK(!config::load("{\"system\":{\"watchdog_s\":9}}", base, out, problems) && has(problems, "system.watchdog_s", "range"));
+  problems.clear();
+  CHECK(!config::load("{\"system\":{\"watchdog_s\":121}}", base, out, problems) && has(problems, "system.watchdog_s", "range"));
+  problems.clear();
   // sealing the stored secrets is a setting: off until it says otherwise, read from "security", refused when it is not a flag, and written back
   problems.clear();
   CHECK(!base.seal_secrets);

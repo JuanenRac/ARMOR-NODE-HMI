@@ -21,6 +21,7 @@
 #include "command_sig.hpp"
 #include "admin_sources.hpp"
 #include "gateway_rescue.hpp"
+#include "screen_watchdog.hpp"
 #include "ack_flow.hpp"
 #include "alarm_clip.hpp"
 #include "audio_queue.hpp"
@@ -249,6 +250,10 @@ struct Settings {
   // and close it when the gateway answers again (core/gateway_rescue.hpp). On: the other way back was the BOOT button, which erases everything.
   bool gateway_rescue = true;
   int gateway_rescue_after_s = gatewayrescue::kDefaultAfterS;
+  // The task watchdog of the chip set to PANIC and the drawing task among the tasks it watches: a screen that stops restarts the node after `watchdog_s` seconds (core/screen_watchdog.hpp).
+  // Off, as the node always was: the watchdog stays as the build left it. Applies after a restart.
+  bool watchdog_guard = false;
+  int watchdog_s = screenwatch::kDefaultTimeoutS;
   // Look once a day (and 90 s after the start) for a newer release on GitHub and offer it on the screen. Installing is always a person's touch. Off: the panel only looks when asked.
   bool update_check = true;
   // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). Off, as the node always was: they are readable text. Turning it on needs no
@@ -599,6 +604,8 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_int(*system, "login_limit_per_minute", s.login_limit_per_minute, 0, 120, "system.login_limit_per_minute", problems);
     read_bool(*system, "gateway_rescue", s.gateway_rescue, "system.gateway_rescue", problems);
     read_int(*system, "gateway_rescue_after_s", s.gateway_rescue_after_s, gatewayrescue::kMinAfterS, gatewayrescue::kMaxAfterS, "system.gateway_rescue_after_s", problems);
+    read_bool(*system, "watchdog_guard", s.watchdog_guard, "system.watchdog_guard", problems);
+    read_int(*system, "watchdog_s", s.watchdog_s, screenwatch::kMinTimeoutS, screenwatch::kMaxTimeoutS, "system.watchdog_s", problems);
   }
   if (const json::Value* security = document.get("security"); security != nullptr && security->is_object()) {
     read_bool(*security, "seal_secrets", s.seal_secrets, "security.seal_secrets", problems);
@@ -836,7 +843,7 @@ inline std::string to_json(const Settings& s, bool secrets) {
   w.key("retry").begin_object().field("wifi_first_ms", s.retry_wifi_first_ms).field("wifi_max_ms", s.retry_wifi_max_ms).field("mqtt_first_ms", s.retry_mqtt_first_ms).field("mqtt_max_ms", s.retry_mqtt_max_ms).field("scatter_percent", s.retry_scatter_percent).end_object();
   w.key("ui").begin_object().field("language", s.language).end_object();
   w.key("time").begin_object().field("ntp_enabled", s.time.ntp_enabled).field("rtc_enabled", s.time.rtc_enabled).field("ntp", s.time.ntp).field("zone", s.time.zone).end_object();
-  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("gateway_rescue", s.gateway_rescue).field("gateway_rescue_after_s", s.gateway_rescue_after_s).field("update_check", s.update_check).end_object();
+  w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("gateway_rescue", s.gateway_rescue).field("gateway_rescue_after_s", s.gateway_rescue_after_s).field("watchdog_guard", s.watchdog_guard).field("watchdog_s", s.watchdog_s).field("update_check", s.update_check).end_object();
   w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_invalidate_rejected", s.ota_invalidate_rejected).field("control_require_sig", s.control_require_sig);
   if (secrets) w.field("command_key", s.command_key); else w.field("command_key_set", !s.command_key.empty());
   w.end_object();

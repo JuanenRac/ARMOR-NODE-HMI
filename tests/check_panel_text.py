@@ -59,6 +59,15 @@ def check_panel_features(table, problems):
             problems.append(f"the panel has no text {key}")
     if '"system.login_limit_per_minute"' not in app:
         problems.append("the System page does not offer system.login_limit_per_minute")
+    for key in ("watchdogGuard", "tip_watchdogGuard", "watchdogSeconds", "tip_watchdogSeconds", "watchdogNote"):
+        if key not in table:
+            problems.append(f"the panel has no text {key}")
+    for path in ('"system.watchdog_guard"', '"system.watchdog_s"'):
+        if path not in app:
+            problems.append(f"the System page does not offer {path}")
+    main = (ROOT / "main" / "app_main.cpp").read_text(encoding="utf-8")
+    if "screenwatch::start(settings.watchdog_guard, settings.watchdog_s)" not in main or "screenwatch::report()" not in main:
+        problems.append("app_main.cpp does not start the watchdog guard and report from the drawing task")
     if '"voiceUrl"' in app and "192.168.0.180:18090" not in app:
         problems.append("the voice page suggests an address other than the port 18090 where ARMOR-VOICE-AI listens")
 
