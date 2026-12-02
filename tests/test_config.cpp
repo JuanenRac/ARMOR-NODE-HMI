@@ -186,7 +186,7 @@ static void test_document() {
   CHECK(!base.watchdog_guard && base.watchdog_s == 30);
   CHECK(config::load("{\"system\":{\"watchdog_guard\":true,\"watchdog_s\":45}}", base, out, problems) && out.watchdog_guard && out.watchdog_s == 45);
   CHECK(config::to_json(out, true).find("\"watchdog_guard\":true,\"watchdog_s\":45") != std::string::npos);
-  { config::Settings kept; problems.clear(); CHECK(config::load("{\"system\":{\"auto_restart_hours\":0}}", out, kept, problems) && !kept.watchdog_guard && kept.watchdog_s == 30); }
+  { config::Settings kept; problems.clear(); CHECK(config::load("{\"system\":{\"auto_restart_hours\":0}}", out, kept, problems) && kept.watchdog_guard && kept.watchdog_s == 45); }   // a document without it keeps what was there
   problems.clear();
   CHECK(!config::load("{\"system\":{\"watchdog_s\":9}}", base, out, problems) && has(problems, "system.watchdog_s", "range"));
   problems.clear();
