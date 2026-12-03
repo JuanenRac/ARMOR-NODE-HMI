@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "A.R.M.O.R.",
   "name": "ARMOR-NODE-HMI",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "role": "Touch panel: shows the state of the system on a wall screen, arms, disarms and acknowledges from there, and is where the voice assistant will live",
   "stack": "C++17 (host-tested core); ESP-IDF firmware for the ESP32-P4 with LVGL, with its web page",
   "technologies": [
@@ -19,5 +19,5 @@
   "parent": "ARMOR-SERVER",
   "build": "cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir build/host",
   "notes": "The settings, what the panel knows of the server (the summary, the frames of its live channel, the state of the link and when what it shows is old), the voice conversation and its binary request, the pins of the board and the words of the screen in eight languages, and the glyphs of its fonts, are tested on a computer (30,783 checks in fourteen test programs, all passing), and the web page is tested in a real browser against a stand-in of the panel. The firmware (the screen, the touch, the sound, the cable and Wi-Fi network and the link to ARMOR-SERVER, on top of the node firmware the family shares) compiles in GitHub Actions for the ESP32-P4 and has never run on a board: the screen, touch and radio code is the one of the solar screen of the family, the sound, cable and clock code follow the maker's documents. There is no Bluetooth set-up and no battery reading on this board, no wake word (it is push to talk) and the speech service the assistant talks to (ARMOR-VOICE-AI, through the server) has not been tried with a real panel.",
-  "native_version": "0.5.4"
+  "native_version": "0.5.5"
 }
