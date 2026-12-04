@@ -99,7 +99,7 @@ struct Screen {
   bool own_install = false;      // the install was started from the screen: the screen restarts the panel when it is done
   bool restart_asked = false;
   lv_obj_t *about_panel = nullptr, *about_button = nullptr, *about_button_label = nullptr;   // the About page: a cover built when it is opened
-  lv_obj_t *net_panel = nullptr, *net_button = nullptr, *net_button_label = nullptr;   // the network page (main/ui_network.cpp)
+  lv_obj_t *net_panel = nullptr, *net_button = nullptr, *net_button_label = nullptr, *web_button = nullptr, *web_button_label = nullptr;   // the network page (main/ui_network.cpp)
   int net_offered = -1;          // whether the button is shown (not on a panel that has no user yet); -1: not decided
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
@@ -403,16 +403,23 @@ void on_about(lv_event_t*) {
   lv_obj_clear_flag(page, LV_OBJ_FLAG_HIDDEN);
 }
 
-// The network page: it works with no network, so it is the way back to a panel whose address or Wi-Fi is wrong. A panel with no user yet is set up from its web page.
-void on_network(lv_event_t*) {
-  const Context context = g_screen.context ? g_screen.context() : Context{};
-  if (context.setup) return;
+// The network page: it works with no network, so it is the way back to a panel whose address or Wi-Fi is wrong.
+void open_page(const Context& context, ui_network::Purpose purpose) {
   ui_network::Look look;
   look.language = g_screen.language;
   look.small = font_for(g_screen.language, Size::kSmall);
   look.normal = font_for(g_screen.language, Size::kNormal);
   look.typed = font_for("en", Size::kSmall);
-  ui_network::open(g_screen.net_panel, look, context.network_password, context.restart);
+  ui_network::open(g_screen.net_panel, look, context.network_password, context.restart, purpose);
+}
+void on_network(lv_event_t*) {
+  const Context context = g_screen.context ? g_screen.context() : Context{};
+  if (!context.setup) open_page(context, ui_network::Purpose::kNetwork);
+}
+// On a panel with no user yet this button makes the first account; afterwards it is the Web page.
+void on_web(lv_event_t*) {
+  const Context context = g_screen.context ? g_screen.context() : Context{};
+  open_page(context, context.setup ? ui_network::Purpose::kAccount : ui_network::Purpose::kWeb);
 }
 
 // ---- the content ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -452,6 +459,7 @@ bool apply_language(const std::string& language) {
   lv_label_set_text(g_screen.cam_close_label, text_of("cam_close").c_str());
   lv_label_set_text(g_screen.about_button_label, text_of("about_button").c_str());
   lv_label_set_text(g_screen.net_button_label, text_of("net_button").c_str());
+  g_screen.net_offered = -1;   // the label of the Web button too
   return true;
 }
 
@@ -602,7 +610,12 @@ void refresh(lv_timer_t*) {
   if (offered != g_screen.net_offered) {
     g_screen.net_offered = offered;
     if (offered != 0) lv_obj_clear_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_width(g_screen.footer, offered != 0 ? 590 : 740);
+    // with no user yet the one button is wide and makes the account
+    lv_obj_set_pos(g_screen.web_button, offered != 0 ? 476 : 556, 546);
+    lv_obj_set_width(g_screen.web_button, offered != 0 ? 140 : 212);
+    lv_obj_set_width(g_screen.web_button_label, offered != 0 ? 128 : 200);
+    lv_label_set_text(g_screen.web_button_label, text_of(offered != 0 ? "web_button" : "account_button").c_str());
+    lv_obj_set_width(g_screen.footer, offered != 0 ? 448 : 528);
   }
   update_camera(context, view);
   const voice_task::View voice = voice_task::view();
@@ -716,8 +729,10 @@ void refresh(lv_timer_t*) {
   // the footer: how to set the panel up, or what is wrong
   const std::string action_error(view.action_error);
   std::string footer;
-  if (context.setup || view.link == hmi::Link::kNotConfigured) {
-    footer = text_of("setup_hint") + " http://" + (context.ip.empty() ? std::string("192.168.4.1") : context.ip) + "/";
+  if (context.setup) {
+    footer = text_of("setup_hint");
+  } else if (view.link == hmi::Link::kNotConfigured) {
+    footer = text_of("server_hint") + " http://" + (context.ip.empty() ? std::string("192.168.4.1") : context.ip) + "/";
   } else if (view.link == hmi::Link::kStale || view.link == hmi::Link::kDenied) {
     footer = text_of(link_key(view.link));
   }
@@ -847,12 +862,14 @@ void build(lv_obj_t* screen_object) {
   // the bottom bar
   g_screen.footer = make_label(screen_object, Size::kSmall, kAmber);
   lv_obj_set_pos(g_screen.footer, 20, 548);
-  lv_obj_set_width(g_screen.footer, 740);
+  lv_obj_set_width(g_screen.footer, 448);
   lv_label_set_long_mode(g_screen.footer, LV_LABEL_LONG_DOT);
   g_screen.about_button = make_button(screen_object, 780, 546, 140, 44, kBorder, on_about, &g_screen.about_button_label, Size::kSmall);
   lv_obj_set_style_text_color(g_screen.about_button_label, lv_color_hex(kText), 0);
   g_screen.net_button = make_button(screen_object, 628, 546, 140, 44, kBorder, on_network, &g_screen.net_button_label, Size::kSmall);
   lv_obj_set_style_text_color(g_screen.net_button_label, lv_color_hex(kText), 0);
+  g_screen.web_button = make_button(screen_object, 476, 546, 140, 44, kBorder, on_web, &g_screen.web_button_label, Size::kSmall);
+  lv_obj_set_style_text_color(g_screen.web_button_label, lv_color_hex(kText), 0);
   g_screen.version = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_align(g_screen.version, LV_ALIGN_BOTTOM_RIGHT, -20, -12);
 

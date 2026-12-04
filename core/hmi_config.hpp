@@ -224,6 +224,8 @@ struct Settings {
   Power power;
   Storage storage;
   WebMode web = WebMode::kBoth;
+  bool web_enabled = true;   // web.enabled: the web access itself; also a button of the screen
+  bool web_edit = false;     // web.edit: change things from a browser; off, the pages only read. Set only on the screen (api::put_config keeps it)
   std::string admin_sources;   // the networks that may use the panel; empty = the private ranges of a house (see admin_sources.hpp)
   BlePasskeyMode ble_passkey = BlePasskeyMode::kDerived;   // "derived" (default), "random_display" or "fixed"
   std::string ble_passkey_pin;   // the six digits of the mode "fixed" (a secret like the passwords); empty or not six digits: the PIN derived from the setup code
@@ -569,6 +571,8 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_int(*voice, "calibrate_ms", eos.calibrate_ms, 100, 1000, "voice.calibrate_ms", problems);
   }
   if (const json::Value* web = document.get("web"); web != nullptr && web->is_object()) {
+    read_bool(*web, "enabled", s.web_enabled, "web.enabled", problems);
+    read_bool(*web, "edit", s.web_edit, "web.edit", problems);
     if (!read_choice<WebMode>(*web, "mode", {{"http", WebMode::kHttp}, {"both", WebMode::kBoth}, {"https", WebMode::kHttps}}, s.web)) bad(problems, "web.mode", "invalid");
     if (web->get("admin_sources") != nullptr) {
       std::string sources = s.admin_sources;
@@ -835,7 +839,7 @@ inline std::string to_json(const Settings& s, bool secrets) {
       .field("min_level", s.voice.end_of_speech.min_level).field("lead_ms", s.voice.end_of_speech.lead_ms).field("calibrate_ms", s.voice.end_of_speech.calibrate_ms);
   if (secrets) w.field("token", s.voice.token); else w.field("token_set", !s.voice.token.empty());
   w.end_object();
-  w.key("web").begin_object().field("mode", to_text(s.web)).field("admin_sources", s.admin_sources).end_object();
+  w.key("web").begin_object().field("enabled", s.web_enabled).field("edit", s.web_edit).field("mode", to_text(s.web)).field("admin_sources", s.admin_sources).end_object();
   w.key("ble").begin_object().field("mode", to_text(s.ble)).field("passkey_mode", to_text(s.ble_passkey));
   if (secrets) w.field("passkey_pin", s.ble_passkey_pin); else w.field("passkey_pin_set", !s.ble_passkey_pin.empty());
   w.end_object();

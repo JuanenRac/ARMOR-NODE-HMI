@@ -824,7 +824,7 @@ function shell(content) {
     el("aside", { class: "side" }, el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), nav,
       el("div", { class: "side-foot" }, el("div", {}, el("span", { class: "dot " + (S.status && S.status.network.has_ip ? "ok" : "bad") }), S.session.user + " · " + (S.session.role === "admin" ? t("roleAdmin") : t("roleViewer"))),
         langSelect, el("button", { class: "b", tip: "signOut", onclick: async () => { await api("POST", "logout", {}); S.session.authenticated = false; start(); } }, t("signOut")))),
-    el("main", {}, el("header", { class: "top" }, el("div", {}, el("p", { class: "eyebrow" }, t(page.group)), el("h1", {}, t(page.label))), el("div", { class: "pills", id: "pills" })), content),
+    el("main", {}, el("header", { class: "top" }, el("div", {}, el("p", { class: "eyebrow" }, t(page.group)), el("h1", {}, t(page.label))), el("div", { class: "pills", id: "pills" })), S.session.edit === false ? el("p", { class: "note" }, t("readOnly")) : null, content),
     barNode);
   return view;
 }
@@ -833,7 +833,7 @@ function go(id) { S.page = id; S.message = S.message && S.message.kind === "ok" 
 
 function render(full = true) {
   if (S.rebooting) { $app.replaceChildren(el("div", { class: "center" }, el("div", { class: "login" }, el("h1", {}, t("restarting")), el("p", { class: "muted" }, t("loading"))))); return; }
-  if (!S.session || S.session.setup) { $app.replaceChildren(setupScreen()); return; }
+  if (!S.session || S.session.setup) { $app.replaceChildren(S.session && S.session.setup_on_screen ? setupOnScreen() : setupScreen()); return; }
   if (!S.session.authenticated) { $app.replaceChildren(loginScreen()); return; }
   if (!S.cfg) { $app.replaceChildren(el("p", { class: "muted" }, t("loading"))); return; }
   const focus = document.activeElement && document.activeElement.tagName === "INPUT" && !full;
@@ -926,6 +926,13 @@ function setupAddress(form) {
   return [el("h3", {}, t("addressTitle")), el("p", { class: "hint" }, t("setupIpHelp")),
     el("label", { class: "check" }, el("input", { id: "setup-dhcp", type: "checkbox", checked: ip.dhcp, onchange: e => { ip.dhcp = e.target.checked; render(); } }), t("dhcp")),
     ip.dhcp ? null : ["address", "netmask", "gateway", "dns1", "dns2"].map(input)];
+}
+
+// A panel with no user yet: the account is made on its screen, not here.
+function setupOnScreen() {
+  return el("div", { class: "center" }, el("div", { class: "login" },
+    el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
+    el("p", { class: "muted" }, t("setupOnScreen")), langPicker()));
 }
 
 function setupScreen() {

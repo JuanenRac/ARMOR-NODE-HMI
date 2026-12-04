@@ -227,11 +227,13 @@ bool needs_restart(const config::Settings& before, const config::Settings& after
   a->node_name = b->node_name = "";
   a->language = b->language = "en";
   a->time.zone = b->time.zone = "";   // the zone is applied as soon as it is saved (clocksync::set_zone below)
+  a->web_enabled = b->web_enabled = true;   // the web access follows these at once (web::service)
+  a->web_edit = b->web_edit = false;
   return config::to_json(*a, true) != config::to_json(*b, true);
 }
 }  // namespace
 
-PutResult put_config(std::string_view document, config::Problems& problems, bool& restart_required) {
+PutResult put_config(std::string_view document, config::Problems& problems, bool& restart_required, bool from_screen) {
   static std::mutex save_lock;   // the panel runs two servers (HTTP and HTTPS): two saves at once would each start from the same settings and the last would undo the first
   std::lock_guard<std::mutex> guard(save_lock);
   // On the heap: the web, Bluetooth and serial paths all end here, and a whole Settings is about a kilobyte of the (small) stack of whichever task is saving.
@@ -240,6 +242,7 @@ PutResult put_config(std::string_view document, config::Problems& problems, bool
   if (!before || !after) return PutResult::kStorage;
   problems.clear();
   if (!config::load(document, *before, *after, problems)) return PutResult::kInvalid;
+  if (!from_screen) after->web_edit = before->web_edit;   // a browser, a restored copy or a cable cannot turn it on (or off)
   if (!store::save_settings(*after)) return PutResult::kStorage;
   restart_required = needs_restart(*before, *after);
   if (before->time.zone != after->time.zone) clocksync::set_zone(after->time.zone);

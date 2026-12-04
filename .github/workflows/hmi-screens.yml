@@ -64,7 +64,7 @@ jobs:
           mkdir -p shots
           ./build-sim/armor_hmi_screen_sim shots | tee shots/result.txt
           grep -q '^SCREENS=PASS languages=8$' shots/result.txt
-          test "$(ls shots/*.ppm | wc -l)" -eq 113
+          test "$(ls shots/*.ppm | wc -l)" -eq 129
 
       - name: Turn them into small PNG files
         shell: bash

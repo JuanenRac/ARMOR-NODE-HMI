@@ -122,8 +122,8 @@ def check_address_card(table, problems):
             problems.append("the address settings of the Network page depend on the board having a cable")
     if "...setupAddress(form)" not in body("setupScreen") or 'id: "setup-dhcp"' not in body("setupAddress"):
         problems.append("the first screen does not offer DHCP or a fixed address")
-    if 'in.get("ip")' not in (ROOT / "main" / "web_server.cpp").read_text(encoding="utf-8"):
-        problems.append("the set-up request does not read the address of the first screen")
+    if 'send_error(r, 403, "setup_on_screen")' not in (ROOT / "main" / "web_server.cpp").read_text(encoding="utf-8"):
+        problems.append("the first account can be made from a browser: only the screen of the panel may make it")
     for key in ("addressTitle", "setupIpHelp"):
         if key not in table:
             problems.append(f"the panel has no text {key}")

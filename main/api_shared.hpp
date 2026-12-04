@@ -19,7 +19,8 @@ std::string problems_json(const config::Problems& problems);   // [{"path":..,"c
 
 enum class PutResult { kSaved, kInvalid, kStorage };
 // Applies a (partial) settings document on top of the stored one: checked in full, and stored only when nothing is wrong.
-PutResult put_config(std::string_view document, config::Problems& problems, bool& restart_required);
+// `from_screen`: the caller is the screen of the panel, the only one that may set web.edit.
+PutResult put_config(std::string_view document, config::Problems& problems, bool& restart_required, bool from_screen = false);
 
 // The Wi-Fi networks in range: {"networks":[{"ssid","rssi","channel","security"}]}, strongest first. False, with a code, when the radio is busy.
 bool wifi_scan_json(std::string& data, std::string& error);

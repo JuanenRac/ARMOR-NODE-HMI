@@ -17,8 +17,12 @@ extern "C" {
 #include "api_shared.hpp"
 #include "core/auth.hpp"
 #include "core/board_s3.hpp"
+#include "core/json.hpp"
+#include "core/netplan.hpp"
 #include "network.hpp"
 #include "node_store.hpp"
+#include "web_access_state.hpp"
+#include "web_server.hpp"
 
 namespace armor::screen_net {
 namespace {
@@ -70,15 +74,41 @@ void run_search(Result& out) {
 void run_save(const Task& task, Result& out) {
   config::Problems problems;
   bool restart_required = false;
-  switch (api::put_config(task.first, problems, restart_required)) {
+  switch (api::put_config(task.first, problems, restart_required, true)) {
     case api::PutResult::kSaved:
       out.ok = true;
       out.restart_needed = restart_required;
-      ESP_LOGI(kTag, "the network settings were saved from the screen");
+      ESP_LOGI(kTag, "settings were saved from the screen");
       return;
     case api::PutResult::kInvalid: out.error = problems.empty() ? "invalid" : problems.front().path; return;
     case api::PutResult::kStorage: out.error = "storage"; return;
   }
+}
+
+// The first administrator of the panel, made at the screen. The set-up network gets the setup code as its key when the panel needs a network of its own, as the old web set-up did.
+void run_account(const Task& task, Result& out) {
+  if (!store::users_empty()) {
+    out.error = "exists";
+    return;
+  }
+  const auth::Result made = store::user_add(task.first, task.second, auth::Role::kAdmin);
+  if (made != auth::Result::kOk) {
+    out.error = made == auth::Result::kInvalidName ? "account_bad_name" : made == auth::Result::kWeakPassword ? "account_weak" : "storage";
+    return;
+  }
+  const std::unique_ptr<config::Settings> s(new (std::nothrow) config::Settings(store::settings()));
+  if (s) {
+    if (config::needs_own_network_after_setup(*s)) {
+      s->ap.enabled = true;
+      s->ap.ssid = "ARMOR-NODE-HMI-" + netplan::upper(store::mac_tail());
+      s->ap.security = config::WifiSecurity::kWpa2;
+      s->ap.password = store::setup_code();
+    }
+    if (config::validate(*s).empty()) store::save_settings(*s);
+  }
+  out.ok = true;
+  out.restart_needed = true;
+  ESP_LOGI(kTag, "the first administrator was made at the screen");
 }
 
 void work(void* argument) {
@@ -88,7 +118,8 @@ void work(void* argument) {
     out.job = task->job;
     if (task->job == Job::kSignIn) run_sign_in(*task, out);
     else if (task->job == Job::kSearch) run_search(out);
-    else run_save(*task, out);
+    else if (task->job == Job::kAccount) run_account(*task, out);
+    else run_save(*task, out);   // kSave and kWeb: a settings document
     for (char& c : task->first) c = 0;   // what was typed (a password, or a document with one) is not left in freed memory
     for (char& c : task->second) c = 0;
     std::lock_guard<std::mutex> guard(g_lock);
@@ -144,5 +175,27 @@ Result result() {
 bool sign_in(const std::string& user, const std::string& password) { return begin(Job::kSignIn, user, password); }
 bool search() { return begin(Job::kSearch, {}, {}); }
 bool save(const std::string& document) { return begin(Job::kSave, document, {}); }
+bool set_web(bool enabled, bool edit) {
+  json::Writer w;
+  w.begin_object().key("web").begin_object().field("enabled", enabled).field("edit", edit).end_object().end_object();
+  return begin(Job::kWeb, w.str(), {});
+}
+bool create_account(const std::string& user, const std::string& password) { return begin(Job::kAccount, user, password); }
+
+Web web() {
+  Web out;
+  store::with_settings([&out](const config::Settings& s) {
+    out.enabled = s.web_enabled;
+    out.edit = s.web_edit;
+  });
+  const web::Access access = web::access();
+  out.state = access.state;
+  out.http = access.http;
+  out.https = access.https;
+  if (access.https) out.fingerprint = web::tls_status().fingerprint;
+  const network::Status status = network::status();
+  if (status.has_ip) out.address = status.ip;
+  return out;
+}
 
 }  // namespace armor::screen_net

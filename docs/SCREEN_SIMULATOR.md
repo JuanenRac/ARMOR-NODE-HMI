@@ -10,11 +10,13 @@
 
 ## The pictures
 
-Fourteen scenes in each of the eight languages (and the start screen once: 113 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
+Sixteen scenes in each of the eight languages (and the start screen once: 129 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
 
 | Scene | What it shows |
 |---|---|
 | `setup` | a panel with no user yet: the screen only says how to set it up |
+| `account` | the first account of a panel with no user, with the keyboard |
+| `web` | the Web page: the two switches, the addresses and the fingerprint of the certificate |
 | `disarmed` | the system disarmed, two alarms, the nodes, the solar equipment and the battery |
 | `confirm` | the question the screen asks before arming (a touch on the button, in the simulator) |
 | `armed` | the system armed and quiet |
