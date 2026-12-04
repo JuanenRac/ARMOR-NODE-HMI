@@ -368,16 +368,24 @@ void on_about(lv_event_t*) {
   plain_label(page, 360, 70, 640, text_of("splash_kind"), Size::kNormal, kAmber);
   plain_label(page, 360, 112, 640, text_of("about_by") + ": JuanenRac (Electro Hobby 3D)", Size::kSmall, kText);
   plain_label(page, 360, 138, 640, "GPL-3.0-or-later", Size::kSmall, kMuted);
-  plain_label(page, 360, 164, 640, text_of("about_third") + ": LVGL (MIT), Inter, Noto (OFL), ESP-IDF, esp_hosted (Apache-2.0)", Size::kSmall, kMuted);
-  plain_label(page, 360, 200, 640, text_of("about_system"), Size::kSmall, kCyan);
+  // the licences take the lines they need and what follows moves down; more than fits is reached by scrolling the page
+  lv_obj_t* third = plain_label(page, 360, 164, 640, text_of("about_third") + ": LVGL (MIT), Inter, Noto (OFL), ESP-IDF, esp_hosted (Apache-2.0)", Size::kSmall, kMuted);
+  lv_label_set_long_mode(third, LV_LABEL_LONG_WRAP);
+  lv_obj_update_layout(third);
+  int y = 164 + static_cast<int>(lv_obj_get_height(third)) + 8;
+  plain_label(page, 360, y, 640, text_of("about_system"), Size::kSmall, kCyan);
+  y += 28;
+  lv_obj_add_flag(page, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(page, LV_DIR_VER);
   const Context context = g_screen.context ? g_screen.context() : Context{};
-  int y = 228;
   if (context.about) {
     for (const auto& fact : context.about()) {
-      if (y + 26 > kScreenHeight) break;
       plain_label(page, 360, y, 190, text_of(fact.first), Size::kSmall, kMuted);
-      plain_label(page, 560, y, 440, fact.second, Size::kSmall, kText);
-      y += 27;
+      lv_obj_t* value = plain_label(page, 560, y, 440, fact.second, Size::kSmall, kText);
+      lv_label_set_long_mode(value, LV_LABEL_LONG_WRAP);
+      lv_obj_update_layout(value);
+      const int tall = static_cast<int>(lv_obj_get_height(value));
+      y += tall > 27 ? tall + 4 : 27;
     }
   }
   lv_obj_t* back = lv_button_create(page);
