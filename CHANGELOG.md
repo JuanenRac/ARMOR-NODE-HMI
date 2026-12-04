@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`tools/flash_screen.py` writes a built firmware over the serial port without erasing the settings:** it takes the artifact of the last green firmware build (or of a branch or run), picks the build by the revision of the chip and writes only the application image; `--complete` writes the whole image and erases the settings.
+
 ## [0.5.6] - Web access switched at the screen, read only from the browser by default, and Wi-Fi access point choice
 
 - **The Wi-Fi station joins the strongest access point of its network:** it searches every channel instead of taking the first one it hears, for the main network and the backup ones, and the network status keeps more figures to tell causes of a weak signal apart (shared firmware base). The weak-signal watch of the base stays off: this node has no setting that turns it on. Host tests of the rule; not tried on a board.
