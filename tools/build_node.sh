@@ -51,6 +51,8 @@ $DOCKER run --rm --cpuset-cpus="${ARMOR_BUILD_CPUSET:-0-3}" -u "$(id -u):$(id -g
   BUILD=build/$IMAGE
   idf.py -B \$BUILD -D SDKCONFIG=\$BUILD/sdkconfig -D 'SDKCONFIG_DEFAULTS=$DEFAULTS' set-target esp32p4 >/dev/null
   idf.py -B \$BUILD -D SDKCONFIG=\$BUILD/sdkconfig -D 'SDKCONFIG_DEFAULTS=$DEFAULTS' build
+  # Where the static memory of the image goes (measured by the linker, not on a board): totals, per library, per file and the largest variables in the internal and external RAM.
+  { idf.py -B \$BUILD size; idf.py -B \$BUILD size-components; idf.py -B \$BUILD size-files; echo 'largest variables (address, bytes, kind, name)'; riscv32-esp-elf-nm -C -S --size-sort -r \$BUILD/armor_hmi.elf | grep -E '^[0-9a-f]+ [0-9a-f]+ [bBdDsSgG] ' > \$BUILD/variables.txt; head -n 120 \$BUILD/variables.txt; grep -E '^CONFIG_(SPIRAM|FREERTOS_TASK_CREATE|CACHE_L2|MBEDTLS_CUSTOM|LV_USE_CUSTOM_MALLOC)' \$BUILD/sdkconfig; } > \$BUILD/size.txt
   cd \$BUILD
   python -m esptool --chip esp32p4 merge_bin -o /project/dist/$IMAGE.bin @flash_args
 "
