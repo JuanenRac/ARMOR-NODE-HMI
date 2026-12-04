@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The new emblem of the family on the start-up picture, the About page and the web pages:** the shield, rings and radar sweep of the A.R.M.O.R. banners, drawn with shapes (no picture in flash) and shared with the solar screen through the firmware base. Not tried on a board.
 - **Less internal memory used:** every allocation above 128 bytes now goes to the external RAM first (it was 4096); the five copies of the settings, the three sign-in throttles and the 8 KB ring of the log left the static internal memory; the stack of the screen's brightness task is in the external RAM. DMA buffers, interrupt data and the stacks of the tasks that touch the flash stay inside. Each firmware build now reports where its static memory goes and fails above 48 KB of static data in the internal memory. Checked by host tests and the firmware build; the gain has not been measured on a board.
 - **The answer over the USB cable (Improv) states the chip of the image:** the device information is taken from the build target of the shared firmware base instead of a fixed `ESP32-S3`. Rules tested on a computer; not tried on a board.
 - **`tools/flash_screen.py` writes a built firmware over the serial port without erasing the settings:** it takes the artifact of the last green firmware build (or of a branch or run), picks the build by the revision of the chip and writes only the application image; `--complete` writes the whole image and erases the settings.
