@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The Wi-Fi station joins the strongest access point of its network:** it searches every channel instead of taking the first one it hears, for the main network and the backup ones, and the network status keeps more figures to tell causes of a weak signal apart (shared firmware base). The weak-signal watch of the base stays off: this node has no setting that turns it on. Host tests of the rule; not tried on a board.
+
 ## [0.5.5] - Password eye, release file checks, current contract reader, drawing watchdog and a slow-client limit
 
 - **The reader of the messages of the contract is the current one:** the generated reader (`core/armor_wire.hpp`) takes the `absent` mark of a battery module and the `modules_absent` list of a stack, as the shared contract describes them; the copy of the shared base is marked as synchronised with its current version.
