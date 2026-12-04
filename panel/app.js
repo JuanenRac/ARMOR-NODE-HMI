@@ -625,11 +625,32 @@ async function githubInstall() {
   setTimeout(poll, 500);
 }
 
+// The emblem of the family, as on the screen and on the banners: built node by node.
+function emblem(size) {
+  const make = (tag, attributes) => {
+    const node = document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  };
+  const green = "#00FF88";
+  const svg = make("svg", { viewBox: "-96 -96 192 192", width: String(size), height: String(size), role: "img", "aria-label": "A.R.M.O.R." });
+  svg.append(make("circle", { r: "92", fill: "none", stroke: green, "stroke-opacity": ".4", "stroke-width": "3", "stroke-dasharray": "14,9" }),
+    make("circle", { r: "82", fill: "none", stroke: "#00E5FF", "stroke-opacity": ".45", "stroke-width": "2", "stroke-dasharray": "6,8" }),
+    make("circle", { r: "70", fill: "#141A22", stroke: green, "stroke-width": "3" }),
+    make("polygon", { points: "0,-58 50,-29 50,29 0,58 -50,29 -50,-29", fill: "none", stroke: "#00E5FF", "stroke-opacity": ".6", "stroke-width": "2", "stroke-dasharray": "12,6" }),
+    make("path", { d: "M0,-48 L38,-30 V10 L33,24 L22,36 L0,48 L-22,36 L-33,24 L-38,10 V-30 Z", fill: "#07090C", stroke: green, "stroke-width": "4", "stroke-linejoin": "round" }),
+    make("path", { d: "M0,0 L0,-30 A30,30 0 0 1 23.6,-18.5 Z", fill: green, "fill-opacity": ".4" }),
+    make("path", { d: "M-50,0 H-26 M26,0 H50 M0,-50 V-26 M0,26 V50", stroke: green, "stroke-width": "3" }),
+    make("circle", { r: "4", fill: "#FFFFFF" }));
+  return svg;
+}
+
 function aboutPage() {
   const s = S.status;
   return el("div", { class: "grid wide" },
     card(null,
       el("p", { class: "eyebrow" }, "AUTONOMOUS RADAR & MULTIMODAL OBSERVATION RANGE"),
+      emblem(160),
       el("h2", {}, "A.R.M.O.R. HMI"),
       el("p", {}, t("aboutDescription")),
       kv([[t("nodeId"), s ? s.node_id : "—"], [t("nodeName"), s ? s.name : "—"], [t("firmware"), s ? s.version : "—"],
@@ -821,7 +842,7 @@ function shell(content) {
   const page = PAGES.find(p => p.id === S.page);
   barNode = el("div", { class: "bar", hidden: true });
   const view = el("div", { class: "shell" },
-    el("aside", { class: "side" }, el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), nav,
+    el("aside", { class: "side" }, el("div", { class: "brand" }, emblem(40), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), nav,
       el("div", { class: "side-foot" }, el("div", {}, el("span", { class: "dot " + (S.status && S.status.network.has_ip ? "ok" : "bad") }), S.session.user + " · " + (S.session.role === "admin" ? t("roleAdmin") : t("roleViewer"))),
         langSelect, el("button", { class: "b", tip: "signOut", onclick: async () => { await api("POST", "logout", {}); S.session.authenticated = false; start(); } }, t("signOut")))),
     el("main", {}, el("header", { class: "top" }, el("div", {}, el("p", { class: "eyebrow" }, t(page.group)), el("h1", {}, t(page.label))), el("div", { class: "pills", id: "pills" })), S.session.edit === false ? el("p", { class: "note" }, t("readOnly")) : null, content),
@@ -910,7 +931,7 @@ function loginScreen() {
     message.textContent = r.data.error === "too_many_attempts" && r.data.wait_s ? errorText("too_many_attempts") + " (" + r.data.wait_s + " s)" : errorText(r.data.error);
   };
   return el("div", { class: "center" }, el("form", { class: "login", id: "login-form", name: "login", method: "post", action: "#", onsubmit: submit },
-    el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("signIn")),
+    el("div", { class: "brand" }, emblem(40), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("signIn")),
     el("label", { class: "field" }, el("span", {}, t("user")), el("input", { id: "login-user", name: "username", value: form.user, autocomplete: "username", autocapitalize: "none", spellcheck: false, autofocus: true, required: true, oninput: e => { form.user = e.target.value; } })),
     passwordField("password", { id: "login-password", name: "password", value: form.password, autocomplete: "current-password", required: true, oninput: e => { form.password = e.target.value; } }),
     el("label", { class: "check" }, el("input", { type: "checkbox", id: "login-remember-user", name: "remember_user", checked: form.keepUser, onchange: e => { form.keepUser = e.target.checked; if (!form.keepUser) rememberUserName(false, ""); } }), t("rememberUser")),
@@ -931,7 +952,7 @@ function setupAddress(form) {
 // A panel with no user yet: the account is made on its screen, not here.
 function setupOnScreen() {
   return el("div", { class: "center" }, el("div", { class: "login" },
-    el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
+    el("div", { class: "brand" }, emblem(40), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
     el("p", { class: "muted" }, t("setupOnScreen")), langPicker()));
 }
 
@@ -947,7 +968,7 @@ function setupScreen() {
     message.textContent = errorText(r.data.error) + (refused.length ? " (" + refused.join(", ") + ")" : "");
   };
   return el("div", { class: "center" }, el("form", { class: "login", onsubmit: submit },
-    el("div", { class: "brand" }, el("div", { class: "brand-mark" }, "A"), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
+    el("div", { class: "brand" }, emblem(40), el("div", {}, el("strong", {}, "A.R.M.O.R."), el("small", {}, S.session.node_id))), el("h1", {}, t("setupTitle")),
     el("p", { class: "muted" }, t("setupIntro")), S.session.setup_ssid ? el("p", { class: "hint" }, t("setupWifi") + ": " + S.session.setup_ssid) : null,
     S.session.mac ? el("p", { class: "hint mono" }, t("mac") + ": " + S.session.mac) : null,
     el("label", { class: "field" }, el("span", {}, t("setupCode")), el("input", { id: "setup-code", value: form.code, autocomplete: "off", autocapitalize: "characters", oninput: e => { form.code = e.target.value.trim().toUpperCase(); } })),
