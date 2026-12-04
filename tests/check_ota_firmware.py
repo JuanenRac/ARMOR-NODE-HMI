@@ -57,6 +57,8 @@ def problems_of(source: str, boards: list[str], has_mark: bool) -> list[str]:
         part = source[head:switch] if head >= 0 else ""
         if "project_name" not in part or 'send_error(r, 422, "wrong_firmware")' not in part:
             problems.append('the switch to the other slot does not compare the project of that slot and answer 422 "wrong_firmware" before setting it')
+        if "github_update::switch_refusal(" not in part:
+            problems.append("the switch to the other slot does not ask that its image is proved (github_update::switch_refusal) before setting it")
     return problems
 
 
@@ -65,7 +67,8 @@ def damaged(source: str) -> list[tuple[str, str]]:
     return [
         ("another node not refused on upload", source.replace('return send_error(r, 422, "wrong_firmware");\n  if (esp_ota_set_boot_partition(target)', "(void)0;\n  if (esp_ota_set_boot_partition(target)", 1)),
         ("no comparison of the project", source.replace("std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");\n  if (esp_ota_set_boot_partition(target)", "false) return send_error(r, 422, \"wrong_firmware\");\n  if (esp_ota_set_boot_partition(target)", 1)),
-        ("other slot not looked at", source.replace("if (std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");\n  if (esp_ota_set_boot_partition(other)", "if (esp_ota_set_boot_partition(other)", 1)),
+        ("other slot not looked at", source.replace("std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");", "false) return send_error(r, 422, \"wrong_firmware\");", 1)),
+        ("other slot not proved", source.replace("github_update::switch_refusal(", "no_proof(", 1)),
         ("write not aborted", source.replace("esp_ota_abort(handle)", "(void)handle")),
         ("not firmware not refused", source.replace('"not_firmware"', '"x"', 1)),
     ]

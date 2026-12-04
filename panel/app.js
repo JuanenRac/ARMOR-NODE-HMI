@@ -362,7 +362,6 @@ function setupPage() {
       cfg.system.watchdog_guard ? field("watchdogSeconds", "system.watchdog_s", { type: "number", min: 10, max: 120 }) : null,
       note(t("watchdogNote"), "info"),
       field("sealSecrets", "security.seal_secrets", { type: "checkbox" }), note(t("sealSecretsNote"), "info"),
-      field("otaInvalidate", "security.ota_invalidate_rejected", { type: "checkbox" }),
       field("controlRequireSig", "security.control_require_sig", { type: "checkbox" }), field("commandKey", "security.command_key", { type: "password" })),
     isAdmin() ? card(t("configBackupTitle"),
       el("div", { class: "row" },
