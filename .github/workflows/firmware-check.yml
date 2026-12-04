@@ -49,6 +49,8 @@ jobs:
           mkdir -p out
           cp "dist/generic-$BOARD.bin" "out/armor-hmi-$BOARD-complete.bin"
           cp "build/generic-$BOARD/armor_hmi.bin" "out/armor-hmi-$BOARD-app.bin"
+          cp "build/generic-$BOARD/size.txt" "out/armor-hmi-$BOARD-size.txt"
+          cat "out/armor-hmi-$BOARD-size.txt"
           (cd out && sha256sum ./*.bin > SHA256SUMS)
 
       - name: Keep the images

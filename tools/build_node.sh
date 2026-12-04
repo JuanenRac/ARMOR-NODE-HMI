@@ -51,6 +51,12 @@ $DOCKER run --rm --cpuset-cpus="${ARMOR_BUILD_CPUSET:-0-3}" -u "$(id -u):$(id -g
   BUILD=build/$IMAGE
   idf.py -B \$BUILD -D SDKCONFIG=\$BUILD/sdkconfig -D 'SDKCONFIG_DEFAULTS=$DEFAULTS' set-target esp32p4 >/dev/null
   idf.py -B \$BUILD -D SDKCONFIG=\$BUILD/sdkconfig -D 'SDKCONFIG_DEFAULTS=$DEFAULTS' build
+  # Where the static memory of the image goes (measured by the linker, not on a board): totals, per library, per file and the largest variables in the internal and external RAM.
+  { idf.py -B \$BUILD size; idf.py -B \$BUILD size-components; idf.py -B \$BUILD size-files; echo 'largest variables (address, bytes, kind, name)'; riscv32-esp-elf-nm -C -S --size-sort -r \$BUILD/armor_hmi.elf | grep -E '^[0-9a-f]+ [0-9a-f]+ [bBdDsSgG] ' > \$BUILD/variables.txt; head -n 120 \$BUILD/variables.txt; grep -E '^CONFIG_(SPIRAM|FREERTOS_TASK_CREATE|CACHE_L2|MBEDTLS_CUSTOM|LV_USE_CUSTOM_MALLOC)' \$BUILD/sdkconfig; } > \$BUILD/size.txt
+  # A budget for the static data in the internal memory (.data and .bss): raising it is a decision.
+  static_bytes=\$(riscv32-esp-elf-size -A \$BUILD/armor_hmi.elf | awk '\$1 == \".dram0.data\" || \$1 == \".dram0.bss\" { sum += \$2 } END { print sum + 0 }')
+  echo \"static data in the internal memory: \$static_bytes bytes (budget 49152)\" | tee -a \$BUILD/size.txt
+  [ \$static_bytes -gt 0 ] && [ \$static_bytes -le 49152 ] || { echo STATIC_RAM=FAIL >&2; exit 1; }
   cd \$BUILD
   python -m esptool --chip esp32p4 merge_bin -o /project/dist/$IMAGE.bin @flash_args
 "

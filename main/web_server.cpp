@@ -78,8 +78,8 @@ constexpr std::size_t kMaxFirmware = 0x2E0000;   // a slot of the partition tabl
 std::mutex g_lock;
 std::mutex g_setup_lock;
 auth::SessionTable g_sessions;
-auth::LoginThrottle g_throttle;
-auth::LoginThrottle g_user_throttle;   // the wrong passwords of one person, from any address
+auth::LoginThrottle& g_throttle = *new auth::LoginThrottle();   // in the heap, so in the external RAM where there is one (never used by DMA or an interrupt)
+auth::LoginThrottle& g_user_throttle = *new auth::LoginThrottle();   // the wrong passwords of one person, from any address
 std::atomic<config::WebMode> g_wanted_mode{config::WebMode::kBoth};
 std::atomic<webaccess::State> g_state{webaccess::State::kOff};
 bool g_certificate = false;        // made by start(), before the web-access task runs

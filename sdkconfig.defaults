@@ -32,10 +32,10 @@ CONFIG_SPIRAM_IGNORE_NOTFOUND=y
 CONFIG_SPIRAM_USE_MALLOC=y
 CONFIG_CACHE_L2_CACHE_256KB=y
 CONFIG_CACHE_L2_CACHE_LINE_128B=y
-# A request of up to 4096 bytes goes to the internal memory first (sockets, the rings of the UARTs, the small objects of the drivers), a bigger one to the external RAM first (the strings, vectors and
-# JSON texts of the panel, which the stock 16384 kept in the internal memory); either falls back to the other kind when the first is full. 32 KB of the internal memory stay for what must be
-# there (DMA buffers, the stack of a new task) and for nothing else: a normal request reaches them only when everything else is gone.
-CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
+# A request above 128 bytes goes to the external RAM first (the stock limit is 16384; it was 4096, which kept the strings, settings and JSON of the panel in the internal memory); either falls
+# back to the other kind when the first is full. Task stacks, the objects of the kernel and DMA buffers ask for internal memory by name and are not moved by this. 64 KB of the internal memory are
+# kept for those: a normal request reaches them only when everything else is gone. tests/test_memory_budget.cpp holds the budget.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=128
 # this panel keeps 64 KB: the link to the radio (SDIO) takes a block of internal memory for every frame it receives; lwIP and Wi-Fi take the external RAM first
 CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536
 CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
