@@ -1,5 +1,7 @@
 # The setup code of a node
 
+> **The touch panel (ARMOR-NODE-HMI)** does not take the setup code in a browser: its administrator is made on its screen (*Create account*). The code remains the key of its set-up Wi-Fi.
+
 Every A.R.M.O.R. node has a **setup code**. It is what lets you take a node that has no administrator yet (a freshly flashed one, or one that was erased) and make it yours. This page explains where the code comes from, which image gives which kind of code, and how to read it. Most confusion comes from one fact: **there are two kinds of image, and they give two kinds of setup code.**
 
 ## What the code opens

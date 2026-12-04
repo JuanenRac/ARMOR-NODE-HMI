@@ -44,6 +44,13 @@ add_executable(test_logic test_logic.cpp)
 add_executable(test_install_watch test_install_watch.cpp)
 add_executable(test_update_confirm test_update_confirm.cpp)
 add_executable(test_zone_label test_zone_label.cpp)
+# the web access: what runs, why not, and what a browser may do while changes from the web are off
+add_executable(test_web_access test_web_access.cpp)
+# the internal memory the data of the panel holds, with the allocation threshold of the image (sdkconfig.defaults)
+add_executable(test_memory_budget test_memory_budget.cpp)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../sdkconfig.defaults" ALWAYSINTERNAL_LINE REGEX "^CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=")
+string(REGEX REPLACE "^[^=]*=" "" HMI_ALWAYSINTERNAL "${ALWAYSINTERNAL_LINE}")
+target_compile_definitions(test_memory_budget PRIVATE HMI_ALWAYSINTERNAL=${HMI_ALWAYSINTERNAL})
 
 # rules shared with the other nodes (ARMOR-COMMON/firmware_base/tests)
 add_executable(test_shared test_shared.cpp)
@@ -111,6 +118,8 @@ add_test(NAME logic COMMAND test_logic)
 add_test(NAME install_watch COMMAND test_install_watch)
 add_test(NAME update_confirm COMMAND test_update_confirm)
 add_test(NAME zone_label COMMAND test_zone_label)
+add_test(NAME web_access COMMAND test_web_access)
+add_test(NAME memory_budget COMMAND test_memory_budget)
 add_test(NAME screen_net COMMAND test_screen_net)
 
 # the panel's texts, and the glyphs of the screen's fonts for every character the screen can draw

@@ -35,6 +35,7 @@
 #include "core/body_guard.hpp"
 #include "core/netplan.hpp"
 #include "core/json.hpp"
+#include "core/web_access.hpp"
 #include "core/web_policy.hpp"
 #include "entropy.hpp"
 #include "event_store.hpp"
@@ -51,6 +52,9 @@
 #include "node_store.hpp"
 #include "req_watch.hpp"
 #include "tls_cert.hpp"
+#include "web_access_state.hpp"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 extern const std::uint8_t index_html_gz_start[] asm("_binary_index_html_gz_start");
 extern const std::uint8_t index_html_gz_end[] asm("_binary_index_html_gz_end");
@@ -76,7 +80,10 @@ std::mutex g_setup_lock;
 auth::SessionTable g_sessions;
 auth::LoginThrottle g_throttle;
 auth::LoginThrottle g_user_throttle;   // the wrong passwords of one person, from any address
-config::Settings g_started_with;
+std::atomic<config::WebMode> g_wanted_mode{config::WebMode::kBoth};
+std::atomic<webaccess::State> g_state{webaccess::State::kOff};
+bool g_certificate = false;        // made by start(), before the web-access task runs
+std::int64_t g_tried_ms = 0;       // when a start was last tried (start() and the web-access task only)
 httpd_handle_t g_server = nullptr;       // plain HTTP, port 80
 httpd_handle_t g_tls_server = nullptr;   // HTTPS, port 443, when the settings ask for it
 tlscert::Material g_material;
@@ -272,6 +279,12 @@ void start_session(httpd_req_t* r, const std::string& user, auth::Role role, std
 
 // ---- handlers -----------------------------------------------------------------------------------------------------------------------
 
+bool web_edit_on() {
+  bool on = false;
+  store::with_settings([&on](const config::Settings& s) { on = s.web_edit; });
+  return on;
+}
+
 esp_err_t get_session(httpd_req_t* r) {
   const Who who = authenticate(r);
   std::string node_id, language;   // only the two texts the answer needs, taken under the lock: the whole settings are not copied for every request
@@ -280,7 +293,7 @@ esp_err_t get_session(httpd_req_t* r) {
   json::Writer w;
   w.begin_object().field("setup", store::users_empty()).field("authenticated", who.ok).field("user", who.ok ? who.user : "").field("role", who.ok ? auth::to_text(who.role) : "")
       .field("node_id", node_id).field("language", language).field("version", version_text()).field("setup_ssid", n.ap_setup ? n.ap_ssid : "").field("mac", n.mac)
-      .field("kind", "hmi").field("board", board::kId).field("cert_sha256", tls_status().fingerprint).field("ethernet", board::kHasEthernet).end_object();
+      .field("setup_on_screen", true).field("edit", web_edit_on()).field("kind", "hmi").field("board", board::kId).field("cert_sha256", tls_status().fingerprint).field("ethernet", board::kHasEthernet).end_object();
   return send_json(r, 200, w.str());
 }
 
@@ -298,87 +311,8 @@ esp_err_t send_minute_wait(httpd_req_t* r, unsigned wait_s) {
   return send_json(r, 429, w.str());
 }
 
-esp_err_t post_setup(httpd_req_t* r) {
-  // A login or a set-up, like every request that changes something, must carry the header a page from another site cannot add: another site could otherwise sign a person in to an account it chose.
-  if (header(r, "X-Requested-With") != "armor") return send_error(r, 403, "forbidden");
-  if (!store::users_empty()) return send_error(r, 403, "forbidden");
-  json::Value in;
-  if (!read_json(r, in)) return ESP_OK;
-  const std::uint32_t source = source_of(r);
-  bool address_blocked = false;
-  unsigned minute_wait = 0;
-  {
-    // only the counting is done under the lock: the answer is sent after it, or a slow browser would hold up everybody who has a session
-    std::lock_guard<std::mutex> guard(g_lock);
-    address_blocked = !g_throttle.allowed(source, now_ms());
-    g_throttle.set_minute_limit(login_limit());
-    if (!g_throttle.minute_allowed(now_ms())) minute_wait = g_throttle.minute_wait_s(now_ms());
-  }
-  if (address_blocked) return send_error(r, 429, "too_many_attempts");
-  if (minute_wait != 0) return send_minute_wait(r, minute_wait);
-  const std::string code = in.string_or("code", "");
-  if (!auth::same_text(code, store::setup_code())) {
-    {
-      std::lock_guard<std::mutex> guard(g_lock);
-      g_throttle.failure(source, now_ms());
-      g_throttle.minute_failure(now_ms());
-    }
-    return send_error(r, 403, "wrong_code");
-  }
-  const std::string user = in.string_or("user", ""), password = in.string_or("password", "");
-  // What the node needs to be reachable after the setup: the Wi-Fi network it is to join (optional), and its own network, named after the board and keyed
-  // with the setup code the administrator has just used (it can be changed in the panel).
-  const std::unique_ptr<config::Settings> s_held(new config::Settings(store::settings()));   // on the heap: the stack of the web task is small
-  config::Settings& s = *s_held;
-  const std::string language = in.string_or("language", "");
-  if (config::language_is_known(language)) s.language = language;
-  // The address, for whichever connection the node will use: automatic unless the first screen gave a fixed one. It is checked with the rest of the settings below.
-  const json::Value* ip = in.get("ip");
-  const bool fixed_address = ip != nullptr && ip->is_object() && !ip->bool_or("dhcp", true);
-  if (fixed_address) {
-    s.ip.dhcp = false;
-    s.ip.address = ip->string_or("address", "");
-    s.ip.netmask = ip->string_or("netmask", s.ip.netmask);
-    s.ip.gateway = ip->string_or("gateway", "");
-    s.ip.dns1 = ip->string_or("dns1", "");
-    s.ip.dns2 = ip->string_or("dns2", "");
-  }
-  const std::string wifi_ssid = in.string_or("wifi_ssid", ""), wifi_password = in.string_or("wifi_password", "");
-  // A Wi-Fi network given here is how a node with no cable is set up on a bench: it is then the way in, whatever the board has.
-  if (!wifi_ssid.empty()) { s.uplink = config::Uplink::kWifi; s.sta.enabled = true; s.sta.ssid = wifi_ssid; s.sta.password = wifi_password; }
-  if (config::needs_own_network_after_setup(s)) {
-    s.ap.enabled = true;
-    s.ap.ssid = "ARMOR-NODE-HMI-" + netplan::upper(store::mac_tail());
-    s.ap.security = config::WifiSecurity::kWpa2;
-    s.ap.password = code;
-  }
-  const config::Problems problems = config::validate(s);
-  if (!problems.empty()) {
-    json::Writer w;
-    w.begin_object().field("error", "invalid").key("problems").raw(api::problems_json(problems)).end_object();
-    return send_json(r, 422, w.str());
-  }
-  auth::Result result;
-  {
-    // The plain port and the HTTPS one can both be answering a set-up at the same moment: "there is still no administrator" and "create the first one" are one step, so two cannot be made.
-    std::lock_guard<std::mutex> once(g_setup_lock);
-    result = store::users_empty() ? store::user_add(user, password, auth::Role::kAdmin) : auth::Result::kExists;
-  }
-  if (result == auth::Result::kExists) return send_error(r, 403, "forbidden");
-  if (result == auth::Result::kInvalidName) return send_error(r, 422, "invalid_name");
-  if (result == auth::Result::kWeakPassword) return send_error(r, 422, "weak_password");
-  if (result != auth::Result::kOk) return send_error(r, 500, "storage");
-  store::save_settings(s);
-  {
-    std::lock_guard<std::mutex> guard(g_lock);
-    g_throttle.success(source);
-  }
-  ESP_LOGI(kTag, "setup complete: the administrator \"%s\" exists; the node restarts to close the setup network", user.c_str());
-  std::string cookie;
-  start_session(r, user, auth::Role::kAdmin, cookie);
-  restart_after(4000);
-  return send_ok(r, true);
-}
+// The first account is made on the screen of the panel, never from a browser.
+esp_err_t post_setup(httpd_req_t* r) { return send_error(r, 403, "setup_on_screen"); }
 
 esp_err_t post_login(httpd_req_t* r) {
   // A login or a set-up, like every request that changes something, must carry the header a page from another site cannot add: another site could otherwise sign a person in to an account it chose.
@@ -928,6 +862,8 @@ esp_err_t api_handler(httpd_req_t* r) {
     store::with_settings([&](const config::Settings& s) { allowed = adminsrc::allowed(source, s.admin_sources); });
     if (!allowed && !gatewayrescue::admits_source(source)) return send_error(r, 403, "outside_network");
   }
+  // While changes from the web are off the pages only read; the secrets of the node are not handed out either.
+  if (webaccess::needs_edit(method == HTTP_GET, route) && !web_edit_on()) return send_error(r, 403, "edit_off");
   if (method == HTTP_GET) {
     if (route == "session") return get_session(r);
     if (route == "status") return get_status(r);
@@ -981,7 +917,7 @@ esp_err_t page_answer(httpd_req_t* r) {
 
 esp_err_t page_handler(httpd_req_t* r) { return finish_body(r, page_answer(r)); }
 
-// In https mode the plain-HTTP port only sends the browser to the same address over HTTPS.
+// In https mode the plain-HTTP port sends the browser to the same address over HTTPS, while the HTTPS server runs; without it the panel stays on plain HTTP.
 esp_err_t redirect_answer(httpd_req_t* r) {
   const std::string location = webpolicy::redirect_location(header(r, "Host"), r->uri);
   if (location.empty()) return send_error(r, 400, "bad_host");
@@ -991,7 +927,15 @@ esp_err_t redirect_answer(httpd_req_t* r) {
   return httpd_resp_send(r, nullptr, 0);
 }
 
-esp_err_t redirect_handler(httpd_req_t* r) { return finish_body(r, redirect_answer(r)); }
+std::atomic<bool> g_https_up{false}, g_http_up{false};
+
+// Every request of the plain server in https mode comes here: which of the two answers is decided each time.
+esp_err_t redirect_handler(httpd_req_t* r) {
+  if (g_https_up.load()) return finish_body(r, redirect_answer(r));
+  const std::string uri = r->uri;
+  if (uri.compare(0, 5, "/api/") == 0) return watched_api_handler(r);
+  return page_handler(r);
+}
 
 void register_handlers(httpd_handle_t server, bool redirect_only) {
   const httpd_method_t methods[] = {HTTP_GET, HTTP_POST, HTTP_PUT, HTTP_DELETE};
@@ -1040,45 +984,23 @@ void restart_after(unsigned delay_ms) {
 
 TlsStatus tls_status() {
   TlsStatus s;
-  s.mode = to_text(g_started_with.web);
-  s.running = g_tls_server != nullptr;
+  s.mode = to_text(g_wanted_mode.load());
+  s.running = g_https_up.load();
   s.fingerprint = g_material.sha256;
   return s;
 }
 
-bool start(const config::Settings& settings) {
-  g_started_with = settings;
-  reqwatch::start();
-  const bool tls_wanted = webpolicy::serves_https(settings.web);
-  const bool redirect = webpolicy::http_redirects(settings.web);
-  bool tls_ok = false;
-  if (tls_wanted) {
-    // The certificate is made the first time (a second or two) and kept; without one the node falls back to plain HTTP rather than lose its panel.
-    if (tlscert::load_or_create(settings.node_id, g_material)) {
-      httpd_ssl_config_t ssl = HTTPD_SSL_CONFIG_DEFAULT();
-      ssl.httpd.stack_size = 18432;   // the TLS handshake of a login needs most of it, and the settings it reads and writes grow with each version
-      ssl.httpd.max_uri_handlers = 12;
-      ssl.httpd.max_open_sockets = 4;
-      ssl.httpd.lru_purge_enable = true;
-      ssl.httpd.open_fn = nodeguard::http_open_gate;   // no new connection while the internal memory is short (the guard)
-      ssl.httpd.recv_wait_timeout = 10;
-      ssl.httpd.send_wait_timeout = 10;
-      ssl.httpd.ctrl_port = 32769;   // the plain server keeps the default control port
-      ssl.httpd.uri_match_fn = httpd_uri_match_wildcard;
-      ssl.servercert = reinterpret_cast<const uint8_t*>(g_material.certificate_pem.data());
-      ssl.servercert_len = g_material.certificate_pem.size();
-      ssl.prvtkey_pem = reinterpret_cast<const uint8_t*>(g_material.key_pem.data());
-      ssl.prvtkey_len = g_material.key_pem.size();
-      if (httpd_ssl_start(&g_tls_server, &ssl) == ESP_OK) {
-        register_handlers(g_tls_server, false);
-        tls_ok = true;
-        ESP_LOGI(kTag, "the panel is also on port 443 (HTTPS), certificate SHA-256 %s", g_material.sha256.c_str());
-      } else {
-        g_tls_server = nullptr;
-        ESP_LOGE(kTag, "the HTTPS server could not be started: the panel stays on plain HTTP");
-      }
-    }
-  }
+Access access() {
+  Access a;
+  a.state = g_state.load();
+  a.http = g_http_up.load();
+  a.https = g_https_up.load();
+  return a;
+}
+
+namespace {
+// The two servers, each on its own: plain HTTP first, since it costs far less memory and must not depend on the other.
+bool start_http(config::WebMode mode) {
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.stack_size = 16384;   // a node of the family overflowed 10240 once its settings had grown
   config.max_uri_handlers = 12;
@@ -1088,10 +1010,91 @@ bool start(const config::Settings& settings) {
   config.recv_wait_timeout = 10;
   config.send_wait_timeout = 10;
   config.uri_match_fn = httpd_uri_match_wildcard;
-  if (httpd_start(&g_server, &config) != ESP_OK) { ESP_LOGE(kTag, "the web server could not be started"); return tls_ok; }
-  register_handlers(g_server, redirect && tls_ok);   // never a redirect to a server that is not there
-  ESP_LOGI(kTag, "the panel is on port 80%s", redirect && tls_ok ? " (it sends the browser to HTTPS)" : "");
+  if (httpd_start(&g_server, &config) != ESP_OK) { g_server = nullptr; ESP_LOGE(kTag, "the web server could not be started"); return false; }
+  register_handlers(g_server, webpolicy::http_redirects(mode));
+  g_http_up.store(true);
+  ESP_LOGI(kTag, "the panel is on port 80 (HTTP)");
   return true;
+}
+
+bool start_https() {
+  httpd_ssl_config_t ssl = HTTPD_SSL_CONFIG_DEFAULT();
+  ssl.httpd.stack_size = 18432;   // the TLS handshake of a login needs most of it, and the settings it reads and writes grow with each version
+  ssl.httpd.max_uri_handlers = 12;
+  ssl.httpd.max_open_sockets = 4;
+  ssl.httpd.lru_purge_enable = true;
+  ssl.httpd.open_fn = nodeguard::http_open_gate;   // no new connection while the internal memory is short (the guard)
+  ssl.httpd.recv_wait_timeout = 10;
+  ssl.httpd.send_wait_timeout = 10;
+  ssl.httpd.ctrl_port = 32769;   // the plain server keeps the default control port
+  ssl.httpd.uri_match_fn = httpd_uri_match_wildcard;
+  ssl.servercert = reinterpret_cast<const uint8_t*>(g_material.certificate_pem.data());
+  ssl.servercert_len = g_material.certificate_pem.size();
+  ssl.prvtkey_pem = reinterpret_cast<const uint8_t*>(g_material.key_pem.data());
+  ssl.prvtkey_len = g_material.key_pem.size();
+  if (httpd_ssl_start(&g_tls_server, &ssl) != ESP_OK) {
+    g_tls_server = nullptr;
+    ESP_LOGE(kTag, "the HTTPS server could not be started: the panel stays on plain HTTP");
+    return false;
+  }
+  register_handlers(g_tls_server, false);
+  g_https_up.store(true);
+  ESP_LOGI(kTag, "the panel is also on port 443 (HTTPS), certificate SHA-256 %s", g_material.sha256.c_str());
+  return true;
+}
+
+void stop_servers() {
+  g_https_up.store(false);
+  g_http_up.store(false);
+  if (g_tls_server != nullptr) httpd_ssl_stop(g_tls_server);
+  g_tls_server = nullptr;
+  if (g_server != nullptr) httpd_stop(g_server);
+  g_server = nullptr;
+}
+
+// What the settings ask for, against what runs. Called by start() and then by the web-access task only, so no lock is needed for the handles.
+void apply() {
+  bool enabled = true;
+  config::WebMode mode = config::WebMode::kBoth;
+  store::with_settings([&](const config::Settings& s) { enabled = s.web_enabled; mode = s.web; });
+  if (!enabled || mode != g_wanted_mode.load()) stop_servers();
+  g_wanted_mode.store(mode);
+  const bool wants_https = enabled && webpolicy::serves_https(mode);
+  const bool missing = (enabled && !g_http_up.load()) || (wants_https && !g_https_up.load());
+  const std::int64_t now = esp_timer_get_time() / 1000;
+  const bool due = g_state.load() == webaccess::State::kOff || now - g_tried_ms >= static_cast<std::int64_t>(webaccess::kRetryMs);
+  if (!enabled) { g_state.store(webaccess::State::kOff); return; }
+  if (!missing) { g_state.store(webaccess::State::kOk); return; }
+  if (!due) return;
+  g_tried_ms = now;
+  const bool http_memory = webaccess::may_start_http(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  if (!g_http_up.load() && http_memory) start_http(mode);
+  bool https_memory = true;
+  if (wants_https && !g_https_up.load() && g_http_up.load() && g_certificate) {
+    https_memory = webaccess::may_start_https(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+    if (https_memory) start_https();
+  }
+  g_state.store(webaccess::judge(enabled, mode, g_http_up.load(), g_https_up.load(), g_certificate, http_memory, https_memory));
+}
+
+void access_task(void*) {
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(2000));
+    apply();
+  }
+}
+}  // namespace
+
+bool start(const config::Settings& settings) {
+  g_wanted_mode.store(settings.web);
+  reqwatch::start();
+  // The certificate is made the first time (a second or two) and kept; it is made here, on the big stack of the main task, whatever the switch says now. Without one the node stays on plain HTTP.
+  g_certificate = tlscert::load_or_create(settings.node_id, g_material);
+  apply();
+  // httpd_ssl_start reads the key on the stack of its caller
+  if (xTaskCreate(access_task, "web-access", 8192, nullptr, 2, nullptr) != pdPASS) ESP_LOGE(kTag, "no task for the web access: a change of its switch needs a restart");
+  // true when the web access does what was asked of it (a switched-off one does): the confirmation of a new firmware asks this
+  return !settings.web_enabled || g_http_up.load();
 }
 
 }  // namespace armor::web

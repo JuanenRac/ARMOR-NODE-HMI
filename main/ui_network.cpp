@@ -28,13 +28,16 @@ namespace {
 constexpr std::uint32_t kBackground = 0x07111e, kPanel = 0x101d30, kBorder = 0x294965, kText = 0xedf7ff, kMuted = 0x91a8bd, kCyan = 0x38d4e6, kGreen = 0x43db9b, kAmber = 0xf3ba55, kDark = 0x06121c;
 constexpr int kWidth = 1024, kKeyboardHeight = 260;
 
-enum class View { kNone, kSignIn, kForm };
+enum class View { kNone, kSignIn, kForm, kWeb, kAccount };
 
 struct Page {
   lv_obj_t* root = nullptr;
   lv_timer_t* timer = nullptr;
   Look look;
   std::function<void()> restart;
+  Purpose purpose = Purpose::kNetwork;
+  View shown = View::kNone;
+  std::string web_shown;   // what the Web page last drew: it is built again when that changes
   View next = View::kNone;
   bool close_asked = false;
   screennet::Form form;
@@ -174,12 +177,32 @@ void submit_sign_in() {
   say(text_of("net_checking"), kMuted);
 }
 
+void submit_account() {
+  if (g_page.user_field == nullptr || g_page.password_field == nullptr) return;
+  if (!screen_net::create_account(lv_textarea_get_text(g_page.user_field), lv_textarea_get_text(g_page.password_field))) return;
+  g_page.asked = screen_net::Job::kAccount;
+  say(text_of("net_saving"), kMuted);
+}
+void on_create(lv_event_t*) { submit_account(); }
+
+// The two switches of the Web page: the data of a button is which one (0: the web access, 1: changes from the web); touching it turns it over.
+void on_web_switch(lv_event_t* event) {
+  const screen_net::Web now = screen_net::web();
+  const bool second = lv_event_get_user_data(event) != nullptr;
+  if (!screen_net::set_web(second ? now.enabled : !now.enabled, second ? !now.edit : now.edit)) return;
+  g_page.asked = screen_net::Job::kWeb;
+  say(text_of("net_saving"), kMuted);
+}
+
 void on_back(lv_event_t*) { g_page.close_asked = true; }
 void on_sign_in(lv_event_t*) { submit_sign_in(); }
 void on_keyboard_ready(lv_event_t*) {
-  const bool sign = g_page.ssid_field == nullptr && g_page.focused == g_page.password_field && g_page.password_field != nullptr;
+  const bool last = g_page.ssid_field == nullptr && g_page.focused == g_page.password_field && g_page.password_field != nullptr;
+  const View shown = g_page.shown;
   hide_keyboard();
-  if (sign) submit_sign_in();
+  if (!last) return;
+  if (shown == View::kAccount) submit_account();
+  else submit_sign_in();
 }
 void on_keyboard_cancel(lv_event_t*) { hide_keyboard(); }
 
@@ -243,7 +266,8 @@ void show_keyboard_object() {
 void build_sign_in() {
   clear_widgets();
   const Look& look = g_page.look;
-  label(g_page.root, 20, 18, 590, text_of("net_title"), look.normal, kCyan);
+  g_page.shown = View::kSignIn;
+  label(g_page.root, 20, 18, 590, text_of(g_page.purpose == Purpose::kWeb ? "web_title" : "net_title"), look.normal, kCyan);
   button(g_page.root, 628, 8, 180, 48, kBorder, kText, text_of("back"), look.small, on_back);
   button(g_page.root, 824, 8, 180, 48, kGreen, kDark, text_of("net_sign_in"), look.small, on_sign_in);
   label(g_page.root, 20, 76, 980, text_of("net_sign_hint"), look.small, kMuted);
@@ -256,8 +280,68 @@ void build_sign_in() {
   focus(g_page.password_field);
 }
 
+// The first account of the panel: no sign-in, there is nobody to sign in as.
+void build_account() {
+  clear_widgets();
+  g_page.shown = View::kAccount;
+  const Look& look = g_page.look;
+  label(g_page.root, 20, 18, 590, text_of("account_title"), look.normal, kCyan);
+  button(g_page.root, 628, 8, 180, 48, kBorder, kText, text_of("back"), look.small, on_back);
+  button(g_page.root, 824, 8, 180, 48, kGreen, kDark, text_of("account_create"), look.small, on_create);
+  label(g_page.root, 20, 76, 980, text_of("account_hint"), look.small, kMuted);
+  label(g_page.root, 20, 130, 280, text_of("net_user"), look.small, kText);
+  g_page.user_field = field(310, 118, 420, g_page.user, 32, false, false);
+  label(g_page.root, 20, 196, 280, text_of("net_password"), look.small, kText);
+  g_page.password_field = field(310, 184, 420, "", 64, false, true);
+  g_page.message = label(g_page.root, 20, 262, 980, "", look.small, kAmber);
+  show_keyboard_object();
+  focus(g_page.user_field);
+}
+
+std::string web_picture(const screen_net::Web& web) {
+  return std::string(web.enabled ? "1" : "0") + (web.edit ? "1" : "0") + (web.http ? "1" : "0") + (web.https ? "1" : "0") + std::to_string(static_cast<int>(web.state)) + web.address + web.fingerprint;
+}
+
+void build_web() {
+  clear_widgets();
+  g_page.shown = View::kWeb;
+  const Look& look = g_page.look;
+  const screen_net::Web web = screen_net::web();
+  g_page.web_shown = web_picture(web);
+  label(g_page.root, 20, 18, 780, text_of("web_title"), look.normal, kCyan);
+  button(g_page.root, 824, 8, 180, 48, kBorder, kText, text_of("back"), look.small, on_back);
+  label(g_page.root, 20, 92, 400, text_of("web_switch"), look.normal, kText);
+  button(g_page.root, 440, 80, 220, 52, web.enabled ? kGreen : kBorder, web.enabled ? kDark : kText, text_of(web.enabled ? "web_on" : "web_switched_off"), look.small, on_web_switch, 0);
+  label(g_page.root, 20, 164, 400, text_of("web_edit"), look.normal, kText);
+  button(g_page.root, 440, 152, 220, 52, web.edit ? kAmber : kBorder, web.edit ? kDark : kText, text_of(web.edit ? "web_on" : "web_switched_off"), look.small, on_web_switch, 1);
+  lv_obj_t* hint = label(g_page.root, 20, 216, 984, text_of("web_edit_hint"), look.small, kMuted);
+  lv_label_set_long_mode(hint, LV_LABEL_LONG_WRAP);
+  std::string where;
+  if (!web.address.empty()) {
+    if (web.https) where = "https://" + web.address;
+    if (web.http) where += (where.empty() ? "http://" : "     http://") + web.address;
+  }
+  if (web.http || web.https) {
+    label(g_page.root, 20, 296, 984, text_of(where.empty() ? "web_no_address" : "web_address"), look.small, kMuted);
+    label(g_page.root, 20, 326, 984, where, look.typed, kText);
+  }
+  const char* why = webaccess::state_word(web.state);
+  if (why[0] != '\0') {
+    lv_obj_t* reason = label(g_page.root, 20, 366, 984, text_of(why), look.small, web.enabled ? kAmber : kMuted);
+    lv_label_set_long_mode(reason, LV_LABEL_LONG_WRAP);
+  }
+  if (!web.fingerprint.empty()) {
+    label(g_page.root, 20, 426, 984, text_of("web_fingerprint"), look.small, kMuted);
+    const std::size_t half = web.fingerprint.size() / 2;
+    label(g_page.root, 20, 456, 984, web.fingerprint.substr(0, half), look.typed, kText);
+    label(g_page.root, 20, 484, 984, web.fingerprint.substr(half), look.typed, kText);
+  }
+  g_page.message = label(g_page.root, 20, 540, 984, "", look.small, kAmber);
+}
+
 void build_form() {
   clear_widgets();
+  g_page.shown = View::kForm;
   const Look& look = g_page.look;
   const screennet::Form& f = g_page.form;
   label(g_page.root, 20, 18, 590, text_of("net_title"), look.normal, kCyan);
@@ -334,8 +418,8 @@ void take_result() {
   switch (result.job) {
     case screen_net::Job::kSignIn:
       if (result.ok) {
-        load_current();
-        g_page.next = View::kForm;
+        if (g_page.purpose == Purpose::kNetwork) load_current();
+        g_page.next = g_page.purpose == Purpose::kWeb ? View::kWeb : View::kForm;
       } else {
         if (g_page.password_field != nullptr) lv_textarea_set_text(g_page.password_field, "");
         say(result.wait_s > 0 ? text_of("net_locked") + " (" + std::to_string(result.wait_s) + " s)" : text_of("net_wrong"));
@@ -354,6 +438,19 @@ void take_result() {
         if (g_page.restart) g_page.restart();
       }
       break;
+    case screen_net::Job::kWeb:
+      if (result.ok) g_page.next = View::kWeb;
+      else say(text_of("net_failed") + " (" + result.error + ")");
+      break;
+    case screen_net::Job::kAccount:
+      if (g_page.password_field != nullptr) lv_textarea_set_text(g_page.password_field, "");
+      if (result.ok) {
+        say(text_of("account_done"), kGreen);
+        if (g_page.restart) g_page.restart();
+      } else {
+        say(result.error.rfind("account_", 0) == 0 ? text_of(result.error) : text_of("net_failed") + " (" + result.error + ")");
+      }
+      break;
     case screen_net::Job::kNone: break;
   }
 }
@@ -365,22 +462,29 @@ void tick(lv_timer_t*) {
     close();
     return;
   }
+  // the Web page follows what the servers do (the switch applies a moment after it is saved)
+  if (g_page.next == View::kNone && g_page.shown == View::kWeb && g_page.asked == screen_net::Job::kNone && web_picture(screen_net::web()) != g_page.web_shown) g_page.next = View::kWeb;
   if (g_page.next == View::kNone) return;
   const View next = g_page.next;
   g_page.next = View::kNone;
   if (next == View::kSignIn) build_sign_in();
+  else if (next == View::kWeb) build_web();
+  else if (next == View::kAccount) build_account();
   else build_form();
 }
 }  // namespace
 
-void open(lv_obj_t* page, const Look& look, bool ask_password, std::function<void()> restart) {
+void open(lv_obj_t* page, const Look& look, bool ask_password, std::function<void()> restart, Purpose purpose) {
   close();
   g_page.root = page;
   g_page.look = look;
   g_page.restart = std::move(restart);
   g_page.seen = screen_net::result().serial;
   lv_obj_remove_flag(page, LV_OBJ_FLAG_HIDDEN);
-  if (ask_password) {
+  g_page.purpose = purpose;
+  if (purpose == Purpose::kAccount) {
+    build_account();
+  } else if (purpose == Purpose::kWeb || ask_password) {
     build_sign_in();
   } else {
     load_current();

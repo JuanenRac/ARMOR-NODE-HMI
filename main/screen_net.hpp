@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "core/screen_net.hpp"
+#include "core/web_access.hpp"
 
 namespace armor::screen_net {
 
@@ -23,7 +24,7 @@ struct Network {
   int rssi = 0;
 };
 
-enum class Job { kNone, kSignIn, kSearch, kSave };
+enum class Job { kNone, kSignIn, kSearch, kSave, kWeb, kAccount };
 
 struct Result {
   std::uint32_t serial = 0;       // grows by one with every job that ends
@@ -41,5 +42,18 @@ Result result();
 bool sign_in(const std::string& user, const std::string& password);   // an administrator of this panel
 bool search();
 bool save(const std::string& document);
+
+
+// What the Web page of the screen shows.
+struct Web {
+  bool enabled = true, edit = false;
+  webaccess::State state = webaccess::State::kOff;
+  bool http = false, https = false;
+  std::string address;       // "" until the panel has one
+  std::string fingerprint;   // of the certificate, while HTTPS runs
+};
+Web web();
+bool set_web(bool enabled, bool edit);                                       // the two switches: only the screen may set the second
+bool create_account(const std::string& user, const std::string& password);    // the first administrator, only while the panel has none
 
 }  // namespace armor::screen_net
