@@ -144,6 +144,11 @@ bool take_language(const std::string& directory, const std::string& language) {
   sim::publish();
   advance(1200);
   ok = save(directory, language, "setup") && ok;
+  touch(662, 568);   // "Create account"
+  advance(500);
+  ok = save(directory, language, "account") && ok;
+  touch(718, 32);    // "Back"
+  advance(500);
   g_context.setup = false;
 
   scene_disarmed();
@@ -166,6 +171,13 @@ bool take_language(const std::string& directory, const std::string& language) {
   touch(253, 170);   // "Back" of the list
   advance(300);
   touch(718, 32);    // "Back" of the page
+  advance(500);
+  touch(546, 568);   // the Web page: sign in, the page, and back
+  advance(500);
+  touch(914, 32);
+  advance(600);
+  ok = save(directory, language, "web") && ok;
+  touch(914, 32);
   advance(500);
   touch(850, 568);   // the About page, and back
   advance(300);

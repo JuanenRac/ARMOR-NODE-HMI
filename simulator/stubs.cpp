@@ -104,6 +104,17 @@ bool search() {
   return answer(Job::kSearch);
 }
 bool save(const std::string&) { return answer(Job::kSave); }
+// The Web page: both servers run, changes from the web are off, a made-up certificate.
+Web web() {
+  Web out;
+  out.state = webaccess::State::kOk;
+  out.http = out.https = true;
+  out.address = "192.168.1.50";
+  out.fingerprint = "3f9a0c71d2b8e4563f9a0c71d2b8e4563f9a0c71d2b8e4563f9a0c71d2b8e456";
+  return out;
+}
+bool set_web(bool, bool) { return answer(Job::kWeb); }
+bool create_account(const std::string&, const std::string&) { return answer(Job::kAccount); }
 }  // namespace screen_net
 namespace github_update {
 Progress progress() { return sim::g_scene.install; }

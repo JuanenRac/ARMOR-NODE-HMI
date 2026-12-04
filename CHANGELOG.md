@@ -5,6 +5,11 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - **The Wi-Fi station joins the strongest access point of its network:** it searches every channel instead of taking the first one it hears, for the main network and the backup ones, and the network status keeps more figures to tell causes of a weak signal apart (shared firmware base). The weak-signal watch of the base stays off: this node has no setting that turns it on. Host tests of the rule; not tried on a board.
+- **Web button on the screen (web access):** a page, behind the password of an administrator, with the switch of the web access, the switch *Changes from the web*, the addresses to type, the fingerprint of the certificate and, when something does not run, why (not enough memory, no certificate, a server that did not start). Both switches apply at once, without a restart. Tested on a computer and in the screen simulator; not tried on a board.
+- **HTTP and HTTPS are started apart:** plain HTTP first (it needs 32 KB of internal memory free), then HTTPS (64 KB); in `https` mode HTTP sends the browser to HTTPS only while HTTPS runs; a start that fails is tried again every 30 seconds. The two figures are starting values, not measured on a board.
+- **A browser only reads until you say so:** `web.edit` is off by default and only the screen turns it on. With it off every change, the update, the restart and the downloads that hold secrets answer `403 edit_off`, and the page says so. Migration: after updating, the web page of a panel that is already set up is read only until *Changes from the web* is turned on at its screen; tools that change settings with the panel's login get the same answer.
+- **The first account is made on the screen only:** a panel with no user shows *Create account*; the web page says where to make it and refuses to (`setup_on_screen`).
+- **A budget for the internal memory** of the data the panel holds is now a host test, with the allocation threshold of the image.
 
 ## [0.5.5] - Password eye, release file checks, current contract reader, drawing watchdog and a slow-client limit
 

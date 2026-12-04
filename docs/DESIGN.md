@@ -64,7 +64,7 @@ link to its web page like any other node.
 
 800 by 480, drawn with LVGL 9: the mode of the system in the colour of the worst alarm nobody has seen, a large button to arm or disarm (with a question first), the number of nodes
 online, the alarms (the unseen first, six at most) with a button to acknowledge them all, the microphone and a line at the bottom that says what is wrong (no server in the settings,
-the server not answering, or how to set the panel up). The night hours dim it, a period without a touch puts it to sleep, and a touch or a new alarm wakes it; a new alarm also plays a
+the server not answering, or how to set the panel up). The *Web* button holds the switches of the web access (`core/web_access.hpp`), and on a panel with no user it is *Create account*. The night hours dim it, a period without a touch puts it to sleep, and a touch or a new alarm wakes it; a new alarm also plays a
 tone. The words are in eight languages (`core/screen_text.hpp`); Japanese and Chinese are drawn with fonts generated for exactly the characters the texts use (see [FONTS](FONTS.md)).
 
 ## What is not here

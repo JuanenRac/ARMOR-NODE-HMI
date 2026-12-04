@@ -1,6 +1,6 @@
 # Configuring a node over Bluetooth
 
-> **Not on the touch panel.** The panel runs on the Guition JC1060P470C (ESP32-P4), which has no radio of its own and no Bluetooth set-up: this page is the shared description for the nodes that have it. The panel is set up from its web page, over the cable or over the USB cable with Improv.
+> **Not on the touch panel.** The panel runs on the Guition JC1060P470C (ESP32-P4), which has no radio of its own and no Bluetooth set-up: this page is the shared description for the nodes that have it. Its administrator is made on its screen; the network is chosen there too, or sent over the USB cable with Improv.
 
 For a node that has no Ethernet cable, or no address yet, a phone can set it up over Bluetooth Low Energy: the node's name, its Wi-Fi station
 (the network of a router or an access point), a fixed address, the broker, the access point and the link to the server. It is the **same

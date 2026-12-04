@@ -19,16 +19,30 @@ Flash the merged image at address 0: `python -m esptool --chip esp32p4 -p COMx w
 
 ## Setting it up
 
-A panel with no user is in **set-up**: it opens the Wi-Fi network `ARMOR-SETUP-xxxxxx` and writes a setup code on its USB console every 15 seconds; its screen shows the address to open
-(`http://192.168.4.1/`). Join the network from a phone, open the address, enter the code and make the administrator (and, if you want, the Wi-Fi it should join). The panel then
-restarts. This board has no Bluetooth set-up (the ESP32-P4 has no radio of its own): the panel is set up from its web page, over the cable or over the USB cable with Improv.
+A panel with no user is in **set-up**: touch *Create account* on its screen and make the administrator (name and password). A browser cannot make it (`setup_on_screen`). The panel
+then restarts. Choose the way in with the *Network* button of the screen if it is not the cable (Improv over the USB cable also sets a Wi-Fi network). The set-up Wi-Fi network
+`ARMOR-SETUP-xxxxxx` still opens, its key being the setup code written on the USB console. This board has no Bluetooth set-up (the ESP32-P4 has no radio of its own).
+
+## The web access
+
+The panel serves its web page over HTTP (port 80) and HTTPS (port 443, a certificate it makes itself); `web.mode` chooses `both`, `https` (HTTP sends the browser to HTTPS while HTTPS
+runs) or `http`. The **Web** button of the screen (it always asks for an administrator) has:
+
+* **Web access** (`web.enabled`, on): off, no server runs. It applies at once, without a restart.
+* **Changes from the web** (`web.edit`, **off**): off, a browser only reads; every change, the update, the restart and the downloads that hold secrets (copy of the settings, core dump,
+  record of events) answer `403 edit_off`. Only the screen sets it: a save from a browser, a restored copy or a cable leaves it as it was.
+* The addresses to type, the fingerprint of the certificate, and the reason when something does not run. Plain HTTP is started first and does not depend on HTTPS; HTTP needs 32 KB of
+  internal memory free and HTTPS 64 KB (starting values, not measured on a board); a start that fails is tried again every 30 seconds.
+
+A panel updated from an earlier firmware keeps its users and its web page, **read only** until *Changes from the web* is turned on at the screen. This also applies to tools that change
+settings with the panel's login (for example the limit of wrong passwords from Studio). Tested on a computer and in the screen simulator; not tried on a board.
 
 In the web page: *Server* (the address, the port and the user of the panel; make that user in Studio with the role *Panel*, which can read the summary, arm, disarm and acknowledge and nothing else), *Screen and sound*, *Voice assistant*, then the
 Wi-Fi, the broker and the users like any other node. Saving a change that needs a restart says so.
 
 ## Updating
 
-*Firmware and log* uploads a new image over the air. The boot loader keeps the old one while the new one is on probation. It is confirmed after 30 seconds with its web page running and, when the cable or a Wi-Fi network is set up, an
+*Firmware and log* uploads a new image over the air (with *Changes from the web* on). The boot loader keeps the old one while the new one is on probation. It is confirmed after 30 seconds with its web access doing what was asked of it (a switched-off one does) and, when the cable or a Wi-Fi network is set up, an
 address from that network (the panel's own access point, the rescue one included, is not enough; with no network set up it is). Without that for five minutes
 (`CONFIG_ARMOR_OTA_CONFIRM_DEADLINE_S`, 90 to 1800 seconds), or if the web page does not start, the panel goes back to the previous firmware by itself, and so does a restart during the
 probation. A router that is off for longer than that therefore undoes an update, which is then installed again by hand. A normal start and a confirmed firmware are never rolled back
@@ -128,7 +142,7 @@ The *Network* button at the bottom of the screen changes the way into the panel 
 * the Wi-Fi network, found with *Search* or typed, and its password (empty keeps the saved one of the same network; another network typed without a password is an open one);
 * the address: automatic (DHCP, the way out of any wrong figure) or fixed, with mask, gateway and DNS, checked before they are saved.
 
-A keyboard comes up when a field is touched. *Save* stores the settings with the same checks as the web page and restarts the panel. The page first asks for the **user and password of an administrator of this panel**, checked on the panel (not the PIN of the server, which cannot be asked with the network down); five wrong ones in a row make it wait, longer each time. `controls.screen_network_password` (on; web page, *Orders from the screen*) turns that question off. The page closes after three minutes without a touch, when the screen goes to sleep and when an exit or entry countdown runs. A panel with no user yet does not offer it (it is set up from its web page). The search needs the Wi-Fi radio to be running: on the cable with no access point of its own it says so and the name is typed. Tested on a computer and in the screen simulator; not tried on a board.
+A keyboard comes up when a field is touched. *Save* stores the settings with the same checks as the web page and restarts the panel. The page first asks for the **user and password of an administrator of this panel**, checked on the panel (not the PIN of the server, which cannot be asked with the network down); five wrong ones in a row make it wait, longer each time. `controls.screen_network_password` (on; web page, *Orders from the screen*) turns that question off. The page closes after three minutes without a touch, when the screen goes to sleep and when an exit or entry countdown runs. A panel with no user yet does not offer it: it offers *Create account* instead. The search needs the Wi-Fi radio to be running: on the cable with no access point of its own it says so and the name is typed. Tested on a computer and in the screen simulator; not tried on a board.
 
 ## Backup networks and brokers that are switched off
 
