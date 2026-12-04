@@ -216,6 +216,11 @@ void confirm_firmware_task(void* argument) {
   } else if (esp_ota_get_last_invalid_partition() != nullptr) {
     ESP_LOGW(kTag, "the other slot holds an update that was not confirmed: the version that runs is not that one");
   }
+  // The image that runs is a good one once its panel has stayed up (nothing is written while it is still on probation): it may be gone back to by hand.
+  if ((flags & kPanelOk) != 0) {
+    vTaskDelay(pdMS_TO_TICKS(30000));
+    armor::github_update::remember_running();
+  }
   vTaskDelete(nullptr);
 }
 }  // namespace
@@ -347,7 +352,6 @@ extern "C" void app_main() {
   armor::power_watch::start(settings);
   armor::audio::set_alarm_options(settings.audio.critical_min_volume, armor::hmi::RepeatPolicy{settings.audio.siren_repeat_s, settings.audio.siren_max_repeats});
 
-  armor::github_update::set_invalidate_rejected(settings.ota_invalidate_rejected);   // security.ota_invalidate_rejected
   const armor::netplan::Plan plan = armor::netplan::plan_network(settings, setup, armor::store::setup_code(), armor::store::mac_tail(), armor::store::mac_sum());
   const bool network_ok = armor::network::start(settings, plan);
   if (network_ok && !plan.ap.enabled) {
@@ -467,7 +471,7 @@ extern "C" void app_main() {
   xTaskCreate(presence_task, "presence", 4096, nullptr, 2, nullptr);
   // an address is expected when the cable or a Wi-Fi network is set up (the rescue access point opened later does not change that)
   const std::uintptr_t confirm_flags = (panel_ok ? kPanelOk : 0) | ((plan.station || plan.wired) && !plan.ap.setup ? kNeedsAddress : 0);
-  xTaskCreate(confirm_firmware_task, "confirm", 3072, reinterpret_cast<void*>(confirm_flags), 2, nullptr);
+  xTaskCreate(confirm_firmware_task, "confirm", 4096, reinterpret_cast<void*>(confirm_flags), 2, nullptr);
   // Bluetooth goes last: its controller takes a large share of the internal memory, and every task above (the broker link, the health report, the confirmation of a new image) must already exist.
   armor::ble_provision::start(settings, setup);   // only when the settings say so: Bluetooth stays unused otherwise
 }
