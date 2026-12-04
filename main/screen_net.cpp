@@ -32,7 +32,7 @@ constexpr int kSearchTries = 6;   // a station that is joining a network that is
 std::mutex g_lock;
 Result g_result;
 // The wrong passwords typed on the screen: five in a row and it waits, longer each time.
-auth::LoginThrottle g_throttle;
+auth::LoginThrottle& g_throttle = *new auth::LoginThrottle();   // in the heap, so in the external RAM where there is one (never used by DMA or an interrupt)
 
 struct Task {
   Job job = Job::kNone;

@@ -35,7 +35,7 @@ constexpr std::size_t kMaxReplyBytes = 320 * 1024;   // the service sends at mos
 std::mutex g_lock;
 voice::Session g_session;
 voice::BinaryTurnPolicy g_binary;   // under g_lock: whether the binary request is tried (the setting) and whether the server refused it lately
-config::Settings g_settings;
+config::Settings& g_settings = *new config::Settings();   // in the heap, so in the external RAM where there is one (never used by DMA or an interrupt)
 std::string g_reply, g_failure;
 voice::ChallengeShown g_challenge;   // under g_lock: the number of the spoken challenge while it is to be shown (core/voice_challenge.hpp)
 std::atomic<bool> g_stop_recording{false};

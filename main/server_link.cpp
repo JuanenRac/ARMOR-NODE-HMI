@@ -38,7 +38,7 @@ constexpr std::size_t kMaxAnswer = 32 * 1024;
 constexpr int kRequestTimeoutMs = 6000;
 
 std::mutex g_lock;
-config::Settings g_settings;
+config::Settings& g_settings = *new config::Settings();   // in the heap, so in the external RAM where there is one (never used by DMA or an interrupt)
 hmi::LinkTracker g_tracker;
 std::string g_cookie;                                  // "name=value" of the session
 std::string g_action_error;

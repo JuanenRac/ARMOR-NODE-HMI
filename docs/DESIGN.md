@@ -71,3 +71,9 @@ tone. The words are in eight languages (`core/screen_text.hpp`); Japanese and Ch
 
 The wake word ("armor"), a view of the cameras on the screen, and a first power-up of the firmware. See
 [VOICE](VOICE.md) and [HARDWARE](HARDWARE.md).
+
+## Internal and external memory
+
+The internal memory is what the radio, the cable, the transfers to the panel and every flash write need. Out of it: every allocation above 128 bytes, the memory and draw buffers of LVGL, the frame buffer, TLS, Wi-Fi and lwIP where they can, the settings copies, the sign-in throttles, the ring of the log and the stacks of the tasks made with `memory::start_task` (`main/psram_mem.hpp` says which task may).
+
+What stays, and why: the stacks of the tasks that save settings, write or read the flash (the external RAM cannot be read while the flash is busy), run an interrupt or hand buffers to a driver; DMA buffers; interrupt data; the kernel's objects; the `.data` that cannot move. Putting `.bss` outside needs a setting that makes a board whose external RAM does not answer stop at the start, so it stays off. Each build writes a size report and fails above 48 KB of static data in the internal memory. The `memory:` line of the log gives the figures of a board; the gain of these changes has not been measured on one.

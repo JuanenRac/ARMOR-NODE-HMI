@@ -451,7 +451,7 @@ extern "C" void app_main() {
       }
       return context;
     });
-    xTaskCreate(screen_task, "screen", 4096, nullptr, 2, nullptr);
+    armor::memory::start_task(screen_task, "screen", 4096, nullptr, 2);   // backlight and sleep only, no flash: its stack is in the external RAM
     if (armor::display::lock(2000)) {
       g_drawn_s.store(seconds_up());
       lv_timer_create([](lv_timer_t*) { g_drawn_s.store(seconds_up()); armor::screenwatch::report(); }, armor::screenwatch::kReportEveryMs, nullptr);   // runs in the drawing task, so it stops when that task does
