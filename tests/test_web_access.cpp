@@ -45,7 +45,7 @@ int main() {
     CHECK(webaccess::needs_edit(false, route));
 
   // the settings: the access is on and changes are off unless something says otherwise, and both are kept
-  const config::Settings base;
+  const config::Settings base = config::default_settings("a1b2c3");
   CHECK(base.web_enabled && !base.web_edit);
   config::Settings read;
   config::Problems problems;

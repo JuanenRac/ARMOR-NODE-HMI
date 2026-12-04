@@ -43,7 +43,7 @@ int main() {
   for (int n = 0; n < 6; ++n)
     alarms += std::string(n == 0 ? "" : ",") + R"({"id":"alarm-0123456789abcdef0123456789abcdef","code":"intrusion_in_a_zone","severity":"critical","source_type":"node",)" +
               R"("source_id":"radar-node-of-the-garden-0001","raised_at":"2026-01-01T09:30:00.000Z","acknowledged":false})";
-  const std::string answer = R"({"mode":"armed","revision":7,"nodes_online":12,"nodes_total":12,"alarms_active":6,"alarms_unacknowledged":6,"alarms":[)" + alarms + "]}";
+  const std::string answer = R"({"mode":"armed","revision":7,"nodes":{"online":12,"total":12},"alarms":{"active":6,"unacknowledged":6,"items":[)" + alarms + "]}}";
   // the setting that is largest: the certificate of a broker's authority, 2 KB
   config::Settings settings;
   settings.mqtt.ca_pem.assign(2048, 'A');
