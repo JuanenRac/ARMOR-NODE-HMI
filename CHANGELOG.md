@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The answer over the USB cable (Improv) states the chip of the image:** the device information is taken from the build target of the shared firmware base instead of a fixed `ESP32-S3`. Rules tested on a computer; not tried on a board.
 - **`tools/flash_screen.py` writes a built firmware over the serial port without erasing the settings:** it takes the artifact of the last green firmware build (or of a branch or run), picks the build by the revision of the chip and writes only the application image; `--complete` writes the whole image and erases the settings.
 
 ## [0.5.6] - Web access switched at the screen, read only from the browser by default, and Wi-Fi access point choice
