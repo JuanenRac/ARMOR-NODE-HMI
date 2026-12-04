@@ -628,7 +628,7 @@ async function githubInstall() {
 // The emblem of the family, as on the screen and on the banners: built node by node.
 function emblem(size) {
   const make = (tag, attributes) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    const node = document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
     return node;
   };
