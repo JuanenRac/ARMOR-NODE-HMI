@@ -160,7 +160,7 @@ Evidence: host double; nothing has run on a board.
 - **The screen and the audio callbacks no longer copy all the settings:** `store::display_settings()` and `store::audio_settings()` copy only their own part, so the once-a-second screen task and the callbacks of the alarms stop churning internal memory with forty texts at a time.
 - **The microphone is read as the four-slot TDM line it is:** the input codec is opened with four channels and the first microphone is taken out of every frame (`core/mic_frames.hpp`, host-tested); with two channels asked of a four-slot stream, every other sample came from the third microphone.
 - **The touch controller is looked for at both of its addresses:** if the GT911 does not answer at 0x5D it is reset with the interrupt line high and tried at 0x14.
-- **Two raw NUL bytes in `ui.cpp` are written as `' '`:** the file was handled as binary by the tools.
+- **Two raw NUL bytes in `ui.cpp` are written as `'\0'`:** the file was handled as binary by the tools.
 
 - **A watch on the Wi-Fi link by ping, off by default:** the build option `ARMOR_NET_LINK_WATCH` (menuconfig, A.R.M.O.R. node) makes the station ping its gateway every 20 s and force a fresh association after three rounds in a row without a single reply, for routers that leave the node "connected" but unreachable until it is reset by hand. One reply in a round is enough (a lost packet is not an outage). The rule is `core/link_watch.hpp`, covered by the new host program `tests/test_link_watch.cpp` (rounds with lost packets, the limit, the count cleared by an answer, a seeded long run); the shared file is kept equal in the five node projects.
 
