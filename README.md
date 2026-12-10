@@ -22,14 +22,14 @@
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-48%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-49%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.5.7-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: The checks of 48 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware has been built once (ESP-IDF 5.5.5, not checked by the continuous integration) and has never run on a board:** the screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and need their first power-up. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
+**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: The checks of 49 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware has been built once (ESP-IDF 5.5.5, not checked by the continuous integration) and has never run on a board:** the screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and need their first power-up. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
 
 ---
 
@@ -41,7 +41,7 @@
 | Maturity | Functional |
 | Role | Wall touch panel for ARMOR-SERVER (family: Clients, parent: ARMOR-SERVER) |
 | Stack | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Tests | 48 host programs and 8 Python checks (`ctest`) |
+| Tests | 49 host programs and 8 Python checks (`ctest`) |
 | Board | Guition JC1060P470C (1024x600, GT911) |
 | Runs on | A Guition JC1060P470C; host tests on any computer |
 | On real hardware | None yet: the firmware builds (ESP-IDF 5.5.5, not checked by CI) but has not run on the board |
@@ -58,7 +58,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Software | 🟠 | The firmware compiles for the ESP32-P4 in GitHub Actions and has never run on a board. |
-| Tests | 🟢 | 48 host programs pass (`ctest`): the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice exchange, the pins, the words of the screen in eight languages and the glyphs of its fonts. |
+| Tests | 🟢 | 49 host programs pass (`ctest`): the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice exchange, the pins, the words of the screen in eight languages and the glyphs of its fonts. |
 | Protocols and data | 🟡 | The exchange with the server and with the speech service ARMOR-VOICE-AI is tested against stand-ins; it is push to talk, plus an optional wake word (off by default) that has only run against stand-ins, and the number of the spoken challenge is shown on the screen. |
 | Interface | 🟠 | The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and wait for their first power-up. |
 | Hardware | 🔴 | The firmware has not run on the board: nothing has run on real equipment yet. |
@@ -87,7 +87,7 @@ Each line is one part of this repository and the light says how far it is today.
 * **A siren that repeats, and sounds in order:** every sound goes through one priority queue (siren, alarm, voice, confirmation, notice); the siren repeats while critical alarms nobody has acknowledged remain (`audio.siren_repeat_s` 30, `audio.siren_max_repeats` 10) and alarms keep a minimum volume (`audio.critical_min_volume` 40); a voice yields to an alarm.
 * **A battery-backed clock:** the board's RX8025T chip gives the time at start when the node has no real time yet and the chip can be trusted, and it is corrected whenever the time is synchronised or set (`time.rtc_enabled`, on by default).
 * **The state of an order, on the screen:** the footer says the order is being sent while it is on its way and that it was confirmed for a few seconds when it went through; a refusal keeps its reason there, as before.
-* **Optional sealing of stored secrets:** off by default (`security.seal_secrets`, or the server's `nodes.nvs_encryption`). When on, the passwords, tokens, keys, PINs and password hashes the node stores are kept sealed with ChaCha20-Poly1305 and everything else stays readable; turning it on or off rewrites them with nothing lost, even if the node stops half-way. No eFuse is burned and the flash is not encrypted: the key lives in a partition of the same chip, so it does **not** protect against someone who holds the board, and a node installed before that partition existed keeps its secrets as they were until it is flashed with the new partition table.
+* **Sealing of stored secrets:** on by default on a node set up from now on (`security.seal_secrets`, or the server's `nodes.nvs_encryption`). When on, the passwords, tokens, keys, PINs and password hashes the node stores are kept sealed with ChaCha20-Poly1305 and everything else stays readable; turning it on or off rewrites them with nothing lost, even if the node stops half-way. No eFuse is burned and the flash is not encrypted: the key lives in a partition of the same chip, so it does **not** protect against someone who holds the board, and a node installed before that partition existed keeps its secrets as they were until it is flashed with the new partition table.
 
 ## 🧩 Role in A.R.M.O.R.
 
@@ -157,7 +157,7 @@ Captured on a test bench with made-up sample data and no real installation behin
 | Somebody changing the panel from a browser | Changes from the web are off by default and only the screen turns them on: every change, the update, the restart and the downloads that hold secrets answer `403 edit_off`; the first administrator is made on the screen, never from a browser |
 | A fake firmware from GitHub | An image is installed only with a matching SHA-256 and a valid Ed25519 signature made with the maintainer's key (`no_checksum`, `no_signature`, `bad_signature`, `checksum_mismatch`, `wrong_firmware`, `not_newer`, `version_mismatch` refuse it); a manual upload by an administrator is not checked: an explicit limit |
 | Hijacking the Bluetooth set-up | A 6-digit PIN derived from the set-up code, shown on the USB console and to an administrator; the phone must type it before writing settings; the set-up window lasts `CONFIG_ARMOR_BLE_SETUP_MINUTES` (10 by default, 1 to 120) |
-| Stored secrets read by someone who has the board | Optional (off by default, switch `security.seal_secrets` or the server's `nodes.nvs_encryption`): ChaCha20-Poly1305 for passwords, tokens, keys, PINs and hashes. It does not encrypt the flash or burn an eFuse: the key is in a partition of the same chip, so it does not protect against whoever holds the board |
+| Stored secrets read by someone who has the board | On a new node (on by default on a node set up from now on, switch `security.seal_secrets` or the server's `nodes.nvs_encryption`): ChaCha20-Poly1305 for passwords, tokens, keys, PINs and hashes. It does not encrypt the flash or burn an eFuse: the key is in a partition of the same chip, so it does not protect against whoever holds the board |
 | The broker link in clear | Optional TLS (`mqtts://`) with the owner's own authority (PEM up to 2 KB) and a check of the name; off by default. The handshake has only run in host tests, not on a board |
 | The duress alarm shown on the screen | It is never shown (a host test checks it); and what the panel knows of the server is marked as stale when it is old |
 | A server that is not the server | The certificate of the server is pinned (`server_pin`), for the requests and for the WebSocket of the live channel; the panel signs in with its own user, created by an administrator, with the role `panel` (it cannot use Studio) |
@@ -187,7 +187,7 @@ The firmware has been built once and has never run on a board: the screen, the t
 | `voice.enabled`, `voice.url`, `voice.token` | false, "", - | The voice service: off by default; the address is at most 160 characters and is validated (`required` or `invalid` otherwise); the token is erased when the host changes |
 | `CONFIG_ARMOR_NODE_ID`, `_SETUP_CODE`, `_FLEET_SECRET`, `_MQTT_*`, `_HEARTBEAT_S`, `_BLE_SETUP_MINUTES`, `_BOOT_FACTORY_RESET` | - | The settings every node shares: the name (empty gives `armor-` and the last bytes of the MAC), the set-up code (empty: random), the fleet secret (16+ characters, never in the repository), the first broker settings, the heartbeat (2 to 300 s), the minutes of Bluetooth set-up (1 to 120) and the reset with BOOT (8 s in the first 30 s) |
 | `system.login_limit_per_minute` | 30 (0-120) | Wrong passwords per minute before the panel locks sign-in for everyone (0 = no global limit); read and change it from Studio (a button on every node) or with `POST /api/v1/admin/nodes/settings`, where the panel login is used once and never kept |
-| `security.control_require_sig` | off | When on, the node acts on the orders addressed to itself (restart, pause, wait...) only if the server signed them with the key of the node; with no valid key every order is refused |
+| `security.control_require_sig` | on | When on, the node acts on the orders addressed to itself (restart, pause, wait...) only if the server signed them with the key of the node; with no valid key every order is refused It applies once the node has a key. |
 | `security.command_key` | `""` | The key of the node, 64 hexadecimal digits (the `command_key` of `GET /api/v1/admin/nodes/<id>/token` of the server); a secret: it can be sealed and is never shown again |
 | `controls.ack` | pin | What a touch on "Acknowledge all" asks first: `pin` (the keypad; the PIN goes to the server with the order and is checked there), `confirm` (a yes or a no) or `off` (one touch) |
 | `voice.end_of_speech` | off | Stop recording when the person stops talking (the first moments are the room; the request ends after the quiet that follows the last word, or is not sent when nobody speaks) |
@@ -216,7 +216,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-48 host test programs and 8 Python checks run under `ctest`, built with `-Werror`.
+49 host test programs and 8 Python checks run under `ctest`, built with `-Werror`.
 
 Python checks: the panel texts in eight languages, the tasks, the save paths, the Bluetooth session under its lock and the routes the panel calls (and, in some nodes, the HTTP codes or the glyphs of the fonts)
 

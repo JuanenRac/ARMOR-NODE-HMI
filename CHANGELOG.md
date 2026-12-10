@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README is made again from its shared source: the protections that are on by default and the current number of tests.
 - **A session alone can no longer change the firmware or take the secrets:** a firmware uploaded by hand, a change or copy of the firmware slot, the download of the settings and any save that switches a protection off now need HTTPS and the password again (`security.sensitive_lock`, on by default, also on a node already set up).
 - **Signed firmware, signed orders and sealed secrets are the default** on a node set up from now on (`security.ota_require_sig`, with a box for the `.sig2` file in the panel; `security.control_require_sig`, which applies once the node has a key; `security.seal_secrets`). A node already set up keeps what it has stored, and its panel says which protections are off.
 - **The downloaded settings leave out the key of the orders** unless a box asks for it.
