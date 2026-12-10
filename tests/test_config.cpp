@@ -194,13 +194,13 @@ static void test_document() {
   problems.clear();
   CHECK(!config::load("{\"system\":{\"watchdog_s\":121}}", base, out, problems) && has(problems, "system.watchdog_s", "range"));
   problems.clear();
-  // sealing the stored secrets is a setting: off until it says otherwise, read from "security", refused when it is not a flag, and written back
+  // sealing the stored secrets is a setting: on until it says otherwise, read from "security", refused when it is not a flag, and written back
   problems.clear();
-  CHECK(!base.seal_secrets);
+  CHECK(base.seal_secrets && base.sensitive_lock && base.ota_require_sig);
   CHECK(!config::load("{\"security\":{\"seal_secrets\":\"yes\"}}", base, out, problems) && has(problems, "security.seal_secrets", "invalid"));
   problems.clear();
   CHECK(config::load("{\"security\":{\"seal_secrets\":true}}", base, out, problems) && out.seal_secrets);
-  { config::Settings on = out; config::Settings back; problems.clear(); CHECK(config::to_json(on, true).find("\"security\":{\"seal_secrets\":true,\"ota_invalidate_rejected\":false,\"control_require_sig\":false,\"command_key\":\"\"}") != std::string::npos && config::load(config::to_json(on, true), base, back, problems) && back.seal_secrets); }
+  { config::Settings on = out; config::Settings back; problems.clear(); CHECK(config::to_json(on, true).find("\"security\":{\"seal_secrets\":true,\"ota_invalidate_rejected\":false,\"control_require_sig\":true,\"ota_require_sig\":true,\"sensitive_lock\":true,\"command_key\":\"\"}") != std::string::npos && config::load(config::to_json(on, true), base, back, problems) && back.seal_secrets); }
   // a password never leaves: the panel's copy says only that there is one
   config::Settings with_secret = base;
   with_secret.server.password = "secreto-secreto";

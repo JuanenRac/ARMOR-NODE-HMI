@@ -232,9 +232,10 @@ struct Settings {
   // No longer used, and kept so that stored settings and what reads them stay as they are: an image that is refused, or whose writing was cut, is now always made unable to start
   // (core/slot_trust.hpp).
   bool ota_invalidate_rejected = false;
-  // The orders the server sends to this node itself (restart, pause, standby...) may need the signature of the server (command_sig.hpp). Off, as the node always was: any order of the broker is read.
-  // On, only an order signed with command_key is read, and with no valid key every order is refused. command_key is the 64 hexadecimal digits of the node's `command_key` of the server (a secret like the passwords).
-  bool control_require_sig = false;
+  // The orders the server sends to this node itself (restart, pause, standby...) are read only when signed with command_key (command_sig.hpp). On by default; it applies once the node has a
+  // key: without one there is nothing to check a signature with, and the orders are taken as the broker delivers them. command_key is the 64 hexadecimal digits of the node's `command_key`
+  // of the server (a secret like the passwords).
+  bool control_require_sig = true;
   std::string command_key;
   BleMode ble = BleMode::kSetup;   // "setup": only while the node has no user; "always"; "off": the Bluetooth stack is not even started
   // Improv Wi-Fi over the USB cable: "setup" (only while the node has no Wi-Fi network stored), "always" or "off". See core/improv.hpp (should_listen).
@@ -258,9 +259,14 @@ struct Settings {
   int watchdog_s = screenwatch::kDefaultTimeoutS;
   // Look once a day (and 90 s after the start) for a newer release on GitHub and offer it on the screen. Installing is always a person's touch. Off: the panel only looks when asked.
   bool update_check = true;
-  // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). Off, as the node always was: they are readable text. Turning it on needs no
-  // eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
-  bool seal_secrets = false;
+  // Keep the secrets this node stores (the passwords of its networks and users, tokens, keys, PINs) sealed in its flash (core/secret_seal.hpp). On for a node set up from now on; a node whose stored settings say off stays
+  // off. It needs no eFuse and does not encrypt the flash, so it does not protect against someone who reads the whole chip; the panel says so.
+  bool seal_secrets = true;
+  // A firmware uploaded by hand in the panel must come with the signature of its manifest (project, board, version and hash, made with the key of the releases) in the header
+  // X-Armor-Signature, checked with fw_trust::manifest_signature_ok before the image is booted, as with an update from GitHub. On by default.
+  bool ota_require_sig = true;
+  // A firmware upload, a change or copy of the firmware slot, the download of the settings and a change that loosens a protection need HTTPS and the password again (sensitive_lock.hpp).
+  bool sensitive_lock = true;
 };
 
 struct Problem {
@@ -615,6 +621,8 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_bool(*security, "seal_secrets", s.seal_secrets, "security.seal_secrets", problems);
     read_bool(*security, "ota_invalidate_rejected", s.ota_invalidate_rejected, "security.ota_invalidate_rejected", problems);
     read_bool(*security, "control_require_sig", s.control_require_sig, "security.control_require_sig", problems);
+    read_bool(*security, "ota_require_sig", s.ota_require_sig, "security.ota_require_sig", problems);
+    read_bool(*security, "sensitive_lock", s.sensitive_lock, "security.sensitive_lock", problems);
     read_secret(*security, "command_key", s.command_key, "security.command_key", problems);
   }
 }
@@ -785,7 +793,7 @@ inline Problems validate(const Settings& s) {
 // ---- writing -------------------------------------------------------------------------------------------------------------------
 
 // `secrets`: true writes the passwords (for flash storage); false replaces them with "password_set" flags (for the panel).
-inline std::string to_json(const Settings& s, bool secrets) {
+inline std::string to_json(const Settings& s, bool secrets, bool order_key = true) {
   json::Writer w;
   w.begin_object();
   w.field("v", kVersion);
@@ -848,8 +856,10 @@ inline std::string to_json(const Settings& s, bool secrets) {
   w.key("ui").begin_object().field("language", s.language).end_object();
   w.key("time").begin_object().field("ntp_enabled", s.time.ntp_enabled).field("rtc_enabled", s.time.rtc_enabled).field("ntp", s.time.ntp).field("zone", s.time.zone).end_object();
   w.key("system").begin_object().field("auto_restart_hours", s.auto_restart_hours).field("login_limit_per_minute", s.login_limit_per_minute).field("gateway_rescue", s.gateway_rescue).field("gateway_rescue_after_s", s.gateway_rescue_after_s).field("watchdog_guard", s.watchdog_guard).field("watchdog_s", s.watchdog_s).field("update_check", s.update_check).end_object();
-  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_invalidate_rejected", s.ota_invalidate_rejected).field("control_require_sig", s.control_require_sig);
-  if (secrets) w.field("command_key", s.command_key); else w.field("command_key_set", !s.command_key.empty());
+  w.key("security").begin_object().field("seal_secrets", s.seal_secrets).field("ota_invalidate_rejected", s.ota_invalidate_rejected).field("control_require_sig", s.control_require_sig).field("ota_require_sig", s.ota_require_sig).field("sensitive_lock", s.sensitive_lock);
+  // The key that signs the orders is left out of a copy of the settings unless it was asked for with it: a document without the field leaves a node's own as it is.
+  if (!secrets) w.field("command_key_set", !s.command_key.empty());
+  else if (order_key) w.field("command_key", s.command_key);
   w.end_object();
   w.end_object();
   return w.str();

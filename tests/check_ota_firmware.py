@@ -4,7 +4,8 @@
 #      checks the name of the project instead: a second board would make that check not enough, and then the mark of core/image_board.hpp has to be ported);
 #   2. the upload does not answer 422 "wrong_firmware" for an image of another node before esp_ota_set_boot_partition(target);
 #   3. the switch to the other slot does not look at the project of that slot before esp_ota_set_boot_partition(other);
-#   4. a failed or interrupted write does not abort the update handle.
+#   4. a failed or interrupted write does not abort the update handle;
+#   5. the upload does not ask for HTTPS and the password again, or does not refuse an image without its signature before the boot slot is set.
 # A damaged copy of the source is also tried for every guard, so the guard is shown to fail. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 from __future__ import annotations
 
@@ -47,6 +48,11 @@ def problems_of(source: str, boards: list[str], has_mark: bool) -> list[str]:
         problems.append("the order of the upload must be: close the image, compare the project name, refuse another node, and only then set the boot slot")
     if upload.count("esp_ota_abort(handle)") < 2:
         problems.append("a failed write or an interrupted upload must call esp_ota_abort(handle)")
+    if "fw_trust::manifest_signature_ok(" not in upload or 'send_error(r, 422, "bad_signature")' not in upload:
+        problems.append('the upload does not check the signature of the image and answer 422 "bad_signature" before setting the boot slot')
+    handler = source.rfind("esp_err_t post_ota(", 0, begin)
+    if handler < 0 or "sensitive_gate(r, who)" not in source[handler:begin]:
+        problems.append("the upload does not ask for HTTPS and the password again before anything is written")
     if '"not_firmware"' not in upload:
         problems.append('a file that does not start with the magic byte of an image must be answered 422 "not_firmware"')
     switch = source.find("esp_ota_set_boot_partition(other")
@@ -65,8 +71,10 @@ def problems_of(source: str, boards: list[str], has_mark: bool) -> list[str]:
 def damaged(source: str) -> list[tuple[str, str]]:
     """Copies of the source with one guard taken out; every one of them has to be refused."""
     return [
-        ("another node not refused on upload", source.replace('return send_error(r, 422, "wrong_firmware");\n  if (esp_ota_set_boot_partition(target)', "(void)0;\n  if (esp_ota_set_boot_partition(target)", 1)),
-        ("no comparison of the project", source.replace("std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");\n  if (esp_ota_set_boot_partition(target)", "false) return send_error(r, 422, \"wrong_firmware\");\n  if (esp_ota_set_boot_partition(target)", 1)),
+        ("another node not refused on upload", source.replace('return send_error(r, 422, "wrong_firmware");\n  {   // security.ota_require_sig', "(void)0;\n  {   // security.ota_require_sig", 1)),
+        ("no comparison of the project", source.replace("std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");\n  {   // security.ota_require_sig", "false) return send_error(r, 422, \"wrong_firmware\");\n  {   // security.ota_require_sig", 1)),
+        ("unsigned image taken", source.replace("fw_trust::manifest_signature_ok(", "anything_goes(", 1)),
+        ("a session is enough to upload", source.replace("if (!sensitive_gate(r, who)) return ESP_OK;\n  const node_control::UploadGuard", "const node_control::UploadGuard", 1)),
         ("other slot not looked at", source.replace("std::strcmp(description.project_name, esp_app_get_description()->project_name) != 0) return send_error(r, 422, \"wrong_firmware\");", "false) return send_error(r, 422, \"wrong_firmware\");", 1)),
         ("other slot not proved", source.replace("github_update::switch_refusal(", "no_proof(", 1)),
         ("write not aborted", source.replace("esp_ota_abort(handle)", "(void)handle")),

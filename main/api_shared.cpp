@@ -200,12 +200,12 @@ std::string config_get_json() {
   return w.str();
 }
 
-std::string config_export_json() {
+std::string config_export_json(bool order_key) {
   const std::unique_ptr<config::Settings> held(new (std::nothrow) config::Settings(store::settings()));   // on the heap, like the read above
   if (!held) return "{\"error\":\"no_memory\"}";
   const config::Settings& s = *held;
   json::Writer w;
-  w.begin_object().key("config").raw(config::to_json(s, true)).field("firmware", version_text()).end_object();
+  w.begin_object().key("config").raw(config::to_json(s, true, order_key)).field("firmware", version_text()).end_object();
   return w.str();
 }
 

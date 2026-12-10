@@ -147,3 +147,16 @@ A keyboard comes up when a field is touched. *Save* stores the settings with the
 ## Backup networks and brokers that are switched off
 
 Each saved backup Wi-Fi network (*Wi-Fi* page) and backup broker (*Broker* page) has a switch. Switched off, the entry stays saved with its password, also in the copy of the settings, and the node neither tries it nor checks it. The `enabled` member of `sta.backup[]` and `mqtt.backup[]` is on when a document or the stored settings do not say.
+
+## What a session alone may not do
+
+These protections are on by default. A node that was already set up keeps the choices stored in it, except the first one, which is new; the panel says when one is off.
+
+| Setting | What it does |
+|---|---|
+| `security.sensitive_lock` | A firmware uploaded by hand (`POST /api/v1/ota`), a change or a copy of the firmware slot (`ota/switch`, `ota/copy`), the download of the settings (`config/export`) and any save that switches a protection off or replaces the key of the orders need HTTPS and the administrator's password again, sent percent-encoded in the header `X-Armor-Password`. Over plain HTTP they answer `https_required`; without the password, `password_required` |
+| `security.ota_require_sig` | A firmware uploaded by hand must come with the signature of its release (the `.sig2` file) in the header `X-Armor-Signature`; the panel has a box for the file |
+| `security.control_require_sig` | The orders of the server to the node itself are read only when signed with the node's command key, once the node has one |
+| `security.seal_secrets` | The stored secrets are sealed in the flash |
+
+The downloaded settings leave out the key of the orders unless asked for (`config/export?order_key=1`, a box in the panel). The set-up code and the PIN of a Bluetooth pairing are printed on the USB console only, never in the log the panel shows. None of this has run on a board yet.

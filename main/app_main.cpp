@@ -85,7 +85,8 @@ void setup_reminder_task(void*) {
     char pin_text[40];
     if (random_pin) std::snprintf(pin_text, sizeof pin_text, "random, shown here when a phone pairs");
     else std::snprintf(pin_text, sizeof pin_text, "%06u", static_cast<unsigned>(armor::auth::ble_effective_passkey(fixed_pin, armor::store::setup_code())));
-    ESP_LOGW(kTag, "SETUP: this panel has no user yet. Touch \"Create account\" on its screen. The set-up Wi-Fi \"%s\" has the key %s (to pair over Bluetooth the phone asks for the PIN %s)",
+    // To the cable's console only: the log the panel shows is read by anyone signed in, and the set-up code and the PIN made from it stay valid.
+    std::printf("SETUP: this panel has no user yet. Touch \"Create account\" on its screen. The set-up Wi-Fi \"%s\" has the key %s (to pair over Bluetooth the phone asks for the PIN %s)\n",
              n.ap_ssid.empty() ? "ARMOR-SETUP-..." : n.ap_ssid.c_str(), armor::store::setup_code().c_str(), pin_text);
     vTaskDelay(pdMS_TO_TICKS(15000));
   }
@@ -333,8 +334,8 @@ extern "C" void app_main() {
     control.node_id = settings.node_id;
     control.publish = [](const std::string& topic, const std::string& payload) { armor::mqtt_link::publish(topic, payload); };
     control.publish_retained = [](const std::string& topic, const std::string& payload) { armor::mqtt_link::publish_retained(topic, payload); };
-    // The orders to the node itself may need the signature of the server (security.control_require_sig, off by default); the nonces of the last ones are kept for the replay check.
-    control.authorize = [require = settings.control_require_sig, key = settings.command_key](const std::string& payload, std::string& plain) {
+    // The orders to the node itself may need the signature of the server (security.control_require_sig, on by default, once the node has a key); the nonces of the last ones are kept for the replay check.
+    control.authorize = [require = settings.control_require_sig && !settings.command_key.empty(), key = settings.command_key](const std::string& payload, std::string& plain) {
       static armor::command_sig::NonceCache nonces;
       const std::int64_t wall = armor::mqtt_link::clock_is_set() ? static_cast<std::int64_t>(armor::mqtt_link::wall_clock_ms()) : 0;
       return armor::command_sig::control_authorized(require, key, payload, nonces, wall, plain);

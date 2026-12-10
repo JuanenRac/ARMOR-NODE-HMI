@@ -67,7 +67,7 @@ static void test_each_member_refuses_a_wrong_value() {
       {"system", "auto_restart_hours", Kind::kInt, 0, 48}, {"system", "login_limit_per_minute", Kind::kInt, 0, 120},
       {"system", "gateway_rescue", Kind::kBool}, {"system", "gateway_rescue_after_s", Kind::kInt, 120, 3600},
       {"system", "watchdog_guard", Kind::kBool}, {"system", "watchdog_s", Kind::kInt, 10, 120},
-      {"security", "seal_secrets", Kind::kBool},
+      {"security", "seal_secrets", Kind::kBool}, {"security", "ota_require_sig", Kind::kBool}, {"security", "sensitive_lock", Kind::kBool},
   };
   const std::string long_text = "\"" + std::string(20000, 'x') + "\"";
   for (const Field& field : fields) {
@@ -188,12 +188,13 @@ static void test_the_choices_and_the_lists_of_a_document() {
   CHECK(config::to_json(s, false).find("\"passkey_pin_set\":true") != std::string::npos && config::to_json(s, false).find("\"setup_password_set\":true") != std::string::npos);
   CHECK(read("{\"ble\":{\"passkey_pin_clear\":true},\"ap\":{\"setup_password_clear\":true}}", s).empty() && s.ble_passkey_pin.empty() && s.ap.setup_password.empty());
   CHECK(config::to_json(s, false).find("\"passkey_pin_set\":false") != std::string::npos && config::to_json(s, false).find("\"setup_password_set\":false") != std::string::npos);
-  // the signature of the orders to the node itself: off until asked for, the key is a secret that is never shown, and only a key of 64 hexadecimal digits is taken
+  // the signature of the orders to the node itself: asked for by default (it applies once there is a key), the key is a secret that is never shown, and only a key of 64 hexadecimal digits is taken
   const std::string order_key = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-  CHECK(!s.control_require_sig && s.command_key.empty() && config::to_json(s, false).find("\"control_require_sig\":false") != std::string::npos);
+  CHECK(s.control_require_sig && s.command_key.empty() && config::to_json(s, false).find("\"control_require_sig\":true") != std::string::npos);
   CHECK(read("{\"security\":{\"control_require_sig\":true,\"command_key\":\"" + order_key + "\"}}", s).empty() && s.control_require_sig && s.command_key == order_key);
   CHECK(config::to_json(s, false).find(order_key) == std::string::npos && config::to_json(s, false).find("\"command_key_set\":true") != std::string::npos);
   CHECK(config::to_json(s, true).find("\"command_key\":\"" + order_key) != std::string::npos);
+  CHECK(config::to_json(s, true, false).find(order_key) == std::string::npos);   // a copy of the settings without the key
   CHECK(read("{\"security\":{\"command_key_clear\":true}}", s).empty() && s.command_key.empty() && s.control_require_sig);
   CHECK(has(read("{\"security\":{\"command_key\":5}}", s), "security.command_key", "invalid"));
   s.command_key = "abc";

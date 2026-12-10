@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A session alone can no longer change the firmware or take the secrets:** a firmware uploaded by hand, a change or copy of the firmware slot, the download of the settings and any save that switches a protection off now need HTTPS and the password again (`security.sensitive_lock`, on by default, also on a node already set up).
+- **Signed firmware, signed orders and sealed secrets are the default** on a node set up from now on (`security.ota_require_sig`, with a box for the `.sig2` file in the panel; `security.control_require_sig`, which applies once the node has a key; `security.seal_secrets`). A node already set up keeps what it has stored, and its panel says which protections are off.
+- **The downloaded settings leave out the key of the orders** unless a box asks for it.
+- **The set-up code and the PIN of a Bluetooth pairing are no longer written to the log**, which any signed-in person can read; they are shown on the USB console.
+- The reader of the shared messages is the current one.
+- The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
+
 ## [0.5.7] - Proved firmware slot, About page, new emblem, less internal memory
 
 - **The other firmware slot is only started when its image is proved:** signed with the key of the releases for this board, or already run and confirmed on this node (shared firmware base, `core/slot_trust.hpp`). A copy of the running image carries its proof; an image that is refused, or whose download, upload or copy is cut, is always erased; neither order is taken while the running firmware is not confirmed. The setting `security.ota_invalidate_rejected` is still read but no longer does anything, and its box left the web panel. An image left in the other slot by an earlier firmware, with no record, is not started by hand. Tested on a computer; not tried on a board.
