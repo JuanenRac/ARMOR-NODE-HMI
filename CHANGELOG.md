@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The shared wire check knows the messages that change the settings of a battery port of a solar node.
 - **The shared firmware base follows the contract:** the wire check of the messages knows the further readings of the solar node (the chemistry and cell limits of a battery port, the identity and clock of a battery module, the phases and grid direction of an inverter and two more protocols). This node does not use them; `core/armor_wire.hpp` and `firmware_base.lock` are written by `sync_firmware_base.py` of ARMOR-COMMON.
 
 ## [0.5.8] - Second lock on the panel of the node
