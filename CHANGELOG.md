@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The shared firmware base follows the contract:** the wire check of the messages knows the further readings of the solar node (the chemistry and cell limits of a battery port, the identity and clock of a battery module, the phases and grid direction of an inverter and two more protocols). This node does not use them; `core/armor_wire.hpp` and `firmware_base.lock` are written by `sync_firmware_base.py` of ARMOR-COMMON.
+
 ## [0.5.8] - Second lock on the panel of the node
 
 - The README is made again from its shared source: the protections that are on by default and the current number of tests.
