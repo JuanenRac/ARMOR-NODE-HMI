@@ -28,6 +28,7 @@
 #include "json.hpp"
 #include "mqtt_tls.hpp"
 #include "net_text.hpp"
+#include "store_check.hpp"
 #include "node_id.hpp"
 #include "server_pin.hpp"
 #include "speech_end.hpp"
@@ -206,6 +207,8 @@ struct Clock {
 };
 
 struct Settings {
+  // The question to the server's store of firmware packages ("firmware_store": the switch, off by default, the address of the server and the node's token; see core/store_check.hpp).
+  store_check::Setup firmware_store;
   std::string node_id;
   std::string node_name;
   Uplink uplink = board::kHasEthernet ? Uplink::kEthernet : Uplink::kWifi;   // the board's own way in until the panel says otherwise
@@ -375,6 +378,7 @@ inline bool needs_own_network_after_setup(const Settings& s) {
 inline void read_settings(const json::Value& document, Settings& s, Problems& problems) {
   using namespace detail;
   if (!document.is_object()) { bad(problems, "", "invalid"); return; }
+  store_check::read_setup(document, s.firmware_store, [&](const std::string& path, const char* code) { bad(problems, path, code); });
   if (const json::Value* node = document.get("node"); node != nullptr && node->is_object()) {
     read_text(*node, "id", s.node_id, kMaxNodeIdLength, "node.id", problems);
     read_text(*node, "name", s.node_name, 48, "node.name", problems);
@@ -787,6 +791,7 @@ inline Problems validate(const Settings& s) {
     if (s.voice.wake_name.empty()) bad(problems, "voice.wake_name", "required");
     else if (!net::valid_utf8(s.voice.wake_name, &wake_characters) || wake_characters > 24) bad(problems, "voice.wake_name", "invalid");
   }
+  store_check::check_setup(s.firmware_store, [&](const std::string& path, const char* code) { detail::bad(problems, path, code); });
   return problems;
 }
 
@@ -861,6 +866,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   if (!secrets) w.field("command_key_set", !s.command_key.empty());
   else if (order_key) w.field("command_key", s.command_key);
   w.end_object();
+  store_check::write_setup(w, s.firmware_store, secrets);
   w.end_object();
   return w.str();
 }

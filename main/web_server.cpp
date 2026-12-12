@@ -43,6 +43,7 @@
 #include "event_store.hpp"
 #include "gateway_rescue.hpp"
 #include "github_update.hpp"
+#include "store_client.hpp"
 #include "log_buffer.hpp"
 #include "mqtt_link.hpp"
 #include "api_shared.hpp"
@@ -859,6 +860,26 @@ esp_err_t get_ota_check(httpd_req_t* r) {
   return send_json(r, 200, w.str());
 }
 
+// The question to the server's store of firmware packages ("is there a version newer than mine?"): POST starts it, in a task of its own, only when somebody presses the button of the panel (never on
+// a timer, and nothing is installed from the answer); GET says how it stands. The token the question carries is never given back: the answer holds only the notice.
+esp_err_t post_store_check(httpd_req_t* r) {
+  Who who;
+  if (!require(r, who, true, true)) return ESP_OK;
+  store_client::Started started = store_client::Started::kNotReady;
+  store::with_settings([&](const config::Settings& s) { started = store_client::ask(s.firmware_store, s.mqtt.ca_pem, std::string(), board::kId, s.node_id); });
+  if (started == store_client::Started::kBusy) return send_error(r, 409, "store_busy");
+  ESP_LOGI(kTag, "the store of firmware packages was asked about, started by \"%s\" (%s)", who.user.c_str(), started == store_client::Started::kStarted ? "asking" : "not asked: the settings do not allow it");
+  json::Writer w;
+  w.begin_object().field("ok", true).field("started", started == store_client::Started::kStarted).end_object();
+  return send_json(r, 200, w.str());
+}
+
+esp_err_t get_store_check(httpd_req_t* r) {
+  Who who;
+  if (!require(r, who, false, false)) return ESP_OK;
+  return send_json(r, 200, store_client::notice_json());
+}
+
 // The install runs in a task of its own (the download takes a while): this only starts it and the panel asks how far it is.
 esp_err_t post_ota_install(httpd_req_t* r) {
   Who who;
@@ -941,6 +962,7 @@ esp_err_t api_handler(httpd_req_t* r) {
     if (route == "events-log") return get_events_log(r);
     if (route == "coredump/info") return get_coredump_info(r);
     if (route == "ota/check") return get_ota_check(r);
+    if (route == "store/check") return get_store_check(r);
     if (route == "ota/progress") return get_ota_progress(r);
     if (route == "ota/copy") return get_ota_copy(r);
   } else if (method == HTTP_POST) {
@@ -956,6 +978,7 @@ esp_err_t api_handler(httpd_req_t* r) {
     if (route == "ota/copy") return post_ota_copy(r);
     if (route == "ota/install") return post_ota_install(r);
     if (route == "ota/check") return post_ota_check(r);
+    if (route == "store/check") return post_store_check(r);
     if (route == "time") return post_time(r);
     if (route == "server/fingerprint") return post_server_fingerprint(r);
   } else if (method == HTTP_PUT) {
