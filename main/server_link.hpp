@@ -29,6 +29,11 @@ void start(const config::Settings& settings);
 
 Snapshot snapshot();
 
+// A long read of the server (a firmware image and what is known of it): GET `path` with the session, and `take` gets the length and a reader. "" when `take` said "", else why not
+// ("not_configured", "server_no_answer", "server_sign_in", "server_off", "server_missing", "http_<n>" or what `take` said). It blocks: call it from a task of its own.
+using Reader = std::function<int(std::uint8_t* out, std::size_t size)>;
+std::string download(const std::string& path, const std::function<std::string(std::size_t length, const Reader& read)>& take);
+
 // True while the link goes to the public address (server.public), when no order is sent.
 bool on_public_address();
 

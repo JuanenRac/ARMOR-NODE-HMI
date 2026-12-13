@@ -160,6 +160,23 @@ esp_err_t live_pin_attach(void* configuration) {
   return ESP_OK;
 }
 
+// The download of a firmware has a check of its own too (one at a time), so that the link goes on asking while it lasts.
+std::string g_download_pin_want;
+int download_pin_verify(void*, mbedtls_x509_crt* certificate, int depth, uint32_t* flags) {
+  if (depth != 0) { *flags = 0; return 0; }
+  std::uint8_t digest[server_pin::kDigestBytes];
+  if (mbedtls_sha256(certificate->raw.p, certificate->raw.len, digest, 0) != 0) return MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
+  if (server_pin::matches(digest, g_download_pin_want)) { *flags = 0; return 0; }
+  return MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
+}
+
+esp_err_t download_pin_attach(void* configuration) {
+  const esp_err_t attached = esp_crt_bundle_attach(configuration);
+  if (attached != ESP_OK) return attached;
+  mbedtls_ssl_conf_verify(static_cast<mbedtls_ssl_config*>(configuration), download_pin_verify, nullptr);
+  return ESP_OK;
+}
+
 std::string base_url(const config::Settings& s) {
   return std::string(s.server.tls ? "https://" : "http://") + s.server.host + ":" + std::to_string(s.server.port);
 }
@@ -596,6 +613,52 @@ void start(const config::Settings& settings) {
 }
 
 bool on_public_address() { return g_remote.load(); }
+
+std::string download(const std::string& path, const std::function<std::string(std::size_t length, const Reader& read)>& take) {
+  static std::mutex one_at_a_time;
+  std::unique_lock<std::mutex> only(one_at_a_time, std::try_to_lock);
+  if (!only.owns_lock()) return "ota_busy";
+  const config::Settings s = current_settings();
+  if (!s.server.enabled || s.server.host.empty()) return "not_configured";
+  std::string cookie;
+  {
+    std::lock_guard<std::mutex> guard(g_lock);
+    cookie = g_cookie;
+  }
+  if (cookie.empty()) return "server_sign_in";   // the link signs in; try again in a moment
+  const std::string url = base_url(s) + path;
+  esp_http_client_config_t config{};
+  config.url = url.c_str();
+  config.timeout_ms = 20000;
+  config.disable_auto_redirect = true;
+  const server_pin::Trust trust = server_pin::trust_for(s.server.tls, s.server.cert_sha256, s.server.cert_pem);
+  if (trust == server_pin::Trust::kFingerprint) {
+    g_download_pin_want = s.server.cert_sha256;
+    config.crt_bundle_attach = download_pin_attach;
+  } else if (trust == server_pin::Trust::kChain) {
+    config.cert_pem = s.server.cert_pem.c_str();
+    config.skip_cert_common_name_check = true;
+  } else if (trust == server_pin::Trust::kAuthorities) {
+    config.crt_bundle_attach = esp_crt_bundle_attach;
+  }
+  esp_http_client_handle_t client = esp_http_client_init(&config);
+  if (client == nullptr) return "no_memory";
+  esp_http_client_set_header(client, "Cookie", cookie.c_str());
+  std::string reason = "server_no_answer";
+  if (esp_http_client_open(client, 0) == ESP_OK) {
+    const long long length = esp_http_client_fetch_headers(client);
+    const int status = esp_http_client_get_status_code(client);
+    if (status == 401) reason = "server_sign_in";
+    else if (status == 403) reason = "server_off";
+    else if (status == 404) reason = "server_missing";
+    else if (status != 200) reason = status == 0 ? "server_no_answer" : "http_" + std::to_string(status);
+    else if (length <= 0) reason = "bad_size";
+    else reason = take(static_cast<std::size_t>(length), [client](std::uint8_t* out, std::size_t size) { return esp_http_client_read(client, reinterpret_cast<char*>(out), static_cast<int>(size)); });
+    esp_http_client_close(client);
+  }
+  esp_http_client_cleanup(client);
+  return reason;
+}
 
 Snapshot snapshot() {
   std::lock_guard<std::mutex> guard(g_lock);
