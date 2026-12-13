@@ -185,6 +185,12 @@ struct Power {
   std::string curve = battery_level::kDefaultCurve;   // "mv:percent,..."
 };
 
+// The microSD card of the board (core/sd_plan.hpp, main/sd_card.cpp): off by default. `passwords` allows an export of the settings to the card that holds the passwords, encrypted with a passphrase.
+struct Card {
+  bool enabled = false;
+  bool passwords = false;
+};
+
 // The panel's own record of events in its storage (core/event_log.hpp): off by default. Rotates in `keep` files of `max_kb` each, so it never fills the storage.
 struct Storage {
   bool enabled = false;
@@ -210,6 +216,7 @@ struct Clock {
 };
 
 struct Settings {
+  Card card;
   // The question to the server's store of firmware packages ("firmware_store": the switch, off by default, the address of the server and the node's token; see core/store_check.hpp).
   store_check::Setup firmware_store;
   std::string node_id;
@@ -543,6 +550,10 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_bool(*controls, "countdown_beeps", s.controls.countdown_beeps, "controls.countdown_beeps", problems);
     read_bool(*controls, "screen_network_password", s.controls.screen_network_password, "controls.screen_network_password", problems);
   }
+  if (const json::Value* card = document.get("card"); card != nullptr && card->is_object()) {
+    read_bool(*card, "enabled", s.card.enabled, "card.enabled", problems);
+    read_bool(*card, "passwords", s.card.passwords, "card.passwords", problems);
+  }
   if (const json::Value* camera = document.get("camera"); camera != nullptr && camera->is_object()) {
     read_bool(*camera, "enabled", s.camera.enabled, "camera.enabled", problems);
     read_text(*camera, "id", s.camera.id, 48, "camera.id", problems);
@@ -853,6 +864,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.end_object().end_object();
   w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).end_object();
   w.key("camera").begin_object().field("enabled", s.camera.enabled).field("id", s.camera.id).field("refresh_s", s.camera.refresh_s).end_object();
+  w.key("card").begin_object().field("enabled", s.card.enabled).field("passwords", s.card.passwords).end_object();
   w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).field("capacity_mah", s.power.capacity_mah).field("calibration", s.power.calibration).field("curve", s.power.curve).end_object();
   w.key("storage").begin_object().field("enabled", s.storage.enabled).field("max_kb", s.storage.max_kb).field("keep", s.storage.keep).end_object();
   w.key("voice").begin_object().field("enabled", s.voice.enabled).field("url", s.voice.url).field("wake_name", s.voice.wake_name).field("listen_s", s.voice.listen_s).field("wake_word", s.voice.wake_word).field("wake_local", s.voice.wake_local).field("binary_turn", s.voice.binary_turn)

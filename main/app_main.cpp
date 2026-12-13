@@ -57,6 +57,7 @@
 #include "display.hpp"
 #include "event_store.hpp"
 #include "power_watch.hpp"
+#include "sd_card.hpp"
 #include "log_buffer.hpp"
 #include "psram_mem.hpp"
 #include "rtc.hpp"
@@ -351,6 +352,12 @@ extern "C" void app_main() {
   // The record of events and the battery of the panel: both off by default. The record comes first so that the first thing the battery says is written down; the battery is read with the converter of the chip.
   armor::event_store::start(settings);
   armor::power_watch::start();
+  // The microSD card (card.enabled, off by default): its own task looks for it a few times after the start, and then only when it is asked for.
+  armor::sdcard::start([] {
+    bool wanted = false;
+    armor::store::with_settings([&wanted](const armor::config::Settings& s) { wanted = s.card.enabled; });
+    return wanted;
+  });
   armor::audio::set_alarm_options(settings.audio.critical_min_volume, armor::hmi::RepeatPolicy{settings.audio.siren_repeat_s, settings.audio.siren_max_repeats});
 
   const armor::netplan::Plan plan = armor::netplan::plan_network(settings, setup, armor::store::setup_code(), armor::store::mac_tail(), armor::store::mac_sum());

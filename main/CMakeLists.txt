@@ -2,8 +2,8 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 file(GLOB ARMOR_FONTS "${CMAKE_CURRENT_LIST_DIR}/fonts/*.c")
 set(ARMOR_SOURCES "api_shared.cpp" "chip_temp.cpp" "app_main.cpp" "audio.cpp" "ble_provision.cpp" "clock_sync.cpp" "board_io.cpp" "board_ethernet.cpp" "p4_mac.cpp" "display.cpp" "emblem.cpp" "entropy.cpp" "event_store.cpp" "gateway_rescue.cpp" "screen_watchdog.cpp" "github_update.cpp" "store_client.cpp" "log_buffer.cpp" "node_guard.cpp" "power_watch.cpp" "psram_mem.cpp" "req_watch.cpp" "rtc.cpp" "task_health.cpp" "node_health.cpp" "node_control.cpp" "node_diag.cpp" "improv_serial.cpp" "mqtt_link.cpp" "network.cpp"
-                  "node_store.cpp" "secret_vault.cpp" "server_link.cpp" "screen_net.cpp" "tls_cert.cpp" "ui.cpp" "ui_network.cpp" "voice.cpp" "wake_tflite_runtime.cpp" "web_server.cpp" ${ARMOR_FONTS})
-set(ARMOR_REQUIRES driver esp_adc esp_driver_gpio esp_driver_i2c esp_driver_i2s esp_event esp_eth esp_netif esp_timer esp_wifi p4_board esp_http_server esp_https_server esp_http_client esp-tls
+                  "node_store.cpp" "secret_vault.cpp" "server_link.cpp" "screen_net.cpp" "tls_cert.cpp" "ui.cpp" "ui_network.cpp" "voice.cpp" "wake_tflite_runtime.cpp" "web_server.cpp" "sd_card.cpp" "sdmmc_share.c" ${ARMOR_FONTS})
+set(ARMOR_REQUIRES driver esp_adc esp_driver_sdmmc sdmmc fatfs vfs esp_driver_gpio esp_driver_i2c esp_driver_i2s esp_event esp_eth esp_netif esp_timer esp_wifi p4_board esp_http_server esp_https_server esp_http_client esp-tls
                    app_update esp_partition esp_app_format mbedtls bootloader_support mqtt nvs_flash lwip esp_hw_support esp_system efuse heap log esp_lcd esp_psram spi_flash espcoredump esp_driver_tsens spiffs esp_hosted)
 idf_component_register(SRCS ${ARMOR_SOURCES}
                        INCLUDE_DIRS "." ".."
@@ -14,6 +14,9 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_read_mac" "-u _
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u lv_mem_init")
 # the restart esp_hosted makes when its link to the radio fails goes through app_main.cpp, which notes it first
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=eh_host_port_restart_host")
+# the transfers of the link to the radio and the sectors of the microSD card take the one lock of the shared SDMMC controller (sdmmc_share.c)
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=eh_host_port_sdio_card_init" "-Wl,--wrap=eh_host_port_sdio_read_reg" "-Wl,--wrap=eh_host_port_sdio_write_reg"
+                      "-Wl,--wrap=eh_host_port_sdio_read_block" "-Wl,--wrap=eh_host_port_sdio_write_block" "-Wl,--wrap=sdmmc_read_sectors" "-Wl,--wrap=sdmmc_write_sectors")
 
 # The web page (panel/) is compressed at configure time and embedded in the firmware: an update of the firmware updates the page.
 set(ARMOR_PANEL_DIR "${PROJECT_DIR}/panel")
