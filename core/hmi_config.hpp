@@ -25,6 +25,7 @@
 #include "ack_flow.hpp"
 #include "alarm_clip.hpp"
 #include "audio_queue.hpp"
+#include "battery_level.hpp"
 #include "json.hpp"
 #include "mqtt_tls.hpp"
 #include "net_text.hpp"
@@ -174,12 +175,14 @@ struct Controls {
   bool screen_network_password = true;
 };
 
-// The battery of the panel (core/power_gauge.hpp): off by default. The gauge chip is read every few seconds; losing the mains (the battery giving for lost_confirm_s seconds in a row) and a low charge
-// (at or below low_percent while on the battery) are logged and shown on the screen.
+// The battery of the panel (core/battery_level.hpp): off by default. The board has no fuel gauge, so the charge is estimated from the voltage of the cell; a low charge is logged and shown on the screen.
 struct Power {
   bool enabled = false;
   int low_percent = 20;
-  int lost_confirm_s = 10;
+  int lost_confirm_s = 10;   // kept for stored documents; this board cannot tell whether the mains is there
+  int capacity_mah = battery_level::kDefaultCapacityMah;
+  int calibration = 1000;    // thousandths: corrects what the divider of the board differs from the schematic
+  std::string curve = battery_level::kDefaultCurve;   // "mv:percent,..."
 };
 
 // The panel's own record of events in its storage (core/event_log.hpp): off by default. Rotates in `keep` files of `max_kb` each, so it never fills the storage.
@@ -553,6 +556,11 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_bool(*power, "enabled", s.power.enabled, "power.enabled", problems);
     read_int(*power, "low_percent", s.power.low_percent, 5, 50, "power.low_percent", problems);
     read_int(*power, "lost_confirm_s", s.power.lost_confirm_s, 3, 120, "power.lost_confirm_s", problems);
+    read_int(*power, "capacity_mah", s.power.capacity_mah, battery_level::kMinCapacityMah, battery_level::kMaxCapacityMah, "power.capacity_mah", problems);
+    read_int(*power, "calibration", s.power.calibration, battery_level::kMinCalibration, battery_level::kMaxCalibration, "power.calibration", problems);
+    read_text(*power, "curve", s.power.curve, 160, "power.curve", problems);
+    battery_level::Curve curve;
+    if (!battery_level::read_curve(s.power.curve, curve)) bad(problems, "power.curve", "invalid");
   }
   if (const json::Value* storage = document.get("storage"); storage != nullptr && storage->is_object()) {
     read_bool(*storage, "enabled", s.storage.enabled, "storage.enabled", problems);
@@ -845,7 +853,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.end_object().end_object();
   w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).end_object();
   w.key("camera").begin_object().field("enabled", s.camera.enabled).field("id", s.camera.id).field("refresh_s", s.camera.refresh_s).end_object();
-  w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).end_object();
+  w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).field("capacity_mah", s.power.capacity_mah).field("calibration", s.power.calibration).field("curve", s.power.curve).end_object();
   w.key("storage").begin_object().field("enabled", s.storage.enabled).field("max_kb", s.storage.max_kb).field("keep", s.storage.keep).end_object();
   w.key("voice").begin_object().field("enabled", s.voice.enabled).field("url", s.voice.url).field("wake_name", s.voice.wake_name).field("listen_s", s.voice.listen_s).field("wake_word", s.voice.wake_word).field("wake_local", s.voice.wake_local).field("binary_turn", s.voice.binary_turn)
       .field("end_of_speech", s.voice.end_of_speech.enabled).field("silence_ms", s.voice.end_of_speech.silence_ms).field("min_speech_ms", s.voice.end_of_speech.min_speech_ms).field("level_percent", s.voice.end_of_speech.level_percent)

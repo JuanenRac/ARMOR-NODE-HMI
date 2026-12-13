@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 add_executable(test_release test_release.cpp)
+add_executable(test_battery_level test_battery_level.cpp)
 add_executable(test_mqtt_tls test_mqtt_tls.cpp)
 add_executable(test_server_pin test_server_pin.cpp)
 # how long a web request may take to bring its body, and reading away what a refused request left
@@ -77,6 +78,7 @@ endforeach()
 
 enable_testing()
 add_test(NAME release COMMAND test_release)
+add_test(NAME battery_level COMMAND test_battery_level)
 add_test(NAME link_watch COMMAND test_link_watch)
 add_test(NAME broker_failover COMMAND test_broker_failover)
 add_test(NAME log_line COMMAND test_log_line)

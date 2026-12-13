@@ -348,9 +348,9 @@ extern "C" void app_main() {
   const bool sound_ok = armor::audio::start();
   if (!sound_ok) ESP_LOGW(kTag, "no sound: the voice assistant and the alarm tone are off");
   armor::audio::set_volume(settings.audio.volume);
-  // The record of events and the battery of the panel: both off by default. The record comes first so that the first thing the battery says is written down; the battery needs the I2C bus that the screen started.
+  // The record of events and the battery of the panel: both off by default. The record comes first so that the first thing the battery says is written down; the battery is read with the converter of the chip.
   armor::event_store::start(settings);
-  armor::power_watch::start(settings);
+  armor::power_watch::start();
   armor::audio::set_alarm_options(settings.audio.critical_min_volume, armor::hmi::RepeatPolicy{settings.audio.siren_repeat_s, settings.audio.siren_max_repeats});
 
   const armor::netplan::Plan plan = armor::netplan::plan_network(settings, setup, armor::store::setup_code(), armor::store::mac_tail(), armor::store::mac_sum());

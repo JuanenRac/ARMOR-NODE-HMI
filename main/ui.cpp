@@ -676,16 +676,14 @@ void refresh(lv_timer_t*) {
     set_text(g_screen.version, context.version);
   }
 
-  // the battery of the panel (setting power.enabled, off by default): nothing is drawn until the gauge has answered once
+  // the battery of the panel (setting power.enabled, off by default): nothing is drawn while there is no reading
   {
     const power_watch::View power = power_watch::view();
     std::string battery;
     std::uint32_t battery_colour = kMuted;
-    if (power.gauge_lost) { battery = text_of("pw_gauge"); battery_colour = kRed; }
-    else if (power.have) {
+    if (power.have) {
       battery = text_of("pw_battery") + " " + std::to_string(power.percent) + " %";
       if (power.low) { battery += "  " + text_of("pw_low"); battery_colour = kRed; }
-      else if (power.on_battery) { battery += "  " + text_of("pw_on_battery"); battery_colour = kAmber; }
     }
     set_text(g_screen.battery, battery);
     lv_obj_set_style_text_color(g_screen.battery, lv_color_hex(battery_colour), 0);
