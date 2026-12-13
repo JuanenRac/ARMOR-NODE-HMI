@@ -112,7 +112,17 @@ struct Mqtt {
 };
 
 // Where ARMOR-SERVER is and who the panel signs in as: a user an administrator made for it in Studio (an operator is enough; it never needs more).
+// A second address of the same server for when the house one does not answer (core/server_route.hpp): off by default, always HTTPS.
+struct PublicAddress {
+  bool enabled = false;
+  std::string host;
+  int port = 443;
+  std::string cert_sha256;   // "" : the usual certificate authorities (only with a password of its own)
+  std::string password;      // its own password; "" : the house one, only when the certificate is the very one of the house
+};
+
 struct ServerLink {
+  PublicAddress outside;     // "server.public"
   bool enabled = false;      // a panel that was never configured shows only its own setup
   std::string host;          // an IPv4 address or a name
   int port = 18080;
@@ -511,6 +521,22 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_secret(*server, "password", s.server.password, "server.password", problems);
     read_int(*server, "poll_s", s.server.poll_s, 1, 60, "server.poll_s", problems);
     read_bool(*server, "live_events", s.server.live_events, "server.live_events", problems);
+    if (const json::Value* outside = server->get("public"); outside != nullptr && outside->is_object()) {
+      PublicAddress& o = s.server.outside;
+      read_bool(*outside, "enabled", o.enabled, "server.public.enabled", problems);
+      const std::string stored_host = o.host;
+      const int stored_port = o.port;
+      const std::string stored_print = o.cert_sha256;
+      read_text(*outside, "host", o.host, 64, "server.public.host", problems);
+      read_int(*outside, "port", o.port, 1, 65535, "server.public.port", problems);
+      std::string typed = o.cert_sha256;
+      read_text(*outside, "cert_sha256", typed, 128, "server.public.cert_sha256", problems);
+      o.cert_sha256 = server_pin::normalize(typed);
+      if (!typed.empty() && o.cert_sha256.empty()) bad(problems, "server.public.cert_sha256", "invalid");
+      // the password belongs to that destination: another host, port or certificate without a typed password starts without one
+      if (o.host != stored_host || o.port != stored_port || o.cert_sha256 != stored_print) o.password.clear();
+      read_secret(*outside, "password", o.password, "server.public.password", problems);
+    }
   }
   if (const json::Value* display = document.get("display"); display != nullptr && display->is_object()) {
     read_int(*display, "brightness", s.display.brightness, 5, 100, "display.brightness", problems);
@@ -854,7 +880,10 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.key("server").begin_object().field("enabled", s.server.enabled).field("host", s.server.host).field("port", s.server.port).field("tls", s.server.tls)
       .field("cert_sha256", s.server.cert_sha256).field("cert_pem", s.server.cert_pem).field("user", s.server.user);
   if (secrets) w.field("password", s.server.password); else w.field("password_set", !s.server.password.empty());
-  w.field("poll_s", s.server.poll_s).field("live_events", s.server.live_events).end_object();
+  w.field("poll_s", s.server.poll_s).field("live_events", s.server.live_events);
+  w.key("public").begin_object().field("enabled", s.server.outside.enabled).field("host", s.server.outside.host).field("port", s.server.outside.port).field("cert_sha256", s.server.outside.cert_sha256);
+  if (secrets) w.field("password", s.server.outside.password); else w.field("password_set", !s.server.outside.password.empty());
+  w.end_object().end_object();
   w.key("display").begin_object().field("brightness", s.display.brightness).field("sleep_s", s.display.sleep_s).field("night_brightness", s.display.night_brightness)
       .field("night_from", s.display.night_from).field("night_to", s.display.night_to).end_object();
   w.key("audio").begin_object().field("volume", s.audio.volume).field("alarm_sound", s.audio.alarm_sound).field("min_severity", s.audio.min_severity == AlarmFloor::kCritical ? "critical" : s.audio.min_severity == AlarmFloor::kHigh ? "high" : "warning")

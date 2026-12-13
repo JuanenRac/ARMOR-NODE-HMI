@@ -29,6 +29,9 @@ void start(const config::Settings& settings);
 
 Snapshot snapshot();
 
+// True while the link goes to the public address (server.public), when no order is sent.
+bool on_public_address();
+
 // For the screen: true, with the block to draw, when what the screen shows has changed since the generation in `seen` (which is then updated). It builds the block from the link's state without
 // copying the summary, so asking twice a second costs nothing when nothing changed (core/view_model.hpp).
 bool view_changed(std::uint32_t& seen, hmi::ViewModel& out);

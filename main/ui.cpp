@@ -736,7 +736,7 @@ void refresh(lv_timer_t*) {
   // ... and so does every other reason an order did not go through: a person who gave an order and walked away must know it was not done
   if (!action_error.empty() && lv_tick_elaps(g_screen.error_since_ms) < 8000) {
     const std::string& why = action_error;
-    footer = text_of(why == "wrong_pin" ? "pin_wrong" : (why == "pin_locked" || why == "pin_not_set") ? why.c_str() : why == "no_answer" ? "action_no_answer" : (why == "forbidden" || why == "unauthorized") ? "action_forbidden" : "action_failed");
+    footer = text_of(why == "wrong_pin" ? "pin_wrong" : (why == "pin_locked" || why == "pin_not_set") ? why.c_str() : why == "no_answer" ? "action_no_answer" : why == "remote" ? "action_remote" : (why == "forbidden" || why == "unauthorized") ? "action_forbidden" : "action_failed");
   }
   // the state of the order the person just gave: on its way, then confirmed for a few seconds (a refusal is the footer above)
   if (view.action_pending) footer = text_of("action_sending");

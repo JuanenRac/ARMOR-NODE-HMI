@@ -27,6 +27,7 @@
 #include "core/pin_entry.hpp"
 #include "core/still_view.hpp"
 #include "core/server_pin.hpp"
+#include "core/server_route.hpp"
 #include "network.hpp"
 #include "psram_mem.hpp"
 
@@ -73,6 +74,20 @@ std::atomic<int> g_ws_close_code{0};          // the code of the last close fram
 constexpr std::int64_t kLiveRoundMs = 1000;   // while listening, the link task still looks at the clock this often (a frame also wakes it)
 
 std::int64_t now_ms() { return esp_timer_get_time() / 1000; }
+
+std::atomic<bool> g_remote{false};     // the link is using the public address (server.public)
+std::atomic<bool> g_answered{false};   // something came back during the current turn of the link
+
+// The settings of the link as the address in use needs them. g_lock must not be held.
+config::Settings current_settings() {
+  config::Settings s;
+  {
+    std::lock_guard<std::mutex> guard(g_lock);
+    s = g_settings;
+  }
+  if (g_remote.load()) s.server = route::outside_of(s.server);
+  return s;
+}
 
 struct Answer {
   int status = 0;            // 0: no answer at all
@@ -153,11 +168,10 @@ std::string base_url(const config::Settings& s) {
 Answer request(esp_http_client_method_t method, const std::string& path, const std::string& body, bool with_cookie, std::size_t max_body = kMaxAnswer) {
   Answer answer;
   answer.limit = max_body;
-  config::Settings s;
+  const config::Settings s = current_settings();
   std::string cookie;
   {
     std::lock_guard<std::mutex> guard(g_lock);
-    s = g_settings;
     cookie = g_cookie;
   }
   const std::string url = base_url(s) + path;
@@ -189,6 +203,7 @@ Answer request(esp_http_client_method_t method, const std::string& path, const s
   }
   if (with_cookie && !cookie.empty()) esp_http_client_set_header(client, "Cookie", cookie.c_str());
   if (esp_http_client_perform(client) == ESP_OK) answer.status = esp_http_client_get_status_code(client);
+  if (answer.status != 0) g_answered.store(true);
   esp_http_client_cleanup(client);
   return answer;
 }
@@ -226,11 +241,7 @@ hmi::Failure failure_of(const Answer& answer) {
 }
 
 bool sign_in() {
-  config::Settings s;
-  {
-    std::lock_guard<std::mutex> guard(g_lock);
-    s = g_settings;
-  }
+  const config::Settings s = current_settings();
   json::Writer w;
   w.begin_object().field("username", s.server.user).field("password", s.server.password).end_object();
   const Answer answer = request(HTTP_METHOD_POST, "/api/v1/studio/session", w.str(), false);
@@ -399,6 +410,21 @@ bool live_step() {
 }
 
 void do_pending_actions() {
+  // No order leaves over the public address: arming, disarming and acknowledging (with their PIN) only go to the address of the house.
+  if (g_remote.load() && g_action_pending) {
+    g_pending_mode = -1;
+    g_pending_acknowledge = false;
+    {
+      std::lock_guard<std::mutex> guard(g_lock);
+      std::fill(g_pending_pin.begin(), g_pending_pin.end(), '\0');
+      g_pending_pin.clear();
+      std::fill(g_pending_ack_pin.begin(), g_pending_ack_pin.end(), '\0');
+      g_pending_ack_pin.clear();
+      g_action_error = "remote";
+    }
+    g_action_pending = false;
+    return;
+  }
   const int mode = g_pending_mode.exchange(-1);
   if (mode >= 0) {
     std::string pin;
@@ -501,6 +527,14 @@ void expire_pending_orders(std::int64_t now) {
 }
 
 void link_task(void*) {
+  bool usable;
+  {
+    std::lock_guard<std::mutex> guard(g_lock);
+    usable = route::public_usable(g_settings.server);
+    if (g_settings.server.outside.enabled && !usable) ESP_LOGW(kTag, "the public address is not used: %s", route::public_refusal(g_settings.server));
+  }
+  route::Chooser chooser(usable);
+  std::string other_cookie;   // the session of the address that is not in use
   for (;;) {
     std::int64_t delay_ms = 1000;
     bool enabled;
@@ -512,6 +546,15 @@ void link_task(void*) {
       g_tracker.update(now_ms());
     }
     if (enabled && network::has_ip()) {
+      const bool to_outside = chooser.next_is_public(now_ms());
+      if (to_outside != g_remote.load()) {
+        ws_stop();   // the live channel is only kept to the address of the house
+        std::lock_guard<std::mutex> guard(g_lock);
+        g_cookie.swap(other_cookie);
+        g_remote.store(to_outside);
+      }
+      g_answered.store(false);
+      bool listening_turn = false;
       bool signed_in;
       {
         std::lock_guard<std::mutex> guard(g_lock);
@@ -523,13 +566,15 @@ void link_task(void*) {
       } else {
         do_pending_actions();
         do_panel_views();
-        const bool listening = live_step();   // the summary arrives by the live channel: nothing to ask
+        const bool listening = !to_outside && live_step();   // the summary arrives by the live channel: nothing to ask
+        listening_turn = listening;
         if (!listening) poll_summary();
         std::lock_guard<std::mutex> guard(g_lock);
         g_tracker.set_live_heartbeat_ms(listening ? g_live.heartbeat_ms() : 0);
         g_tracker.update(now_ms());
         delay_ms = listening ? kLiveRoundMs : g_tracker.next_delay_ms();
       }
+      chooser.ended(now_ms(), listening_turn || g_answered.load());
     }
     if (g_camera_open.load()) delay_ms = std::min<std::int64_t>(delay_ms, 1000);   // the picture on screen is asked for on its own pace
     if (g_action_pending) delay_ms = std::min<std::int64_t>(delay_ms, 2000);   // an order that waits is looked at soon, to be sent or dropped
@@ -549,6 +594,8 @@ void start(const config::Settings& settings) {
   // It reads from the server over HTTPS and writes nothing to the flash (the settings are saved from the panel, not from here): its 8 KB stack is in the external RAM.
   if (g_task == nullptr) armor::memory::start_task(link_task, "server-link", 8192, nullptr, 4, &g_task);
 }
+
+bool on_public_address() { return g_remote.load(); }
 
 Snapshot snapshot() {
   std::lock_guard<std::mutex> guard(g_lock);

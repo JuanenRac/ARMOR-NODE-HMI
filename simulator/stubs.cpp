@@ -57,6 +57,7 @@ View view() { return sim::g_scene.voice; }
 }  // namespace voice_task
 
 namespace server_link {
+bool on_public_address() { return false; }
 Snapshot snapshot() {
   Snapshot snap;
   snap.link = sim::g_scene.link;
