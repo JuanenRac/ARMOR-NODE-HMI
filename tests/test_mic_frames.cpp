@@ -38,7 +38,19 @@ static void test_bad_arguments_write_nothing() {
   CHECK(extract_slot(in, 2, 1, out) == 2 && out[0] == 2 && out[1] == 4);
 }
 
+static void test_the_level_of_the_microphone_test() {
+  std::vector<std::int16_t> quiet(800, 1200);   // a constant is no sound
+  CHECK(level_of(quiet.data(), quiet.size()) == 0);
+  std::vector<std::int16_t> loud, soft;
+  for (int i = 0; i < 800; ++i) loud.push_back(static_cast<std::int16_t>(i % 2 == 0 ? 32000 : -32000));
+  for (int i = 0; i < 800; ++i) soft.push_back(static_cast<std::int16_t>(i % 2 == 0 ? 1000 : -1000));
+  CHECK(level_of(loud.data(), loud.size()) >= 99);
+  CHECK(level_of(soft.data(), soft.size()) > 30 && level_of(soft.data(), soft.size()) < 70);
+  CHECK(level_of(nullptr, 4) == 0 && level_of(soft.data(), 0) == 0);
+}
+
 int main() {
+  test_the_level_of_the_microphone_test();
   test_each_slot_is_its_own_microphone();
   test_the_listened_slot_is_the_first_and_never_mixes_two();
   test_bad_arguments_write_nothing();

@@ -43,6 +43,12 @@ hmi::SirenRepeater g_repeater;
 int g_critical_unacknowledged = 0;
 TaskHandle_t g_audio_task = nullptr;
 
+// Starting the codec (and writing its log) takes about 6 KB of stack, and whoever plays first starts it: the task that plays, and the ones of the voice and of the alarm clips, have this much.
+constexpr int kStackBytes = 10240;
+constexpr std::int64_t kMeterMs = 3000;   // how long one ask keeps the microphone read
+std::atomic<int> g_level{-1};
+std::atomic<std::int64_t> g_meter_until{0};
+
 std::uint64_t now_ms() { return static_cast<std::uint64_t>(esp_timer_get_time()) / 1000ULL; }
 
 bool open_i2s() {
@@ -194,10 +200,25 @@ void play_locked(const std::int16_t* samples, std::size_t count, hmi::Sound soun
   apply_volume(g_volume);
 }
 
+// One look at the microphone for the test on the screen: 50 ms of the line. The buffers are static (only this task reads them) because they are too big for its stack. A voice turn that holds the
+// codec keeps the last level: the test never waits for it.
+void meter_once() {
+  std::unique_lock<std::mutex> guard(g_lock, std::try_to_lock);
+  if (!guard.owns_lock()) return;
+  if (g_microphone == nullptr || !open_microphone()) { g_level.store(-1); return; }
+  constexpr std::size_t kFrames = 800;
+  static std::int16_t frame[kFrames * mic::kSlots];
+  static std::int16_t mono[kFrames];
+  if (esp_codec_dev_read(g_microphone, frame, sizeof frame) != ESP_CODEC_DEV_OK) return;
+  mic::extract_slot(frame, kFrames, mic::kUsedSlot, mono);
+  g_level.store(mic::level_of(mono, kFrames));
+}
+
 // The one task that plays the queued sounds, the most important first, and sounds the siren again while a critical alarm has nobody's attention.
 void audio_task(void*) {
   for (;;) {
-    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(500));
+    const bool metering = static_cast<std::int64_t>(now_ms()) < g_meter_until.load();
+    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(metering ? 20 : 500));
     for (;;) {
       hmi::Sound sound = hmi::Sound::kNotice;
       {
@@ -212,6 +233,8 @@ void audio_task(void*) {
       std::lock_guard<std::mutex> guard(g_lock);
       play_locked(samples.data(), samples.size(), sound);
     }
+    if (static_cast<std::int64_t>(now_ms()) < g_meter_until.load()) meter_once();
+    else g_level.store(-1);
   }
 }
 }  // namespace
@@ -225,7 +248,7 @@ bool start() {
   if (g_speaker == nullptr) ESP_LOGE(kTag, "the codec (ES8311) does not answer");
   g_ready = g_speaker != nullptr || g_microphone != nullptr;
   if (g_ready) ESP_LOGI(kTag, "sound is up: speaker and microphone");
-  if (g_speaker != nullptr && g_audio_task == nullptr) xTaskCreate(audio_task, "audio", 4096, nullptr, 3, &g_audio_task);
+  if (g_speaker != nullptr && g_audio_task == nullptr) xTaskCreate(audio_task, "audio", kStackBytes, nullptr, 3, &g_audio_task);
   return g_ready;
 }
 
@@ -293,6 +316,18 @@ void beep(Tone tone) {
     g_queue.push(sound, now);
   }
   xTaskNotifyGive(g_audio_task);
+}
+
+int microphone_level() {
+  if (g_microphone == nullptr || g_audio_task == nullptr) return -1;
+  g_meter_until.store(static_cast<std::int64_t>(now_ms()) + kMeterMs);
+  xTaskNotifyGive(g_audio_task);
+  return g_level.load();
+}
+
+void stop_microphone_test() {
+  g_meter_until.store(0);
+  g_level.store(-1);
 }
 
 }  // namespace armor::audio

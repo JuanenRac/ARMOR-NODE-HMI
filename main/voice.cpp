@@ -362,7 +362,7 @@ void start(const config::Settings& settings) {
     g_session.set_enabled(settings.voice.enabled && audio::ready(), now_ms());
     g_gate.set_enabled(settings.voice.enabled && (settings.voice.wake_word || settings.voice.wake_local) && audio::ready());   // off unless the assistant and one way of hearing the wake word are on
   }
-  if (g_task == nullptr && settings.voice.enabled) xTaskCreate(voice_task, "voice", 8192, nullptr, 3, &g_task);
+  if (g_task == nullptr && settings.voice.enabled) xTaskCreate(voice_task, "voice", 10240, nullptr, 3, &g_task);
 }
 
 void press() {

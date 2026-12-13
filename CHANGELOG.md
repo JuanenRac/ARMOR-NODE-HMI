@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The sound and the microphone can be tried, and the start of the codec no longer overflows a task:** the tasks that may start the codec (sound, voice, alarm clips) have 10 KB of stack (4 to 8 KB before; the same fault restarted the solar screen of the family), and the sound module gives the level of the microphone (0 to 100, read into static buffers, only while the test asks; nothing is recorded, kept or sent). Host test `test_mic_frames`; not tried on a board.
 - The README files were regenerated: the figures and the descriptions follow the code.
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 

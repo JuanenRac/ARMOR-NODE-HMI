@@ -299,7 +299,7 @@ bool start_clip_task(const armor::clip::Request& request, armor::hmi::Cue fallba
   if (!g_clip_busy.compare_exchange_strong(expected, true)) return false;
   ClipJob* job = new (std::nothrow) ClipJob{request, fallback};
   if (job == nullptr) { g_clip_busy = false; return false; }
-  if (xTaskCreate(clip_task, "alarm-clip", 8192, job, 2, nullptr) != pdPASS) { delete job; g_clip_busy = false; return false; }
+  if (xTaskCreate(clip_task, "alarm-clip", 10240, job, 2, nullptr) != pdPASS) { delete job; g_clip_busy = false; return false; }
   return true;
 }
 }  // namespace

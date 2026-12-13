@@ -41,4 +41,8 @@ void beep(Tone tone);
 // It returns when the samples have been handed to the codec, so call it from a task of its own. False when the sound is not ready.
 bool play_clip(const std::int16_t* samples, std::size_t count);
 
+// The microphone test of the screen: each call keeps the microphone read for some seconds more and gives the last level, 0 to 100; -1 while there is none. Nothing is recorded, kept or sent.
+int microphone_level();
+void stop_microphone_test();
+
 }  // namespace armor::audio
