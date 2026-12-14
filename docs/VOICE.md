@@ -46,6 +46,10 @@ A server that does not take it (the administrator turned it off with `voice.mult
 ("I could not do that"). The panel listens for at most 15 seconds (the service takes 480 KB of audio) and accepts at most 320 KB of answer (the service sends at most 200 KB of audio, which is about 267 KB as base64): the audio is
 taken out of the text by hand (`core/voice_answer.hpp`) because the JSON reader of the node refuses documents over 64 KB, and an answer longer than 320 KB is refused whole and said so (*reply_too_long*).
 
+## Disarming by voice
+
+The panel needs nothing for it: ARMOR-SERVER and ARMOR-VOICE-AI decide. When the server asks no PIN to disarm (its option `voice.disarm_pin_required` is off, as delivered, and `alarm.disarm_pin` is not `always`), saying to disarm makes the assistant ask "Disarm the system? Say yes to confirm." and a spoken yes disarms. With a PIN asked, the assistant says to use the screen. Anybody who can be heard near the panel can then disarm, so place the panel and choose the option with that in mind. Not tried on a board.
+
 ## Privacy
 
 The microphone is open only between the touch and the end of the recording; no audio is stored on the panel and none leaves it unless the voice is on. The address of the service is the
