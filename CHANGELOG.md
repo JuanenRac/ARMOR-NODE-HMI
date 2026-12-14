@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.0] - Shared firmware base and latest changes
+
 - **The shared firmware base follows the contract of the server alerts:** the wire check of the messages knows the new cases; `firmware_base.lock` and the shared files are the ones written by `sync_firmware_base.py` of ARMOR-COMMON. Not tried on a board.
 - The screen simulator builds again (a stand-in of the header of the flash partitions) and draws the PIN and every section of Settings.
 - **Each alarm on the screen says who raised it and since when:** after the words of the alarm come the node or device and the hour (the date too when it is not of today), on two lines when it needs them. The value and the limit that raised it are not shown: the summary the server sends does not carry them.
