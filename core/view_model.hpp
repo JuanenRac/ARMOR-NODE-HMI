@@ -16,14 +16,39 @@ namespace armor::hmi {
 
 constexpr std::size_t kViewAlarmRows = 6;       // as many lines as the summary carries and the screen has room for
 constexpr std::size_t kViewCodeBytes = 40;      // an alarm code, cut to fit (the codes of the server are short words)
+constexpr std::size_t kViewSourceBytes = 24;   // who raised an alarm, cut to fit
 constexpr std::size_t kViewErrorBytes = 24;     // the short code of the last order that failed
+
+// The seconds since 1970 of a time the server writes ("2026-01-01T09:30:00Z", with or without fractions of a second; always UTC); 0 for anything else.
+inline std::int64_t utc_seconds(std::string_view text) {
+  const auto number = [text](std::size_t at, std::size_t size) {
+    int value = 0;
+    for (std::size_t i = at; i < at + size; ++i) {
+      if (text[i] < '0' || text[i] > '9') return -1;
+      value = value * 10 + (text[i] - '0');
+    }
+    return value;
+  };
+  if (text.size() < 20 || text[4] != '-' || text[7] != '-' || text[10] != 'T' || text[13] != ':' || text[16] != ':' || text.back() != 'Z') return 0;
+  int year = number(0, 4);
+  const int month = number(5, 2), day = number(8, 2), hour = number(11, 2), minute = number(14, 2), second = number(17, 2);
+  if (year < 1970 || month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60) return 0;
+  year -= month <= 2 ? 1 : 0;   // days of the civil calendar, with the year starting in March
+  const std::int64_t era = year / 400, of_era = year - era * 400;
+  const std::int64_t of_year = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
+  const std::int64_t days = era * 146097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719468;
+  return days * 86400 + hour * 3600 + minute * 60 + second;
+}
 
 struct AlarmRowView {
   char code[kViewCodeBytes] = {};
   Severity severity = Severity::kWarning;
   bool acknowledged = false;
+  char source[kViewSourceBytes] = {};   // who raised it (the node or the device), cut to fit
+  std::int64_t raised_s = 0;            // since when, seconds since 1970 UTC; 0: not known
   bool operator==(const AlarmRowView& other) const {
-    return severity == other.severity && acknowledged == other.acknowledged && std::strncmp(code, other.code, kViewCodeBytes) == 0;
+    return severity == other.severity && acknowledged == other.acknowledged && std::strncmp(code, other.code, kViewCodeBytes) == 0 && raised_s == other.raised_s &&
+           std::strncmp(source, other.source, kViewSourceBytes) == 0;
   }
 };
 
@@ -67,7 +92,7 @@ struct ViewModel {
 };
 
 static_assert(std::is_trivially_copyable_v<ViewModel>, "the block is copied with no allocation");
-static_assert(sizeof(ViewModel) < 512, "the block stays small");
+static_assert(sizeof(ViewModel) < 1024, "the block stays small");
 
 // A text into a fixed field, cut when it is too long and always ended.
 template <std::size_t N>
@@ -108,6 +133,8 @@ inline ViewModel make_view(const Summary& summary, Link link, bool have_summary,
     copy_text(row.code, line.code);
     row.severity = line.severity;
     row.acknowledged = line.acknowledged;
+    copy_text(row.source, line.source_id);
+    row.raised_s = utc_seconds(line.raised_at);
   }
   return view;
 }

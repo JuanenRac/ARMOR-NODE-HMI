@@ -35,6 +35,7 @@ struct Page {
   lv_timer_t* timer = nullptr;
   Look look;
   std::function<void()> restart;
+  std::function<void()> signed_in;
   Purpose purpose = Purpose::kNetwork;
   View shown = View::kNone;
   std::string web_shown;   // what the Web page last drew: it is built again when that changes
@@ -267,7 +268,7 @@ void build_sign_in() {
   clear_widgets();
   const Look& look = g_page.look;
   g_page.shown = View::kSignIn;
-  label(g_page.root, 20, 18, 590, text_of(g_page.purpose == Purpose::kWeb ? "web_title" : "net_title"), look.normal, kCyan);
+  label(g_page.root, 20, 18, 590, text_of(g_page.purpose == Purpose::kWeb ? "web_title" : g_page.purpose == Purpose::kAdmin ? "set_title" : "net_title"), look.normal, kCyan);
   button(g_page.root, 628, 8, 180, 48, kBorder, kText, text_of("back"), look.small, on_back);
   button(g_page.root, 824, 8, 180, 48, kGreen, kDark, text_of("net_sign_in"), look.small, on_sign_in);
   label(g_page.root, 20, 76, 980, text_of("net_sign_hint"), look.small, kMuted);
@@ -417,7 +418,10 @@ void take_result() {
   g_page.asked = screen_net::Job::kNone;
   switch (result.job) {
     case screen_net::Job::kSignIn:
-      if (result.ok) {
+      if (result.ok && g_page.purpose == Purpose::kAdmin) {
+        g_page.close_asked = true;
+        if (g_page.signed_in) g_page.signed_in();
+      } else if (result.ok) {
         if (g_page.purpose == Purpose::kNetwork) load_current();
         g_page.next = g_page.purpose == Purpose::kWeb ? View::kWeb : View::kForm;
       } else {
@@ -451,7 +455,7 @@ void take_result() {
         say(result.error.rfind("account_", 0) == 0 ? text_of(result.error) : text_of("net_failed") + " (" + result.error + ")");
       }
       break;
-    case screen_net::Job::kNone: break;
+    default: break;   // kNone, and the jobs of the Settings menu
   }
 }
 
@@ -474,18 +478,21 @@ void tick(lv_timer_t*) {
 }
 }  // namespace
 
-void open(lv_obj_t* page, const Look& look, bool ask_password, std::function<void()> restart, Purpose purpose) {
+void open(lv_obj_t* page, const Look& look, bool ask_password, std::function<void()> restart, Purpose purpose, std::function<void()> signed_in) {
   close();
   g_page.root = page;
   g_page.look = look;
   g_page.restart = std::move(restart);
+  g_page.signed_in = std::move(signed_in);
   g_page.seen = screen_net::result().serial;
   lv_obj_remove_flag(page, LV_OBJ_FLAG_HIDDEN);
   g_page.purpose = purpose;
   if (purpose == Purpose::kAccount) {
     build_account();
-  } else if (purpose == Purpose::kWeb || ask_password) {
+  } else if (purpose == Purpose::kAdmin || ask_password) {
     build_sign_in();
+  } else if (purpose == Purpose::kWeb) {
+    build_web();   // from the Settings menu: the PIN has been asked
   } else {
     load_current();
     build_form();

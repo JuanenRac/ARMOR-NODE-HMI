@@ -9,7 +9,9 @@
 
 extern "C" {
 #include "esp_log.h"
+#include "esp_random.h"
 #include "esp_timer.h"
+#include "nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 }
@@ -23,6 +25,8 @@ extern "C" {
 #include "node_store.hpp"
 #include "web_access_state.hpp"
 #include "web_server.hpp"
+#include "core/settings_pin.hpp"
+#include "settings_file.hpp"
 
 namespace armor::screen_net {
 namespace {
@@ -40,6 +44,39 @@ struct Task {
 };
 
 std::uint64_t now_ms() { return static_cast<std::uint64_t>(esp_timer_get_time()) / 1000ULL; }
+
+constexpr const char* kPinSpace = "armor_ui";
+constexpr const char* kPinKey = "pin";
+std::mutex g_pin_lock;
+settingspin::Gate g_pin;
+
+void write_pin(const settingspin::Record& record) {
+  nvs_handle_t handle = 0;
+  if (nvs_open(kPinSpace, NVS_READWRITE, &handle) != ESP_OK) return;
+  if (nvs_set_blob(handle, kPinKey, &record, sizeof record) != ESP_OK || nvs_commit(handle) != ESP_OK) ESP_LOGE(kTag, "the settings PIN could not be stored");
+  nvs_close(handle);
+}
+
+void run_pin(const Task& task, Result& out) {
+  int minutes = 5;
+  store::with_settings([&minutes](const config::Settings& s) { minutes = s.controls.pin_unlock_min; });
+  std::lock_guard<std::mutex> guard(g_pin_lock);
+  g_pin.set_minutes(minutes);
+  const std::int64_t now = static_cast<std::int64_t>(now_ms());
+  if (task.job == Job::kPinSet) {
+    settingspin::Salt salt{};
+    esp_fill_random(salt.data(), salt.size());
+    out.ok = g_pin.set_pin(task.first, salt, now);
+    if (out.ok) write_pin(g_pin.record());
+    else out.error = "bad";
+    return;
+  }
+  const settingspin::Result result = g_pin.enter(task.first, now);
+  write_pin(g_pin.record());
+  out.ok = result == settingspin::Result::kOk;
+  out.wait_s = static_cast<unsigned>((g_pin.locked_for_ms(now) + 999) / 1000);
+  if (!out.ok) out.error = "bad";
+}
 
 void run_sign_in(const Task& task, Result& out) {
   if (!g_throttle.shared_allowed(now_ms())) {
@@ -119,6 +156,12 @@ void work(void* argument) {
     if (task->job == Job::kSignIn) run_sign_in(*task, out);
     else if (task->job == Job::kSearch) run_search(out);
     else if (task->job == Job::kAccount) run_account(*task, out);
+    else if (task->job == Job::kPinEnter || task->job == Job::kPinSet) run_pin(*task, out);
+    else if (task->job == Job::kCardExport || task->job == Job::kCardImport) {
+      out.error = task->job == Job::kCardExport ? settings_file::to_card(task->first) : settings_file::from_card(task->first);
+      out.ok = out.error.empty();
+      out.restart_needed = out.ok && task->job == Job::kCardImport;
+    }
     else run_save(*task, out);   // kSave and kWeb: a settings document
     for (char& c : task->first) c = 0;   // what was typed (a password, or a document with one) is not left in freed memory
     for (char& c : task->second) c = 0;
@@ -197,5 +240,63 @@ Web web() {
   if (status.has_ip) out.address = status.ip;
   return out;
 }
+
+
+Prefs prefs() {
+  Prefs out;
+  store::with_settings([&out](const config::Settings& s) {
+    out.brightness = s.display.brightness;
+    out.sleep_s = s.display.sleep_s;
+    out.volume = s.audio.volume;
+    out.alarm_sound = s.audio.alarm_sound;
+    out.min_severity = s.audio.min_severity == config::AlarmFloor::kCritical ? "critical" : s.audio.min_severity == config::AlarmFloor::kHigh ? "high" : "warning";
+    out.siren_repeat_s = s.audio.siren_repeat_s;
+    out.camera_enabled = s.camera.enabled;
+    out.camera_id = s.camera.id;
+    out.camera_refresh_s = s.camera.refresh_s;
+    out.server_enabled = s.server.enabled;
+    out.server_host = s.server.host;
+    out.server_port = s.server.port;
+    out.public_enabled = s.server.outside.enabled;
+    out.public_host = s.server.outside.host;
+    out.public_port = s.server.outside.port;
+    out.card_enabled = s.card.enabled;
+    out.card_passwords = s.card.passwords;
+    out.power_enabled = s.power.enabled;
+    out.pin_unlock_min = s.controls.pin_unlock_min;
+  });
+  return out;
+}
+
+void init() {
+  settingspin::Record record;
+  nvs_handle_t handle = 0;
+  if (nvs_open(kPinSpace, NVS_READONLY, &handle) != ESP_OK) return;
+  std::size_t size = sizeof record;
+  if (nvs_get_blob(handle, kPinKey, &record, &size) == ESP_OK && size == sizeof record) {
+    std::lock_guard<std::mutex> guard(g_pin_lock);
+    g_pin.restore(record, static_cast<std::int64_t>(now_ms()));
+  }
+  nvs_close(handle);
+}
+
+PinState pin_state() {
+  std::lock_guard<std::mutex> guard(g_pin_lock);
+  const std::int64_t now = static_cast<std::int64_t>(now_ms());
+  PinState out;
+  out.set = g_pin.record().set;
+  out.unlocked = g_pin.unlocked(now);
+  out.locked_s = static_cast<int>((g_pin.locked_for_ms(now) + 999) / 1000);
+  return out;
+}
+
+bool pin_enter(const std::string& digits) { return begin(Job::kPinEnter, digits, {}); }
+bool pin_set(const std::string& digits) { return begin(Job::kPinSet, digits, {}); }
+void pin_close() {
+  std::lock_guard<std::mutex> guard(g_pin_lock);
+  g_pin.close();
+}
+bool card_export(const std::string& passphrase) { return begin(Job::kCardExport, passphrase, {}); }
+bool card_import(const std::string& passphrase) { return begin(Job::kCardImport, passphrase, {}); }
 
 }  // namespace armor::screen_net

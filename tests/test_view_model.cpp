@@ -41,11 +41,18 @@ static void test_the_block() {
   CHECK(v.energy.present && v.energy.reporting && v.energy.has_battery && v.energy.pv_w == 1200 && v.energy.load_w == 800 && v.energy.battery_w == 400 && v.energy.soc_percent == 77);
   CHECK(v.alarm_count == 2 && std::string(v.alarms[0].code) == "intrusion" && v.alarms[0].severity == Severity::kCritical && !v.alarms[0].acknowledged);
   CHECK(std::string(v.alarms[1].code) == "node_offline" && v.alarms[1].acknowledged);
+  CHECK(std::string(v.alarms[0].source) == "radar-1" && v.alarms[0].raised_s == 1767225600 && v.alarms[1].raised_s == 0);
+  CHECK(utc_seconds("2024-02-29T23:59:59.500Z") == 1709251199 && utc_seconds("yesterday") == 0);
   CHECK(!v.action_pending && v.action_error[0] == '\0');
-  // what the screen never draws is not in the block: the ids, the sources and the times
+  // what the screen never draws is not in the block: the ids and the clock of the server; who raised an alarm and since when are drawn
   Summary other = s;
-  other.revision = 8; other.server_time_ms = 999999; other.alarms[0].id = "different"; other.alarms[0].source_id = "radar-2"; other.alarms[0].raised_at = "later";
+  other.revision = 8; other.server_time_ms = 999999; other.alarms[0].id = "different";
   CHECK(make_view(other, Link::kOnline, true, true, false, "") == v);
+  other.alarms[0].source_id = "radar-2";
+  CHECK(make_view(other, Link::kOnline, true, true, false, "") != v);
+  other = s;
+  other.alarms[0].raised_at = "2026-01-01T00:00:01Z";
+  CHECK(make_view(other, Link::kOnline, true, true, false, "") != v);
 }
 
 static void test_without_a_summary() {

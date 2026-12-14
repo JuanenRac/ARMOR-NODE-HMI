@@ -232,12 +232,12 @@ static void test_settings() {
   CHECK(config::load(document, base, out, problems) && problems.empty());
   CHECK(out.power.enabled && out.power.low_percent == 30 && out.power.lost_confirm_s == 20 && out.storage.enabled && out.storage.max_kb == 512 && out.storage.keep == 6);
   const std::string stored = config::to_json(out, true);
-  CHECK(stored.find("\"power\":{\"enabled\":true,\"low_percent\":30,\"lost_confirm_s\":20}") != std::string::npos);
+  CHECK(stored.find("\"power\":{\"enabled\":true,\"low_percent\":30,\"lost_confirm_s\":20,") != std::string::npos);
   CHECK(stored.find("\"storage\":{\"enabled\":true,\"max_kb\":512,\"keep\":6}") != std::string::npos);
   config::Settings back;
   problems.clear();
   CHECK(config::load(stored, base, back, problems) && back.power.low_percent == 30 && back.storage.keep == 6 && config::to_json(back, true) == stored);
-  CHECK(config::to_json(base, true).find("\"power\":{\"enabled\":false,\"low_percent\":20,\"lost_confirm_s\":10}") != std::string::npos);
+  CHECK(config::to_json(base, true).find("\"power\":{\"enabled\":false,\"low_percent\":20,\"lost_confirm_s\":10,") != std::string::npos);
   const auto refuses = [&](const char* text, const char* path) {
     config::Problems p;
     config::Settings o;

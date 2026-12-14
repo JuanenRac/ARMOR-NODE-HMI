@@ -26,6 +26,7 @@
 #include "alarm_clip.hpp"
 #include "audio_queue.hpp"
 #include "battery_level.hpp"
+#include "settings_pin.hpp"
 #include "json.hpp"
 #include "mqtt_tls.hpp"
 #include "net_text.hpp"
@@ -183,6 +184,8 @@ struct Controls {
   // The network page of the screen asks for the user and password of an administrator of this panel first (checked on the panel, so it works with no network). On: whoever stands at the panel
   // could otherwise point it at another network.
   bool screen_network_password = true;
+  // How long the Settings menu of the screen stays open after its PIN (core/settings_pin.hpp): 1, 5 or 60 minutes, chosen in its System section.
+  int pin_unlock_min = 5;
 };
 
 // The battery of the panel (core/battery_level.hpp): off by default. The board has no fuel gauge, so the charge is estimated from the voltage of the cell; a low charge is logged and shown on the screen.
@@ -575,6 +578,7 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_bool(*controls, "preflight", s.controls.preflight, "controls.preflight", problems);
     read_bool(*controls, "countdown_beeps", s.controls.countdown_beeps, "controls.countdown_beeps", problems);
     read_bool(*controls, "screen_network_password", s.controls.screen_network_password, "controls.screen_network_password", problems);
+    read_int(*controls, "pin_unlock_min", s.controls.pin_unlock_min, 1, 60, "controls.pin_unlock_min", problems);
   }
   if (const json::Value* card = document.get("card"); card != nullptr && card->is_object()) {
     read_bool(*card, "enabled", s.card.enabled, "card.enabled", problems);
@@ -751,6 +755,7 @@ inline Problems validate(const Settings& s) {
   if (s.retry_wifi_max_ms < s.retry_wifi_first_ms) bad(problems, "retry.wifi_max_ms", "invalid");     // the ceiling is never below the first wait
   if (s.retry_mqtt_max_ms < s.retry_mqtt_first_ms) bad(problems, "retry.mqtt_max_ms", "invalid");
   if (!s.hostname.empty() && !net::valid_hostname(s.hostname)) bad(problems, "node.hostname", "invalid");
+  if (!settingspin::minutes_is_valid(s.controls.pin_unlock_min)) bad(problems, "controls.pin_unlock_min", "range");
   if (s.audio.critical_min_volume < 0 || s.audio.critical_min_volume > 100) bad(problems, "audio.critical_min_volume", "range");
   if (!hmi::repeat_every_is_valid(s.audio.siren_repeat_s)) bad(problems, "audio.siren_repeat_s", "range");
   if (s.audio.siren_max_repeats < hmi::kRepeatsMin || s.audio.siren_max_repeats > hmi::kRepeatsMax) bad(problems, "audio.siren_max_repeats", "range");
@@ -891,7 +896,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.key("tone_by_source").begin_object();
   for (int kind = 0; kind < hmi::kSourceKinds; ++kind) w.field(hmi::source_name(kind), hmi::tone_name(s.audio.tone_by_source[static_cast<std::size_t>(kind)]));
   w.end_object().end_object();
-  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).end_object();
+  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).field("pin_unlock_min", s.controls.pin_unlock_min).end_object();
   w.key("camera").begin_object().field("enabled", s.camera.enabled).field("id", s.camera.id).field("refresh_s", s.camera.refresh_s).end_object();
   w.key("card").begin_object().field("enabled", s.card.enabled).field("passwords", s.card.passwords).end_object();
   w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).field("capacity_mah", s.power.capacity_mah).field("calibration", s.power.calibration).field("curve", s.power.curve).end_object();

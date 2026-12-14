@@ -57,6 +57,7 @@
 #include "display.hpp"
 #include "event_store.hpp"
 #include "power_watch.hpp"
+#include "screen_net.hpp"
 #include "sd_card.hpp"
 #include "log_buffer.hpp"
 #include "psram_mem.hpp"
@@ -429,6 +430,7 @@ extern "C" void app_main() {
     armor::server_link::start(settings);
     armor::voice_task::start(settings);
   }
+  armor::screen_net::init();   // the settings PIN, read once
   if (screen_ok) {
     armor::ui::start([]() {
       // The screen asks twice a second; what it takes from the settings (the language, the voice, the address) changes rarely, so it is read again every few seconds only and the settings are

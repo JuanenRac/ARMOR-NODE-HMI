@@ -38,7 +38,7 @@ int main() {
   off.ended(1, false);
   CHECK(!off.on_public());
 
-  config::Settings base, out;
+  config::Settings base = config::default_settings("a1b2c3"), out;
   config::Problems problems;
   CHECK(config::load("{\"server\":{\"public\":{\"enabled\":true,\"host\":\"a.example.org\",\"password\":\"abcdefgh\"}}}", base, out, problems));
   CHECK(out.server.outside.port == 443 && out.server.outside.password == "abcdefgh");

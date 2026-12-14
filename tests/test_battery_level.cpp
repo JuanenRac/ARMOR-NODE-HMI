@@ -18,7 +18,7 @@ int main() {
   CHECK(gauge.read(3700, curve, 20).low);
   CHECK(gauge.read(4180, curve, 0).present && !gauge.state().low);
 
-  armor::config::Settings base, out;
+  armor::config::Settings base = armor::config::default_settings("a1b2c3"), out;
   armor::config::Problems problems;
   CHECK(armor::config::load("{\"power\":{\"enabled\":true,\"capacity_mah\":3000}}", base, out, problems));
   CHECK(out.power.enabled && out.power.capacity_mah == 3000 && out.power.curve == kDefaultCurve);

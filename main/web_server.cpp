@@ -46,7 +46,6 @@
 #include "store_client.hpp"
 #include "log_buffer.hpp"
 #include "mqtt_link.hpp"
-#include "core/config_backup.hpp"
 #include "settings_file.hpp"
 #include "api_shared.hpp"
 #include "clock_sync.hpp"
@@ -467,15 +466,9 @@ esp_err_t post_config_import(httpd_req_t* r) {
   if (!passphrase.empty() && !is_tls(r)) return send_error(r, 403, "https_required");
   const std::string file = document.string_or("file", "");
   // a list of networks that would shut out the person who is importing is refused
-  {
-    const std::unique_ptr<config::Settings> now(new (std::nothrow) config::Settings(store::settings()));
-    if (!now) return send_error(r, 500, "no_memory");
-    const std::unique_ptr<backup::Loaded> loaded(new (std::nothrow) backup::Loaded(backup::load(*now, file, passphrase)));
-    if (!loaded) return send_error(r, 500, "no_memory");
-    if (!loaded->error.empty()) return send_error(r, 422, loaded->error.c_str());
-    if (!adminsrc::allowed(source_of(r), loaded->next.admin_sources) && !gatewayrescue::admits_source(source_of(r))) return send_error(r, 422, "would_lock_out");
-  }
-  const std::string error = settings_file::apply(file, passphrase);
+  const std::string error = settings_file::apply(file, passphrase, [r](const config::Settings& next) {
+    return !adminsrc::allowed(source_of(r), next.admin_sources) && !gatewayrescue::admits_source(source_of(r)) ? std::string("would_lock_out") : std::string();
+  });
   if (!error.empty()) return send_error(r, 422, error.c_str());
   ESP_LOGI(kTag, "settings imported by \"%s\"", who.user.c_str());
   return send_ok(r, true);

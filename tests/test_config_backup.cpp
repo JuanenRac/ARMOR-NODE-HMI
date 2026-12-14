@@ -8,25 +8,25 @@
 using namespace armor;
 
 int main() {
-  config::Settings now;
+  config::Settings now = config::default_settings("a1b2c3");
   now.server.host = "10.0.0.2";
   now.server.password = "server-secret-word";
   now.sta.ssid = "house";
   now.sta.password = "wifi-secret-word";
-  now.command_key = "order-key";
+  now.command_key = std::string(64, 'a');
   std::uint8_t salt[backup::kSaltBytes] = {1, 2, 3}, nonce[seal::kNonceBytes] = {4, 5};
 
   const std::string plain = backup::save(now, "", salt, nonce);
   CHECK(plain.find("secret-word") == std::string::npos);
   backup::Loaded same = backup::load(now, plain, "");
-  CHECK(same.error.empty() && !same.has_secrets && same.next.server.password == "server-secret-word" && same.next.command_key == "order-key");
+  CHECK(same.error.empty() && !same.has_secrets && same.next.server.password == "server-secret-word" && same.next.command_key == std::string(64, 'a'));
 
   CHECK(backup::save(now, "short", salt, nonce).empty());
   const std::string sealed = backup::save(now, "a long passphrase", salt, nonce, backup::kLeastIterations);
   CHECK(!sealed.empty() && sealed.find("secret-word") == std::string::npos);
   CHECK(backup::load(now, sealed, "").error == "needs_passphrase");
   CHECK(backup::load(now, sealed, "another passphrase").error == "wrong_passphrase");
-  config::Settings fresh;
+  config::Settings fresh = config::default_settings("d4e5f6");
   const backup::Loaded opened = backup::load(fresh, sealed, "a long passphrase");
   CHECK(opened.error.empty() && opened.has_secrets && opened.next.sta.password == "wifi-secret-word" && opened.next.server.password == "server-secret-word");
   std::string changed = sealed;

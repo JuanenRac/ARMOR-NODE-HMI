@@ -9,9 +9,11 @@
 #include "audio.hpp"
 #include "display.hpp"
 #include "github_update.hpp"
+#include "local_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
 #include "screen_net.hpp"
+#include "sd_card.hpp"
 #include "server_link.hpp"
 #include "voice.hpp"
 
@@ -33,6 +35,8 @@ namespace armor {
 namespace audio {
 bool ready() { return false; }
 void beep(Tone) {}
+int microphone_level() { return 42; }
+void stop_microphone_test() {}
 }  // namespace audio
 
 namespace display {
@@ -116,7 +120,52 @@ Web web() {
 }
 bool set_web(bool, bool) { return answer(Job::kWeb); }
 bool create_account(const std::string&, const std::string&) { return answer(Job::kAccount); }
+// The Settings menu: a PIN is made, and whatever is typed opens it.
+Prefs prefs() {
+  Prefs out;
+  out.server_enabled = true;
+  out.server_host = "192.168.1.10";
+  out.camera_id = "cam-door";
+  out.card_enabled = true;
+  return out;
+}
+PinState pin_state() {
+  PinState out;
+  out.set = true;
+  out.unlocked = sim::g_scene.pin_unlocked;
+  return out;
+}
+bool pin_enter(const std::string&) {
+  sim::g_scene.pin_unlocked = true;
+  return answer(Job::kPinEnter);
+}
+bool pin_set(const std::string&) { return answer(Job::kPinSet); }
+void pin_close() { sim::g_scene.pin_unlocked = false; }
+bool card_export(const std::string&) { return answer(Job::kCardExport); }
+bool card_import(const std::string&) { return answer(Job::kCardImport); }
 }  // namespace screen_net
+namespace sdcard {
+Status status() {
+  Status out;
+  out.state = State::kReady;
+  out.total = 32000ULL << 20;
+  out.free = 31000ULL << 20;
+  return out;
+}
+void ask() {}
+}  // namespace sdcard
+namespace local_update {
+Status status() {
+  Status out;
+  out.state = "found";
+  out.version = "9.9.9";
+  return out;
+}
+bool look_server() { return false; }
+bool install_server() { return false; }
+std::vector<std::string> card_images() { return {"/armor-update/armor-node-hmi-9.9.9.bin"}; }
+bool install_card(const std::string&) { return false; }
+}  // namespace local_update
 namespace github_update {
 Progress progress() { return sim::g_scene.install; }
 CheckProgress check_progress() { return sim::g_scene.check; }

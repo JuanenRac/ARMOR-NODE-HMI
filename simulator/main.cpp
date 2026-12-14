@@ -155,11 +155,22 @@ bool take_language(const std::string& directory, const std::string& language) {
   advance(1200);
   ok = save(directory, language, "disarmed") && ok;
 
-  // the network page: the sign-in with its keyboard, the form, the form with a keyboard and the networks found
-  touch(698, 568);
+  // Settings: the PIN first, then each section
+  touch(688, 568);
   advance(500);
-  ok = save(directory, language, "net_signin") && ok;
-  touch(914, 32);    // "Sign in"
+  ok = save(directory, language, "set_pin") && ok;
+  touch(810, 440);   // "OK"
+  advance(600);
+  const char* sections[] = {"set_network", "set_sound", "set_alarms", "set_cameras", "set_server", "set_card", "set_updates", "set_system"};
+  for (int i = 0; i < 8; ++i) {
+    touch(142, 97 + i * 65);
+    advance(500);
+    ok = save(directory, language, sections[i]) && ok;
+  }
+  // the network page from its section: the form, the form with a keyboard and the networks found
+  touch(142, 97);
+  advance(500);
+  touch(456, 102);
   advance(600);
   ok = save(directory, language, "net_form") && ok;
   touch(850, 160);   // the address field: the keyboard of digits
@@ -172,12 +183,14 @@ bool take_language(const std::string& directory, const std::string& language) {
   advance(300);
   touch(718, 32);    // "Back" of the page
   advance(500);
-  touch(546, 568);   // the Web page: sign in, the page, and back
+  touch(142, 97 + 7 * 65);   // System, then the Web page, and back
   advance(500);
-  touch(914, 32);
+  touch(811, 223);
   advance(600);
   ok = save(directory, language, "web") && ok;
   touch(914, 32);
+  advance(500);
+  touch(914, 32);    // "Back" of Settings
   advance(500);
   touch(850, 568);   // the About page, and back
   advance(300);

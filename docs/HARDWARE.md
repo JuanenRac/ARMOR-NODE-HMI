@@ -21,7 +21,7 @@ The pins are in `components/p4_board/include/board_p4_jc1060.h`, and a test chec
 ## What this board does not have in this version
 
 * **No Bluetooth set-up.** Set the panel up with the cable, its own access point or Improv over USB.
-* **No battery reading.** The charger of the board has no gauge the program can ask.
+* **No fuel gauge.** The charge of the battery is only estimated from the voltage of the cell (`power.enabled`, off by default), and the panel cannot tell whether the mains is there.
 * **No image for the old panel** (without "V2"): its start-up commands and timing are different.
 
 ## Building and writing it

@@ -24,6 +24,7 @@ struct Scene {
   armor::github_update::Progress install;       // an install of a new firmware
   armor::github_update::CheckProgress check;   // the last look for a newer release
   armor::screen_net::Result network;           // the last job of the network page
+  bool pin_unlocked = false;                   // a settings session is open
 };
 
 extern Scene g_scene;

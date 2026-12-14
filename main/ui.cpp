@@ -41,7 +41,9 @@
 #include "github_update.hpp"
 #include "node_control.hpp"
 #include "power_watch.hpp"
+#include "screen_net.hpp"
 #include "server_link.hpp"
+#include "settings_ui.hpp"
 #include "ui_network.hpp"
 #include "voice.hpp"
 
@@ -101,8 +103,8 @@ struct Screen {
   bool own_install = false;      // the install was started from the screen: the screen restarts the panel when it is done
   bool restart_asked = false;
   lv_obj_t *about_panel = nullptr, *about_button = nullptr, *about_button_label = nullptr;   // the About page: a cover built when it is opened
-  lv_obj_t *net_panel = nullptr, *net_button = nullptr, *net_button_label = nullptr, *web_button = nullptr, *web_button_label = nullptr;   // the network page (main/ui_network.cpp)
-  int net_offered = -1;          // whether the button is shown (not on a panel that has no user yet); -1: not decided
+  lv_obj_t *net_panel = nullptr, *set_panel = nullptr, *set_button = nullptr, *set_button_label = nullptr;   // the Settings menu (main/settings_ui.cpp) and the keyboard pages over it
+  int set_offered = -1;          // what the button says (the first account while the panel has no user); -1: not decided
   std::string error_seen;        // the last refusal shown in the footer, and since when
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
@@ -400,23 +402,32 @@ void on_about(lv_event_t*) {
   lv_obj_clear_flag(page, LV_OBJ_FLAG_HIDDEN);
 }
 
-// The network page: it works with no network, so it is the way back to a panel whose address or Wi-Fi is wrong.
-void open_page(const Context& context, ui_network::Purpose purpose) {
+// The Settings menu (its PIN first). The network section of it works with no network, so it is the way back to a panel whose address or Wi-Fi is wrong.
+ui_network::Look page_look() {
   ui_network::Look look;
   look.language = g_screen.language;
   look.small = font_for(g_screen.language, Size::kSmall);
   look.normal = font_for(g_screen.language, Size::kNormal);
   look.typed = font_for("en", Size::kSmall);
-  ui_network::open(g_screen.net_panel, look, context.network_password, context.restart, purpose);
+  return look;
 }
-void on_network(lv_event_t*) {
+// On a panel with no user yet this button makes the first account; afterwards it opens Settings.
+void on_settings(lv_event_t*) {
   const Context context = g_screen.context ? g_screen.context() : Context{};
-  if (!context.setup) open_page(context, ui_network::Purpose::kNetwork);
-}
-// On a panel with no user yet this button makes the first account; afterwards it is the Web page.
-void on_web(lv_event_t*) {
-  const Context context = g_screen.context ? g_screen.context() : Context{};
-  open_page(context, context.setup ? ui_network::Purpose::kAccount : ui_network::Purpose::kWeb);
+  if (context.setup) {
+    ui_network::open(g_screen.net_panel, page_look(), context.network_password, context.restart, ui_network::Purpose::kAccount);
+    return;
+  }
+  settings_ui::Host host;
+  host.look = page_look();
+  host.network_page = g_screen.net_panel;
+  host.restart = context.restart;
+  host.about = [] { on_about(nullptr); };
+  host.install_started = [] {
+    g_screen.own_install = true;
+    g_screen.install.started(esp_timer_get_time() / 1000);
+  };
+  settings_ui::open(g_screen.set_panel, std::move(host));
 }
 
 // ---- the content ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -443,6 +454,24 @@ std::uint32_t severity_colour(hmi::Severity severity) {
   return kAmber;
 }
 
+// One alarm: what happened, who raised it and since when (the hour; the date too when it is not of today).
+std::string alarm_line(const hmi::AlarmRowView& line) {
+  std::string text(screen::alarm_text(g_screen.language, line.code));
+  if (line.source[0] != '\0') text += std::string("  -  ") + line.source;
+  const std::time_t now = std::time(nullptr);
+  if (line.raised_s > 0 && now > 1700000000) {
+    const std::time_t raised = static_cast<std::time_t>(line.raised_s);
+    std::tm then{}, today{};
+    localtime_r(&raised, &then);
+    localtime_r(&now, &today);
+    char when[24];
+    if (then.tm_yday == today.tm_yday && then.tm_year == today.tm_year) std::snprintf(when, sizeof when, "%02d:%02d", then.tm_hour, then.tm_min);
+    else std::snprintf(when, sizeof when, "%02d/%02d %02d:%02d", then.tm_mday, then.tm_mon + 1, then.tm_hour, then.tm_min);
+    text += std::string("  ") + when;
+  }
+  return text;
+}
+
 // True when the words changed: the fonts and the fixed texts follow the language.
 bool apply_language(const std::string& language) {
   if (language == g_screen.language) return false;
@@ -455,8 +484,7 @@ bool apply_language(const std::string& language) {
   lv_label_set_text(g_screen.cam_button_label, text_of("cam_open").c_str());
   lv_label_set_text(g_screen.cam_close_label, text_of("cam_close").c_str());
   lv_label_set_text(g_screen.about_button_label, text_of("about_button").c_str());
-  lv_label_set_text(g_screen.net_button_label, text_of("net_button").c_str());
-  g_screen.net_offered = -1;   // the label of the Web button too
+  g_screen.set_offered = -1;   // the label of the Settings button
   return true;
 }
 
@@ -602,17 +630,20 @@ void refresh(lv_timer_t*) {
   if (!lv_obj_has_flag(g_screen.confirm, LV_OBJ_FLAG_HIDDEN) && g_screen.pf_wanted) update_preflight();
   update_countdown(context, news, view);
   // the exit and entry delays need the main screen: the person may have to disarm
-  if (ui_network::is_open() && !lv_obj_has_flag(g_screen.cd_bar, LV_OBJ_FLAG_HIDDEN)) ui_network::close();
+  if (!lv_obj_has_flag(g_screen.cd_bar, LV_OBJ_FLAG_HIDDEN)) {
+    if (ui_network::is_open()) ui_network::close();
+    if (settings_ui::is_open()) settings_ui::close();
+  }
+  if (display::asleep()) screen_net::pin_close();   // a settings session does not outlive the screen
   const int offered = context.setup ? 0 : 1;
-  if (offered != g_screen.net_offered) {
-    g_screen.net_offered = offered;
-    if (offered != 0) lv_obj_clear_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(g_screen.net_button, LV_OBJ_FLAG_HIDDEN);
-    // with no user yet the one button is wide and makes the account
-    lv_obj_set_pos(g_screen.web_button, offered != 0 ? 476 : 556, 546);
-    lv_obj_set_width(g_screen.web_button, offered != 0 ? 140 : 212);
-    lv_obj_set_width(g_screen.web_button_label, offered != 0 ? 128 : 200);
-    lv_label_set_text(g_screen.web_button_label, text_of(offered != 0 ? "web_button" : "account_button").c_str());
-    lv_obj_set_width(g_screen.footer, offered != 0 ? 448 : 528);
+  if (offered != g_screen.set_offered) {
+    g_screen.set_offered = offered;
+    // with no user yet the button is wide and makes the account
+    lv_obj_set_pos(g_screen.set_button, offered != 0 ? 608 : 556, 546);
+    lv_obj_set_width(g_screen.set_button, offered != 0 ? 160 : 212);
+    lv_obj_set_width(g_screen.set_button_label, offered != 0 ? 148 : 200);
+    lv_label_set_text(g_screen.set_button_label, text_of(offered != 0 ? "set_button" : "account_button").c_str());
+    lv_obj_set_width(g_screen.footer, offered != 0 ? 580 : 528);
   }
   update_camera(context, view);
   const voice_task::View voice = voice_task::view();
@@ -664,7 +695,7 @@ void refresh(lv_timer_t*) {
     for (int i = 0; i < kAlarmRows; ++i) {
       if (known && i < static_cast<int>(view.alarm_count)) {
         const hmi::AlarmRowView& line = view.alarms[static_cast<std::size_t>(i)];
-        set_text(g_screen.alarm_text[i], std::string(screen::alarm_text(g_screen.language, line.code)));
+        set_text(g_screen.alarm_text[i], alarm_line(line));
         lv_obj_set_style_text_color(g_screen.alarm_text[i], lv_color_hex(line.acknowledged ? kMuted : kText), 0);
         lv_obj_set_style_bg_color(g_screen.alarm_dot[i], lv_color_hex(line.acknowledged ? kMuted : severity_colour(line.severity)), 0);
         lv_obj_clear_flag(g_screen.alarm_row[i], LV_OBJ_FLAG_HIDDEN);
@@ -834,7 +865,7 @@ void build(lv_obj_t* screen_object) {
   for (int i = 0; i < kAlarmRows; ++i) {
     lv_obj_t* row = lv_obj_create(right);
     lv_obj_set_pos(row, 0, 44 + i * 49);
-    lv_obj_set_size(row, 466, 44);
+    lv_obj_set_size(row, 466, 46);
     lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(row, 0, 0);
     lv_obj_set_style_pad_all(row, 0, 0);
@@ -845,8 +876,8 @@ void build(lv_obj_t* screen_object) {
     lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_border_width(dot, 0, 0);
     lv_obj_t* label = make_label(row, Size::kSmall, kText);
-    lv_obj_set_pos(label, 24, 10);
-    lv_obj_set_width(label, 438);
+    lv_obj_set_pos(label, 24, 0);
+    lv_obj_set_size(label, 438, 46);
     lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     g_screen.alarm_row[i] = row; g_screen.alarm_dot[i] = dot; g_screen.alarm_text[i] = label;
   }
@@ -857,14 +888,13 @@ void build(lv_obj_t* screen_object) {
   // the bottom bar
   g_screen.footer = make_label(screen_object, Size::kSmall, kAmber);
   lv_obj_set_pos(g_screen.footer, 20, 548);
-  lv_obj_set_width(g_screen.footer, 448);
+  lv_obj_set_width(g_screen.footer, 580);
   lv_label_set_long_mode(g_screen.footer, LV_LABEL_LONG_DOT);
   g_screen.about_button = make_button(screen_object, 780, 546, 140, 44, kBorder, on_about, &g_screen.about_button_label, Size::kSmall);
   lv_obj_set_style_text_color(g_screen.about_button_label, lv_color_hex(kText), 0);
-  g_screen.net_button = make_button(screen_object, 628, 546, 140, 44, kBorder, on_network, &g_screen.net_button_label, Size::kSmall);
-  lv_obj_set_style_text_color(g_screen.net_button_label, lv_color_hex(kText), 0);
-  g_screen.web_button = make_button(screen_object, 476, 546, 140, 44, kBorder, on_web, &g_screen.web_button_label, Size::kSmall);
-  lv_obj_set_style_text_color(g_screen.web_button_label, lv_color_hex(kText), 0);
+  g_screen.set_button = make_button(screen_object, 608, 546, 160, 44, kBorder, on_settings, &g_screen.set_button_label, Size::kSmall);
+  lv_obj_set_style_text_color(g_screen.set_button_label, lv_color_hex(kText), 0);
+  lv_obj_set_style_text_align(g_screen.set_button_label, LV_TEXT_ALIGN_CENTER, 0);   // the label is given a width
   g_screen.version = make_label(screen_object, Size::kSmall, kMuted);
   lv_obj_align(g_screen.version, LV_ALIGN_BOTTOM_RIGHT, -20, -12);
 
@@ -884,6 +914,18 @@ void build(lv_obj_t* screen_object) {
   g_screen.cam_close = make_button(g_screen.cam_panel, 760, 510, 240, 70, kBorder, on_camera_close, &g_screen.cam_close_label, Size::kNormal);
   lv_obj_set_style_text_color(g_screen.cam_close_label, lv_color_hex(kText), 0);
   lv_obj_add_flag(g_screen.cam_panel, LV_OBJ_FLAG_HIDDEN);
+
+  // the Settings menu: it covers the screen while it is open (built when it opens), under the About and the keyboard pages
+  g_screen.set_panel = lv_obj_create(screen_object);
+  lv_obj_set_size(g_screen.set_panel, kScreenWidth, kScreenHeight);
+  lv_obj_set_pos(g_screen.set_panel, 0, 0);
+  lv_obj_set_style_bg_color(g_screen.set_panel, lv_color_hex(kBackground), 0);
+  lv_obj_set_style_bg_opa(g_screen.set_panel, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_width(g_screen.set_panel, 0, 0);
+  lv_obj_set_style_radius(g_screen.set_panel, 0, 0);
+  lv_obj_set_style_pad_all(g_screen.set_panel, 0, 0);
+  lv_obj_clear_flag(g_screen.set_panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(g_screen.set_panel, LV_OBJ_FLAG_HIDDEN);
 
   // the About page: it covers the screen while it is open (built when it opens)
   g_screen.about_panel = lv_obj_create(screen_object);

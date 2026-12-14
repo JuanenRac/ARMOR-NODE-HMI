@@ -9,6 +9,7 @@
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"
+#include "entropy.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "node_store.hpp"
@@ -74,6 +75,7 @@ void turn() {
   store::with_settings([&power](const config::Settings& s) { power = s.power; });
   View next;
   if (power.enabled && open()) {
+    const std::lock_guard<std::mutex> adc(adc_lock());   // the random generator's noise source reconfigures the converter
     battery_level::Curve curve;
     if (!battery_level::read_curve(power.curve, curve)) battery_level::read_curve(battery_level::kDefaultCurve, curve);
     const int at_pin = pin_mv();

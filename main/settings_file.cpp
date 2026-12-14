@@ -29,12 +29,16 @@ std::string make(const std::string& passphrase, std::string& error) {
   return backup::save(*held, passphrase, salt, nonce);
 }
 
-std::string apply(const std::string& text, const std::string& passphrase) {
+std::string apply(const std::string& text, const std::string& passphrase, const std::function<std::string(const config::Settings&)>& check) {
   const std::unique_ptr<config::Settings> held(new (std::nothrow) config::Settings(store::settings()));
   if (!held) return "no_memory";
   const std::unique_ptr<backup::Loaded> loaded(new (std::nothrow) backup::Loaded(backup::load(*held, text, passphrase)));
   if (!loaded) return "no_memory";
   if (!loaded->error.empty()) return loaded->error;
+  if (check) {
+    const std::string why = check(loaded->next);
+    if (!why.empty()) return why;
+  }
   return store::save_settings(loaded->next) ? "" : "storage";
 }
 

@@ -13,7 +13,7 @@
 #include "esp_vfs_fat.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "sd_plan.hpp"
+#include "core/sd_plan.hpp"
 #include "sd_pwr_ctrl_interface.h"
 #include "sdmmc_cmd.h"
 #include "sdmmc_share.h"

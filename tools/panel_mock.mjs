@@ -35,13 +35,14 @@ const config = {
   ap: { enabled: true, ssid: "ARMOR-NODE-HMI-A1B2C3", security: "wpa2", password_set: true, channel: 0, hidden: false, max_clients: 8, tx_power_dbm: 15, bandwidth_mhz: 20, country: "ES" },
   sta: { enabled: true, ssid: "HomeRouter", password_set: true, backup: [] },
   mqtt: { enabled: true, uri: "mqtt://192.168.0.180:18883", username: "hmi-node-hmi-a1b2c3", password_set: true, heartbeat_s: 10, ntp: "pool.ntp.org", backup: [] },
-  server: { enabled: true, host: "192.168.0.180", port: 18080, tls: false, cert_sha256: "", cert_pem: "", user: "panel-salon", password_set: true, poll_s: 3, live_events: true },
+  server: { enabled: true, host: "192.168.0.180", port: 18080, tls: false, cert_sha256: "", cert_pem: "", user: "panel-salon", password_set: true, poll_s: 3, live_events: true, public: { enabled: false, host: "", port: 443, cert_sha256: "", password_set: false } },
   display: { brightness: 80, sleep_s: 300, night_brightness: 15, night_from: 22, night_to: 7 },
   audio: { volume: 60, alarm_sound: true, min_severity: "warning", critical_min_volume: 40, siren_repeat_s: 30, siren_max_repeats: 10, clip_max_bytes: 200000, tone_by_source: { device: "auto", solar: "auto", electrical: "auto", network: "auto", alarm: "auto", other: "auto" } },
   voice: { enabled: false, url: "", wake_name: "armor", listen_s: 8, wake_word: false, wake_local: false, binary_turn: true, token_set: false, end_of_speech: false, silence_ms: 900, min_speech_ms: 250, level_percent: 300, min_level: 200, lead_ms: 4000, calibrate_ms: 300 },
-  controls: { ack: "pin", preflight: false, countdown_beeps: false, screen_network_password: true },
+  controls: { ack: "pin", preflight: false, countdown_beeps: false, screen_network_password: true, pin_unlock_min: 5 },
   camera: { enabled: false, id: "", refresh_s: 5 },
-  power: { enabled: false, low_percent: 20, lost_confirm_s: 10 },
+  power: { enabled: false, low_percent: 20, lost_confirm_s: 10, capacity_mah: 6000, calibration: 1000, curve: "3300:0,3600:10,3750:40,3900:70,4180:100" },
+  card: { enabled: false, passwords: false },
   storage: { enabled: false, max_kb: 256, keep: 4 },
   time: { ntp_enabled: true, rtc_enabled: true, ntp: "pool.ntp.org", zone: "CET-1CEST,M3.5.0,M10.5.0/3" },
   system: { auto_restart_hours: 0, login_limit_per_minute: 30, gateway_rescue: true, gateway_rescue_after_s: 300, watchdog_guard: true, watchdog_s: 30 },
@@ -180,6 +181,8 @@ const server = createServer(async (request, response) => {
   // the routes of the family that the panel calls and a stand-in must know too (tests/check_routes.py compares what the panel calls with this file and with the firmware)
   if (method === "GET" && route === "ble-pin") { if (!needAdmin()) return; return json(response, 200, { pin: "123456" }); }
   if (method === "GET" && route === "config/export") { if (!needAdmin()) return; return json(response, 200, { config }); }
+  if (method === "POST" && route === "config/export") { if (!needAdmin()) return; return json(response, 200, { format: "armor-hmi-settings", version: 1, settings: config }); }
+  if (method === "POST" && route === "config/import") { if (!needAdmin()) return; return json(response, 200, { ok: true }); }
   if (method === "GET" && route === "coredump/info") { if (!needAdmin()) return; return json(response, 200, { present: false }); }
   if (method === "POST" && route === "coredump/erase") { if (!needAdmin()) return; return json(response, 200, { ok: true }); }
   if (method === "POST" && route === "ota/copy") { if (!needAdmin()) return; return json(response, 200, { ok: true, started: true }); }

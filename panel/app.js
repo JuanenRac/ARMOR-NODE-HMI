@@ -180,6 +180,29 @@ async function exportConfig() {
   URL.revokeObjectURL(url);
 }
 
+// The copy of the settings the panel makes itself (also on the microSD card): without a passphrase it holds no password; with one it is encrypted and only travels over HTTPS. Unlike the
+// import below it is applied by the panel at once, and acts after a restart.
+async function saveSettingsFile() {
+  const r = await api("POST", "config/export", { passphrase: S.passphrase || "" });
+  if (!r.ok) { S.message = { kind: "err", text: errorText(r.data.error) }; render(); return; }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(r.data)], { type: "application/json" }));
+  const a = el("a", { href: url, download: "armor-settings.json" });
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function loadSettingsFile(file) {
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await api("POST", "config/import", { passphrase: S.passphrase || "", file: String(reader.result) });
+    if (r.ok) { S.passphrase = ""; S.restartNeeded = true; S.message = { kind: "ok", text: t("fileLoaded") }; }
+    else S.message = { kind: "err", text: errorText(r.data.error) };
+    render();
+  };
+  reader.onerror = () => { S.message = { kind: "err", text: t("importBadFile") }; render(); };
+  reader.readAsText(file);
+}
+
 // Loads a previously exported file on top of the form (not sent to the node yet): the usual Save/Save and restart bar applies it like
 // any other edit. The node keeps its own identity - node.id is never overwritten by an import.
 function importConfig(file) {
@@ -390,7 +413,12 @@ function setupPage() {
       el("div", { class: "row" },
         el("button", { class: "b", tip: "exportConfig", onclick: exportConfig }, t("exportConfig")),
         el("label", { class: "b", tip: "importConfig" }, t("importConfig"), el("input", { type: "file", accept: "application/json", hidden: true, onchange: e => { if (e.target.files[0]) importConfig(e.target.files[0]); e.target.value = ""; } }))),
-      note(t("configBackupNote"), "info")) : null);
+      note(t("configBackupNote"), "info"),
+      el("label", { class: "field" }, el("span", {}, t("filePassphrase")), eyeRow(el("input", { type: "password", autocomplete: "new-password", value: S.passphrase || "", maxLength: 128, oninput: e => { S.passphrase = e.target.value; } }))),
+      el("div", { class: "row" },
+        el("button", { class: "b", onclick: saveSettingsFile }, t("fileSave")),
+        el("label", { class: "b" }, t("fileLoad"), el("input", { type: "file", accept: "application/json", hidden: true, onchange: e => { if (e.target.files[0]) loadSettingsFile(e.target.files[0]); e.target.value = ""; } }))),
+      note(t("fileNote"), "info")) : null);
 }
 
 async function scanNetworks() {
@@ -558,13 +586,22 @@ function serverPage() {
           field("serverCert", "server.cert_pem", { type: "textarea", max: 4000, placeholder: "-----BEGIN CERTIFICATE-----" })] : null,
         el("div", { class: "row" }, field("serverUser", "server.user", { max: 48 }), field("serverPassword", "server.password", { type: "password", hint: t("passwordHostBound") })),
         field("serverPoll", "server.poll_s", { type: "number", min: 1, max: 60 }),
-        field("serverLive", "server.live_events", { type: "checkbox" })] : null,
+        field("serverLive", "server.live_events", { type: "checkbox" }),
+        field("publicEnabled", "server.public.enabled", { type: "checkbox", rerender: true }),
+        getValue("server.public.enabled") ? [el("div", { class: "row" }, field("publicHost", "server.public.host", { max: 64 }), field("serverPort", "server.public.port", { type: "number", min: 1, max: 65535 })),
+          field("serverFingerprint", "server.public.cert_sha256", { max: 95, placeholder: "ab:cd:ef:..." }), field("publicPassword", "server.public.password", { type: "password", hint: t("passwordHostBound") }),
+          note(t("publicNote"), "info")] : null] : null,
       S.screen ? linkPill(S.screen.link.state) : null,
       note(t("serverNote"), "info")),
     card(t("controlsTitle"), field("controlsAck", "controls.ack", { type: "select", options: [["pin", t("controlsAckPin")], ["confirm", t("controlsAckConfirm")], ["off", t("controlsAckOff")]] }),
       field("controlsPreflight", "controls.preflight", { type: "checkbox" }), field("controlsBeeps", "controls.countdown_beeps", { type: "checkbox" }),
-      field("controlsNetPassword", "controls.screen_network_password", { type: "checkbox" }),
+      field("pinMinutes", "controls.pin_unlock_min", { type: "select", number: true, options: [[1, "1 min"], [5, "5 min"], [60, "60 min"]] }),
       note(t("controlsNote"), "info")),
+    card(t("panelBatteryTitle"), field("panelBattery", "power.enabled", { type: "checkbox", rerender: true }),
+      getValue("power.enabled") ? [el("div", { class: "row" }, field("batteryLow", "power.low_percent", { type: "number", min: 5, max: 50 }), field("batteryCapacity", "power.capacity_mah", { type: "number", min: 100, max: 50000 })),
+        field("batteryCalibration", "power.calibration", { type: "number", min: 800, max: 1200 }), field("batteryCurve", "power.curve", { max: 160 })] : null,
+      note(t("panelBatteryNote"), "info")),
+    card(t("sdTitle"), field("sdEnabled", "card.enabled", { type: "checkbox" }), field("sdPasswords", "card.passwords", { type: "checkbox" }), note(t("sdNote"), "info")),
     card(t("storageTitle"), field("storageEnabled", "storage.enabled", { type: "checkbox", rerender: true }),
       getValue("storage.enabled") ? [field("storageSize", "storage.max_kb", { type: "number", min: 16, max: 4096 }), field("storageKeep", "storage.keep", { type: "number", min: 2, max: 10 }),
         el("div", { class: "actions" }, el("a", { class: "b", href: "api/v1/events-log", download: "panel_events.log" }, t("storageDownload")))] : null,

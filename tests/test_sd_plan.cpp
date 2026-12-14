@@ -19,7 +19,7 @@ int main() {
   CHECK(plan.next(400000, true, true) == Step::kCheck);
   CHECK(plan.next(400001, false, true) == Step::kRelease);
 
-  armor::config::Settings base, out;
+  armor::config::Settings base = armor::config::default_settings("a1b2c3"), out;
   armor::config::Problems problems;
   CHECK(!base.card.enabled && !base.card.passwords);   // off until somebody turns them on
   CHECK(armor::config::load("{\"card\":{\"enabled\":true}}", base, out, problems));

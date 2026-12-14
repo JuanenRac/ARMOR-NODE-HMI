@@ -10,7 +10,7 @@
 
 ## The pictures
 
-Sixteen scenes in each of the eight languages (and the start screen once: 129 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
+Twenty-four scenes in each of the eight languages (and the start screen once: 193 pictures, `images/screens/<language>/<scene>.png`, 128 colours, at most 400 KiB each):
 
 | Scene | What it shows |
 |---|---|
@@ -22,10 +22,11 @@ Sixteen scenes in each of the eight languages (and the start screen once: 129 pi
 | `armed` | the system armed and quiet |
 | `alarm` | armed, two critical alarms and a warning |
 | `paused` | the panel paused by the server |
-| `net_signin` | the network page: the administrator signs in, with the keyboard |
 | `net_form` | the settings of the network with a fixed address |
 | `net_keyboard` | the keyboard of digits on the address |
 | `net_search` | the Wi-Fi networks found |
+| `set_pin` | the PIN asked when Settings is opened |
+| `set_network`, `set_sound`, `set_alarms`, `set_cameras`, `set_server`, `set_card`, `set_updates`, `set_system` | the sections of Settings |
 | `about` | the About page |
 | `update`, `installing`, `install_failed` | a newer release, its install and a failed one |
 

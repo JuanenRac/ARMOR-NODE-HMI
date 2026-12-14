@@ -78,15 +78,13 @@ std::int64_t now_ms() { return esp_timer_get_time() / 1000; }
 std::atomic<bool> g_remote{false};     // the link is using the public address (server.public)
 std::atomic<bool> g_answered{false};   // something came back during the current turn of the link
 
-// The settings of the link as the address in use needs them. g_lock must not be held.
-config::Settings current_settings() {
-  config::Settings s;
+// The settings of the link as the address in use needs them, into the caller's copy (no copy of its own on the stack). g_lock must not be held.
+void current_settings(config::Settings& s) {
   {
     std::lock_guard<std::mutex> guard(g_lock);
     s = g_settings;
   }
   if (g_remote.load()) s.server = route::outside_of(s.server);
-  return s;
 }
 
 struct Answer {
@@ -185,7 +183,8 @@ std::string base_url(const config::Settings& s) {
 Answer request(esp_http_client_method_t method, const std::string& path, const std::string& body, bool with_cookie, std::size_t max_body = kMaxAnswer) {
   Answer answer;
   answer.limit = max_body;
-  const config::Settings s = current_settings();
+  config::Settings s;
+  current_settings(s);
   std::string cookie;
   {
     std::lock_guard<std::mutex> guard(g_lock);
@@ -258,7 +257,8 @@ hmi::Failure failure_of(const Answer& answer) {
 }
 
 bool sign_in() {
-  const config::Settings s = current_settings();
+  config::Settings s;
+  current_settings(s);
   json::Writer w;
   w.begin_object().field("username", s.server.user).field("password", s.server.password).end_object();
   const Answer answer = request(HTTP_METHOD_POST, "/api/v1/studio/session", w.str(), false);
@@ -618,7 +618,8 @@ std::string download(const std::string& path, const std::function<std::string(st
   static std::mutex one_at_a_time;
   std::unique_lock<std::mutex> only(one_at_a_time, std::try_to_lock);
   if (!only.owns_lock()) return "ota_busy";
-  const config::Settings s = current_settings();
+  config::Settings s;
+  current_settings(s);
   if (!s.server.enabled || s.server.host.empty()) return "not_configured";
   std::string cookie;
   {
