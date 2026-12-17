@@ -73,6 +73,7 @@ struct Prefs {
   int public_port = 443;
   bool card_enabled = false, card_passwords = false, power_enabled = false;
   int pin_unlock_min = 5;
+  int mic_silent_level = 3, mic_loud_level = 90;   // what the microphone test calls "nothing heard" and "too loud" (core/audio_test.hpp)
 };
 Prefs prefs();
 

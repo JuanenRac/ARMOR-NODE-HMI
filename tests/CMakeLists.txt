@@ -13,6 +13,8 @@ add_executable(test_server_route test_server_route.cpp)
 add_executable(test_local_update test_local_update.cpp)
 # the firmware image against the size of the slot it would be written to
 add_executable(test_slot_fit test_slot_fit.cpp)
+# what the microphone test of the Settings menu says, from synthetic levels
+add_executable(test_audio_test test_audio_test.cpp)
 add_executable(test_config_backup test_config_backup.cpp)
 # the edges of the checks every node shares: the signature of the commands, the slot record, the topics, the stored authority, the sensitive lock and the watches
 add_executable(test_hmac_sha256 test_hmac_sha256.cpp)
@@ -95,6 +97,7 @@ add_test(NAME sd_plan COMMAND test_sd_plan)
 add_test(NAME server_route COMMAND test_server_route)
 add_test(NAME local_update COMMAND test_local_update)
 add_test(NAME slot_fit COMMAND test_slot_fit)
+add_test(NAME audio_test COMMAND test_audio_test)
 add_test(NAME config_backup COMMAND test_config_backup)
 add_test(NAME hmac_sha256 COMMAND test_hmac_sha256)
 add_test(NAME command_sig_edges COMMAND test_command_sig_edges)
