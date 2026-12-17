@@ -35,6 +35,11 @@ def main() -> int:
     problems = []
     if len(rows) < 20:
         problems.append(f"only {len(rows)} rows of {1 + len(LANGUAGES)} strings found in screen_text.hpp")
+    # the table is a fixed-size std::array: a row added without raising its size is "too many initializers" when it is built
+    declared = re.search(r"std::array<Row,\s*(\d+)>\s*kRows", source)
+    held = len([line for line in source.splitlines() if line.startswith('    {"')])
+    if declared and int(declared.group(1)) != held:
+        problems.append(f"core/screen_text.hpp: kRows is declared for {declared.group(1)} rows but holds {held}")
     ui = (ROOT / "main" / "ui.cpp").read_text(encoding="utf-8")
     ui_literals = [unescape(s) for s in STRING.findall(ui) if any(ord(c) > 0x7F for c in s)]
     for lang_index, lang in enumerate(LANGUAGES):
