@@ -22,14 +22,14 @@
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Board-JC1060P470C-e7352c.svg" alt="Board">
   <img src="https://img.shields.io/badge/Checks-1%2C759-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-56%20host%20programs-2ea44f.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.6.0-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-62%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.6.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** O que não depende da placa é real e está testado num computador (as definições, o que o painel sabe do servidor e quando está desatualizado, o alarme de coação que nunca é mostrado, a conversa de voz e a resposta longa do serviço de voz, os pinos da placa, os textos do ecrã em oito idiomas e os glifos das suas fontes, as verificações de versão e assinatura: 102,399 verificações em 56 programas de teste), e a página web também (executada contra um substituto num navegador real). **O firmware foi compilado uma vez (ESP-IDF 5.5.5, não verificado pela integração contínua) e nunca correu numa placa:** o ecrã, o toque, o som e a ligação ao servidor estão escritos a partir dos documentos do fabricante e precisam do primeiro arranque. O serviço de voz (ARMOR-VOICE-AI) responde aos pedidos deste painel; não há palavra de ativação: toca-se para falar.
+**Verificação de honestidade - o que funciona hoje:** O que não depende da placa é real e está testado num computador (as definições, o que o painel sabe do servidor e quando está desatualizado, o alarme de coação que nunca é mostrado, a conversa de voz e a resposta longa do serviço de voz, os pinos da placa, os textos do ecrã em oito idiomas e os glifos das suas fontes, as verificações de versão e assinatura: 102,399 verificações em 62 programas de teste), e a página web também (executada contra um substituto num navegador real). **O firmware foi compilado uma vez (ESP-IDF 5.5.5, não verificado pela integração contínua) e nunca correu numa placa:** o ecrã, o toque, o som e a ligação ao servidor estão escritos a partir dos documentos do fabricante e precisam do primeiro arranque. O serviço de voz (ARMOR-VOICE-AI) responde aos pedidos deste painel; não há palavra de ativação: toca-se para falar.
 
 ---
 
@@ -37,11 +37,11 @@
 
 | | |
 |---|---|
-| Versão | `0.6.0` |
+| Versão | `0.6.1` |
 | Maturidade | Funcional |
 | Função | Painel tátil de parede para o ARMOR-SERVER (família: Clients, pai: ARMOR-SERVER) |
 | Tecnologia | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Testes | 56 programas de anfitrião e 8 em Python (`ctest`) |
+| Testes | 62 programas de anfitrião e 9 em Python (`ctest`) |
 | Placa | Guition JC1060P470C (1024x600, GT911) |
 | Funciona em | Uma Guition JC1060P470C; testes de anfitrião em qualquer computador |
 | Em hardware real | Nenhum ainda: o firmware compila (ESP-IDF 5.5.5, não verificado pela CI) mas não correu na placa |
@@ -58,7 +58,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Software | 🟠 | O firmware compila para o ESP32-P4 no GitHub Actions e nunca correu numa placa. |
-| Testes | 🟢 | Passam 56 programas de anfitrião (`ctest`): as definições, o que o painel sabe do servidor e quando isso está desatualizado, o alarme de coação que nunca se mostra, a troca de voz, os pinos, os textos do ecrã em oito idiomas e os glifos dos seus tipos de letra. |
+| Testes | 🟢 | Passam 62 programas de anfitrião (`ctest`): as definições, o que o painel sabe do servidor e quando isso está desatualizado, o alarme de coação que nunca se mostra, a troca de voz, os pinos, os textos do ecrã em oito idiomas e os glifos dos seus tipos de letra. |
 | Protocolos e dados | 🟡 | A troca com o servidor e com o serviço de voz ARMOR-VOICE-AI é testada contra simulações; é premir para falar, mais uma palavra de ativação opcional (desligada por defeito) testada apenas contra simulações, e o número do desafio de voz aparece no ecrã. |
 | Interface | 🟠 | A página web correu contra uma simulação num navegador real; o ecrã, o toque e o som foram escritos a partir dos documentos do fabricante e esperam a primeira ligação. |
 | Hardware | 🔴 | O firmware não funcionou na placa: nada funcionou ainda em equipamentos reais. |
@@ -182,6 +182,7 @@ O firmware foi compilado uma vez e nunca correu numa placa: o ecrã, o tátil, o
 | `server.poll_s`, `server.live_events` | 3 (1-60), true | O período de consulta do resumo e o canal em direto por WebSocket |
 | `display.sleep_s` | 300 (0-3600) | Segundos até o ecrã adormecer (0 = nunca); o brilho e o brilho noturno também são definições |
 | `audio.critical_min_volume`, `audio.siren_repeat_s`, `audio.siren_max_repeats` | 40 (0-100), 30, 10 | O volume mínimo de um som crítico, o período de repetição da sirene (0 ou de 10 a 600 s) e as suas repetições máximas |
+| `audio.mic_silent_level`, `audio.mic_loud_level` | 3 (0-30), 90 (50-100) | O pico do teste do microfone do ecrã em que, ao nível ou abaixo, diz que nada foi ouvido e, ao nível ou acima, diz que o som foi demasiado alto |
 | `audio.tone_by_source` | conforme a gravidade | O som de cada origem de alarme (dispositivo, solar, elétrico, rede, central, outro): o que a sua gravidade indica, como aviso, como alarme, como sirene sem som, `spoken` (o alarme dito em voz alta) ou `custom` (o som carregado para essa origem), ambos feitos pelo servidor e reproduzidos só se chegarem inteiros, senão o tom habitual; um som escolhido toca mesmo abaixo da gravidade mínima |
 | `audio.clip_max_bytes` | 200000 | O máximo de áudio, em bytes de 16 kHz, 16 bits, mono (de 3200 a 262144), obtido do servidor para um alarme dito em voz alta ou um som próprio; uma resposta mais longa não é reproduzida |
 | `voice.enabled`, `voice.url`, `voice.token` | false, "", - | O serviço de voz: desligado por omissão; o endereço tem no máximo 160 caracteres e é validado (senão `required` ou `invalid`); o token apaga-se quando o anfitrião muda |
@@ -216,7 +217,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-56 programas de teste de anfitrião e 8 verificações Python correm com `ctest`, compiladas com `-Werror`.
+62 programas de teste de anfitrião e 9 verificações Python correm com `ctest`, compiladas com `-Werror`.
 
 Verificações Python: os textos do painel em oito línguas, as tarefas, os caminhos de gravação, a sessão Bluetooth sob o seu bloqueio e as rotas que o painel chama (e, em alguns nós, os códigos HTTP ou os glifos dos tipos de letra)
 
