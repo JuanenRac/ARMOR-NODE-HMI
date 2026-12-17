@@ -4,10 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.1] - Image slot guard, voice disarm, microphone test and larger update slots
+
 - **A check that the application keeps room in its slot:** `tests/check_image_size.py` (test `image_fits_its_slot`) measures the newest image kept in `dist/` against the application slot of `partitions.csv` and fails when it takes more than 97 % of it; it is skipped when there is no image to measure. The same check as the other screen of the family. A duplicated entry of this list (the size of the slot, read at run time) was removed.
-
 - The lock of the Settings PIN after wrong tries is set in the configuration (`controls.pin_attempts`, `controls.pin_lock_s`, `controls.pin_lock_max_s`) and in the web page, in the eight languages: the defaults stay at three tries and a first lock of one minute doubling up to fifteen, never fewer than three tries, and a value out of its limits is refused; host tests cover the growth, the ceiling, the restart and the limits.
-
 - **The base marker of the node follows the shared base:** the task-stack guard lists the `mqtt-pace` task like the shared base.
 - **The check of the screen fonts also compares the declared size of the table of screen texts with the rows it holds:** a text added without raising the size is now found by the validation instead of failing the build.
 - **The microphone test of the screen says what the microphone heard:** when the test is stopped, the Settings menu tells whether the microphone heard nothing, a sound or a sound too loud for it, from the peak of the levels read during the test (nothing is recorded, kept or sent; fewer than five readings say nothing). The two limits are settings in the configuration file and in the *Sound* page of the web panel: `audio.mic_silent_level` (0 to 30, default 3) and `audio.mic_loud_level` (50 to 100, default 90). New words in the eight languages, with help text for each setting. Host tests (`test_audio_test`, `test_config`) feed the logic with levels made from synthetic frames, so it is tested without a microphone; not tried on a board.
