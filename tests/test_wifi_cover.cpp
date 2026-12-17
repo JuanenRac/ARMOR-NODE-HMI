@@ -68,7 +68,14 @@ static void test_cover_states() {
   CHECK(cover.bars == 3);
   cover = cover_of(true, true, -58, false, true, true, -1);
   CHECK(cover.bars == 3);   // nothing shown before: the signal as it is
-  CHECK(Cover{} == Cover{} && Cover{Kind::kOk, 2} != Cover{Kind::kOk, 3} && Cover{Kind::kOk, 2} != Cover{Kind::kNoServer, 2});
+  Cover two_ok, three_ok, two_warn;   // (a brace list with a comma cannot be an argument of CHECK)
+  two_ok.kind = Kind::kOk;
+  two_ok.bars = 2;
+  three_ok = two_ok;
+  three_ok.bars = 3;
+  two_warn = two_ok;
+  two_warn.kind = Kind::kNoServer;
+  CHECK(Cover() == Cover() && two_ok != three_ok && two_ok != two_warn);
 }
 
 static void test_signal_text() {
