@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 270> kRows{{
+constexpr std::array<Row, 272> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
@@ -152,6 +152,8 @@ constexpr std::array<Row, 270> kRows{{
     {"about_memory", {"Memory", "Memoria", "Speicher", "Mémoire", "Memoria", "メモリ", "内存", "Memória"}},
     {"about_mac", {"MAC address", "Dirección MAC", "MAC-Adresse", "Adresse MAC", "Indirizzo MAC", "MACアドレス", "MAC 地址", "Endereço MAC"}},
     {"about_address", {"Address", "Dirección", "Adresse", "Adresse", "Indirizzo", "アドレス", "地址", "Endereço"}},
+    {"about_wifi_net", {"Wi-Fi network", "Red Wi-Fi", "WLAN-Netz", "Réseau Wi-Fi", "Rete Wi-Fi", "Wi-Fi ネットワーク", "Wi-Fi 网络", "Rede Wi-Fi"}},
+    {"about_wifi_signal", {"Wi-Fi signal", "Señal Wi-Fi", "WLAN-Signal", "Signal Wi-Fi", "Segnale Wi-Fi", "Wi-Fi 受信強度", "Wi-Fi 信号", "Sinal Wi-Fi"}},
     {"about_radio", {"Radio (ESP32-C6)", "Radio (ESP32-C6)", "Funk (ESP32-C6)", "Radio (ESP32-C6)", "Radio (ESP32-C6)", "無線 (ESP32-C6)", "无线 (ESP32-C6)", "Rádio (ESP32-C6)"}},
     {"about_uptime", {"Running for", "Encendido desde hace", "Laufzeit", "En marche depuis", "In funzione da", "稼働時間", "运行时间", "Em funcionamento há"}},
     {"back", {"Back", "Atrás", "Zurück", "Retour", "Indietro", "戻る", "返回", "Voltar"}},

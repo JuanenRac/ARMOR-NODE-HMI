@@ -24,6 +24,7 @@
 #include "core/json.hpp"
 #include "core/panel_feed.hpp"
 #include "core/ack_flow.hpp"
+#include "core/manual_retry.hpp"
 #include "core/pin_entry.hpp"
 #include "core/still_view.hpp"
 #include "core/server_pin.hpp"
@@ -77,6 +78,9 @@ std::int64_t now_ms() { return esp_timer_get_time() / 1000; }
 
 std::atomic<bool> g_remote{false};     // the link is using the public address (server.public)
 std::atomic<bool> g_answered{false};   // something came back during the current turn of the link
+// The refresh icon: the touch is in the drawing task, the turns are in the link task, so the state of the try has its own lock (core/manual_retry.hpp).
+std::mutex g_retry_lock;
+hmi::refresh::Retry g_retry;           // under g_retry_lock
 
 // The settings of the link as the address in use needs them, into the caller's copy (no copy of its own on the stack). g_lock must not be held.
 void current_settings(config::Settings& s) {
@@ -556,6 +560,8 @@ void link_task(void*) {
     std::int64_t delay_ms = 1000;
     bool enabled;
     expire_pending_orders(now_ms());
+    const std::int64_t turn_started_ms = now_ms();
+    bool turn_answered = false;
     {
       std::lock_guard<std::mutex> guard(g_lock);
       enabled = g_settings.server.enabled;
@@ -591,7 +597,12 @@ void link_task(void*) {
         g_tracker.update(now_ms());
         delay_ms = listening ? kLiveRoundMs : g_tracker.next_delay_ms();
       }
-      chooser.ended(now_ms(), listening_turn || g_answered.load());
+      turn_answered = listening_turn || g_answered.load();
+      chooser.ended(now_ms(), turn_answered);
+    }
+    {   // the try a person asked for comes out with the first turn that began after the touch; with no network or no server set up there is no turn, and that is a failure told at once
+      std::lock_guard<std::mutex> guard(g_retry_lock);
+      g_retry.ended(turn_started_ms, now_ms(), turn_answered);
     }
     if (g_camera_open.load()) delay_ms = std::min<std::int64_t>(delay_ms, 1000);   // the picture on screen is asked for on its own pace
     if (g_action_pending) delay_ms = std::min<std::int64_t>(delay_ms, 2000);   // an order that waits is looked at soon, to be sent or dropped
@@ -613,6 +624,25 @@ void start(const config::Settings& settings) {
 }
 
 bool on_public_address() { return g_remote.load(); }
+
+bool retry_now() {
+  if (g_task == nullptr) return false;
+  {
+    std::lock_guard<std::mutex> guard(g_retry_lock);
+    if (!g_retry.begin(now_ms())) return false;   // one is already under way
+  }
+  {
+    std::lock_guard<std::mutex> guard(g_lock);
+    g_tracker.restart_pause();   // the pause grows again from its start
+  }
+  xTaskNotifyGive(g_task);
+  return true;
+}
+
+hmi::refresh::Phase retry_phase() {
+  std::lock_guard<std::mutex> guard(g_retry_lock);
+  return g_retry.phase(now_ms());
+}
 
 std::string download(const std::string& path, const std::function<std::string(std::size_t length, const Reader& read)>& take) {
   static std::mutex one_at_a_time;

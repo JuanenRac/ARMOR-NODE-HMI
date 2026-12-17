@@ -34,6 +34,7 @@
 #include "core/pin_entry.hpp"
 #include "core/screen_text.hpp"
 #include "core/server_view.hpp"
+#include "core/wifi_cover.hpp"
 #include "core/zone_label.hpp"
 #include "core/view_model.hpp"
 #include "audio.hpp"
@@ -81,6 +82,12 @@ struct Screen {
   lv_obj_t *battery = nullptr;   // the battery of the panel, under the clock (only while power.enabled and the gauge answered)
   lv_obj_t *mode = nullptr, *link = nullptr, *clock = nullptr, *zone = nullptr, *arm_button = nullptr, *arm_label = nullptr, *nodes = nullptr, *energy = nullptr, *mic_button = nullptr, *voice_label = nullptr;
   lv_obj_t *alarms_title = nullptr, *ack_button = nullptr, *ack_label = nullptr, *footer = nullptr, *version = nullptr, *none = nullptr;
+  lv_obj_t *wifi_icon = nullptr, *refresh_icon = nullptr;   // the Wi-Fi coverage icon and the refresh icon of the header (drawn again by themselves, never with the page)
+  hmi::cover::Cover wifi_drawn;
+  bool wifi_icon_drawn = false;
+  int shown_bars = -1;           // the bars the coverage icon showed last (-1: none yet), for its margin
+  hmi::refresh::Phase refresh_drawn = hmi::refresh::Phase::kIdle;
+  bool refresh_icon_drawn = false;
   lv_obj_t* alarm_row[kAlarmRows] = {};
   lv_obj_t* alarm_dot[kAlarmRows] = {};
   lv_obj_t* alarm_text[kAlarmRows] = {};
@@ -616,6 +623,84 @@ void update_install(const Context& context) {
   if (shown.phase == hmi::InstallPhase::kDone && g_screen.own_install) restart_once(context);   // an install from the web page is restarted by the web server
 }
 
+// ---- the Wi-Fi coverage icon and the refresh icon of the header ----
+// Four bars of growing height; the ones the signal reaches are lit (green from two bars, amber with one or none). Beside the bars a small mark says what the bars alone cannot, so that nothing
+// is told by colour alone: a cross for a network that is not set up (grey) or not joined (red) and a warning triangle for a network that is joined while the server does not answer. The
+// cable is a small plug box with LAN and replaces the bars. Made of plain LVGL shapes and the symbols of the built-in font, so they need no glyph of the screen's own fonts.
+constexpr int kWifiX = 876, kRefreshX = 830, kIconY = 4, kIconW = 40, kIconH = 34;
+
+lv_obj_t* make_shape(lv_obj_t* parent, int x, int y, int w, int h, std::uint32_t colour, int radius) {
+  lv_obj_t* shape = lv_obj_create(parent);
+  lv_obj_remove_style_all(shape);
+  lv_obj_set_pos(shape, x, y);
+  lv_obj_set_size(shape, w, h);
+  lv_obj_set_style_bg_color(shape, lv_color_hex(colour), 0);
+  lv_obj_set_style_bg_opa(shape, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(shape, radius, 0);
+  lv_obj_clear_flag(shape, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(shape, LV_OBJ_FLAG_SCROLLABLE);
+  return shape;
+}
+
+lv_obj_t* make_icon_slot(lv_obj_t* parent, int x) {
+  lv_obj_t* slot = lv_obj_create(parent);
+  lv_obj_remove_style_all(slot);
+  lv_obj_set_pos(slot, x, kIconY);
+  lv_obj_set_size(slot, kIconW, kIconH);
+  lv_obj_clear_flag(slot, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_clear_flag(slot, LV_OBJ_FLAG_CLICKABLE);
+  return slot;
+}
+
+void draw_wifi_icon(const hmi::cover::Cover& now) {
+  if (g_screen.wifi_icon == nullptr) return;
+  lv_obj_clean(g_screen.wifi_icon);
+  g_screen.wifi_drawn = now;
+  g_screen.wifi_icon_drawn = true;
+  if (now.kind == hmi::cover::Kind::kEthernet) {
+    lv_obj_t* plug = make_shape(g_screen.wifi_icon, 0, 6, kIconW, 22, kGreen, 5);
+    lv_obj_t* text = lv_label_create(plug);
+    lv_obj_set_style_text_font(text, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(text, lv_color_hex(kBackground), 0);
+    lv_label_set_text(text, "LAN");
+    lv_obj_center(text);
+    return;
+  }
+  const int lit = hmi::cover::lit_bars(now);
+  const std::uint32_t colour = lit >= 2 ? kGreen : kAmber;
+  for (int i = 0; i < hmi::cover::kMostBars; ++i) {
+    const int height = 8 + 6 * i;
+    make_shape(g_screen.wifi_icon, 7 + 9 * i, 30 - height, 6, height, i < lit ? colour : kOutline, 2);
+  }
+  if (now.kind == hmi::cover::Kind::kOk) return;
+  const bool warning = now.kind == hmi::cover::Kind::kNoServer;
+  lv_obj_t* sign = lv_label_create(g_screen.wifi_icon);
+  lv_obj_set_pos(sign, 0, 0);
+  lv_obj_set_style_text_font(sign, &lv_font_montserrat_14, 0);
+  lv_obj_set_style_text_color(sign, lv_color_hex(warning ? kAmber : now.kind == hmi::cover::Kind::kDisconnected ? kRed : kMuted), 0);
+  lv_label_set_text(sign, warning ? LV_SYMBOL_WARNING : LV_SYMBOL_CLOSE);
+}
+
+// The refresh icon, left of the coverage icon: a touch asks the link to try the server again now. While it tries the arrows are blue; the result stays a few seconds as a tick (the server
+// answered) or a cross (it did not), and the icon goes back to rest.
+void draw_refresh_icon(hmi::refresh::Phase now) {
+  if (g_screen.refresh_icon == nullptr) return;
+  lv_obj_clean(g_screen.refresh_icon);
+  g_screen.refresh_drawn = now;
+  g_screen.refresh_icon_drawn = true;
+  lv_obj_t* sign = lv_label_create(g_screen.refresh_icon);
+  lv_obj_set_pos(sign, 8, 4);
+  lv_obj_set_style_text_font(sign, &lv_font_montserrat_24, 0);
+  const std::uint32_t colour = now == hmi::refresh::Phase::kBusy ? kCyan : now == hmi::refresh::Phase::kOk ? kGreen : now == hmi::refresh::Phase::kFailed ? kRed : kMuted;
+  lv_obj_set_style_text_color(sign, lv_color_hex(colour), 0);
+  lv_label_set_text(sign, now == hmi::refresh::Phase::kOk ? LV_SYMBOL_OK : now == hmi::refresh::Phase::kFailed ? LV_SYMBOL_CLOSE : LV_SYMBOL_REFRESH);
+}
+
+void on_refresh_icon(lv_event_t*) {
+  server_link::retry_now();
+  draw_refresh_icon(server_link::retry_phase());   // the arrows turn blue at once, without waiting for the next look
+}
+
 // Twice a second. What comes from the server is drawn from the block of core/view_model.hpp, and only when that block has changed since it was last drawn (or the language has): a
 // summary that did not change costs no copy of strings and no redraw. The clock, the voice assistant and the footer are looked at every time, and set only when their text changed.
 void refresh(lv_timer_t*) {
@@ -646,6 +731,19 @@ void refresh(lv_timer_t*) {
     lv_obj_set_width(g_screen.footer, offered != 0 ? 580 : 528);
   }
   update_camera(context, view);
+  // the two icons of the header follow the signal and the try of the link without drawing the page again; the refresh icon has nothing to ask while no server is set up
+  {
+    const bool asked = view.link != hmi::Link::kNotConfigured;
+    const bool answers = view.link == hmi::Link::kOnline || view.link == hmi::Link::kConnecting || view.link == hmi::Link::kDenied;   // a refused login is still an answer
+    const hmi::cover::Cover cover = hmi::cover::cover_of(context.wifi_on, context.wifi_joined, context.wifi_rssi, context.ethernet_up, asked, answers, g_screen.shown_bars);
+    g_screen.shown_bars = hmi::cover::lit_bars(cover);
+    if (!g_screen.wifi_icon_drawn || cover != g_screen.wifi_drawn) draw_wifi_icon(cover);
+  }
+  if (g_screen.refresh_icon != nullptr) {
+    if (view.link == hmi::Link::kNotConfigured) lv_obj_add_flag(g_screen.refresh_icon, LV_OBJ_FLAG_HIDDEN); else lv_obj_clear_flag(g_screen.refresh_icon, LV_OBJ_FLAG_HIDDEN);
+    const hmi::refresh::Phase phase = server_link::retry_phase();
+    if (!g_screen.refresh_icon_drawn || phase != g_screen.refresh_drawn) draw_refresh_icon(phase);
+  }
   const voice_task::View voice = voice_task::view();
 
   if (redraw) {
@@ -809,9 +907,10 @@ void build(lv_obj_t* screen_object) {
   g_screen.mode = make_label(screen_object, Size::kLarge, kMuted, "—");
   lv_obj_align(g_screen.mode, LV_ALIGN_TOP_MID, 0, 6);
   g_screen.link = make_label(screen_object, Size::kSmall, kAmber);
-  lv_obj_align(g_screen.link, LV_ALIGN_TOP_RIGHT, -130, 22);
+  lv_obj_align(g_screen.link, LV_ALIGN_TOP_RIGHT, -230, 22);   // left of the two icons (the refresh and the Wi-Fi coverage icon) that sit before the clock
   lv_label_set_long_mode(g_screen.link, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(g_screen.link, 310);
+  lv_obj_set_width(g_screen.link, 230);
+  lv_obj_set_style_text_align(g_screen.link, LV_TEXT_ALIGN_RIGHT, 0);
   g_screen.clock = make_label(screen_object, Size::kNormal, kText);
   lv_obj_align(g_screen.clock, LV_ALIGN_TOP_RIGHT, -20, 6);
   g_screen.zone = make_label(screen_object, Size::kSmall, kMuted);
@@ -824,6 +923,15 @@ void build(lv_obj_t* screen_object) {
   lv_obj_set_style_text_align(g_screen.battery, LV_TEXT_ALIGN_RIGHT, 0);
   lv_label_set_long_mode(g_screen.battery, LV_LABEL_LONG_DOT);
   lv_obj_align(g_screen.battery, LV_ALIGN_TOP_RIGHT, -250, 48);
+
+  // the refresh icon (a touch asks the link to try the server now) and the Wi-Fi coverage icon, left of the clock
+  g_screen.refresh_icon = make_icon_slot(screen_object, kRefreshX);
+  lv_obj_add_flag(g_screen.refresh_icon, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_ext_click_area(g_screen.refresh_icon, 6);
+  lv_obj_add_event_cb(g_screen.refresh_icon, on_refresh_icon, LV_EVENT_CLICKED, nullptr);
+  g_screen.wifi_icon = make_icon_slot(screen_object, kWifiX);
+  g_screen.refresh_icon_drawn = false;
+  g_screen.wifi_icon_drawn = false;
 
   // a newer release is out (hidden until one is known)
   g_screen.update_button = make_button(screen_object, 150, 14, 240, 52, kCyan, on_update, &g_screen.update_label, Size::kSmall);

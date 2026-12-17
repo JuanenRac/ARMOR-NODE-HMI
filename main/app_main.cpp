@@ -52,6 +52,8 @@
 #include "core/fw_trust.hpp"
 #include "core/netplan.hpp"
 #include "core/screen_text.hpp"
+#include "core/wifi_cover.hpp"
+#include "core/wifi_smooth.hpp"
 #include "core/update_confirm.hpp"
 #include "core/server_view.hpp"
 #include "display.hpp"
@@ -108,6 +110,7 @@ constexpr std::uint32_t kStuckMark = 0x5C2EE57Cu;
 RTC_NOINIT_ATTR std::uint32_t g_stuck_mark;
 std::atomic<std::uint32_t> g_drawn_s{0};
 std::atomic<bool> g_drawing{false};
+std::atomic<int> g_wifi_signal_dbm{0};   // the steadied signal of the Wi-Fi network (core/wifi_smooth.hpp), taken every few seconds for the screen; 0 while not known
 std::uint32_t seconds_up() { return static_cast<std::uint32_t>(esp_timer_get_time() / 1000000); }
 void check_drawing() {
   if (!g_drawing.load() || seconds_up() - g_drawn_s.load() <= 120) return;
@@ -259,6 +262,8 @@ void clip_task(void* argument) {
 // One download at a time: an alarm that arrives while one is running sounds as its severity says. False when the task could not be started (the caller plays the tone itself).
 // The facts of the About page: which image this is and whether it can be trusted (the hash of the program, the start of the key its updates must be signed with), and what it runs on.
 std::vector<std::pair<std::string, std::string>> about_facts() {
+  const armor::network::Status wifi = armor::network::status();
+  const std::string wifi_name = wifi.sta_connected ? wifi.sta_ssid : std::string();
   const esp_app_desc_t* app = esp_app_get_description();
   char hash[17] = {0};
   esp_app_get_elf_sha256(hash, sizeof hash);
@@ -291,6 +296,8 @@ std::vector<std::pair<std::string, std::string>> about_facts() {
       {"about_memory", memory},
       {"about_mac", mac_text},
       {"about_address", armor::network::status().ip.empty() ? std::string("-") : armor::network::status().ip},
+      {"about_wifi_net", wifi_name.empty() ? std::string("-") : wifi_name},
+      {"about_wifi_signal", armor::hmi::cover::signal_text(!wifi_name.empty(), g_wifi_signal_dbm.load())},
       {"about_radio", radio},
       {"about_uptime", uptime},
   };
@@ -456,7 +463,18 @@ extern "C" void app_main() {
           context.time_zone = s.time.zone;
         });
         context.voice_enabled = voice_enabled && armor::audio::ready();
-        context.ip = armor::network::status().ip;
+        {   // the Wi-Fi coverage icon: the signal is the mean of the last readings, and one that cannot be read is replaced by the last good one for a while (core/wifi_smooth.hpp)
+          static armor::hmi::cover::Smoother smoother;
+          const armor::network::Status net = armor::network::status();
+          context.ip = net.ip;
+          const bool joined = net.sta_connected && net.has_ip;
+          const armor::hmi::cover::Smoothed steady = smoother.feed(now_ms, joined, net.sta_connected && net.sta_rssi < 0, net.sta_rssi);
+          context.wifi_on = net.sta_connected || !net.sta_ssid.empty();
+          context.wifi_joined = steady.joined;
+          context.wifi_rssi = steady.rssi;
+          context.ethernet_up = net.ethernet_available && net.ethernet_ok && net.link_up && net.has_ip && !net.sta_connected;
+          g_wifi_signal_dbm.store(steady.rssi);
+        }
         context.version = esp_app_get_description()->version;
         context.setup = armor::store::users_empty();
         context.board_id = armor::board::kId;
