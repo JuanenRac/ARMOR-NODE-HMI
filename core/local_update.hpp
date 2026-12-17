@@ -9,12 +9,12 @@
 
 #include "json.hpp"
 #include "semver.hpp"
+#include "slot_fit.hpp"
 
 namespace armor::localupdate {
 
 constexpr const char* kPath = "/api/v1/panel/firmware";
 constexpr const char* kFolder = "/armor-update";
-constexpr std::size_t kMaxImage = 0x600000;
 constexpr std::size_t kMaxOffer = 2048;
 
 inline bool plain_word(std::string_view text, std::size_t longest) {
@@ -51,10 +51,10 @@ inline std::string read_offer(std::string_view body, std::string_view running, O
   if (!plain_word(version, 31) || !semver::parse(version).ok) return "bad_answer";
   if (!semver::is_newer(version, running)) return "";
   const std::string signature = latest->string_or("signature", "");
-  const long long size = latest->integer_or("size", 0, 0, static_cast<long long>(kMaxImage));
-  if (signature.size() != 128 || size <= 0) return "bad_answer";
+  const std::size_t size = slotfit::credible_size(latest->integer_or("size", 0, 0, 1LL << 40));   // the slot decides at the install; here only a size that cannot be a firmware is refused
+  if (signature.size() != 128 || size == 0) return "bad_answer";
   out.version = version;
-  out.size = static_cast<std::size_t>(size);
+  out.size = size;
   out.signature = signature;
   return "";
 }
