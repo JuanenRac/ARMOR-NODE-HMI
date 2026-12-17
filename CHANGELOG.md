@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The copies of the shared firmware base are up to date again:** the release download, the diagnostics and the save-path guard follow the base, and the base marker says so.
 - **Disarming by voice is documented:** with a server and a voice service that allow it, the panel disarms after a spoken yes; no change of the firmware is needed. Not tried on a board.
 - **The shared update code can also install an image that does not come from GitHub** (`sync_firmware_base.py` of ARMOR-COMMON); only the panel uses it. Not tried on a board.
 
