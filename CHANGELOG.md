@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The lock of the Settings PIN after wrong tries is set in the configuration (`controls.pin_attempts`, `controls.pin_lock_s`, `controls.pin_lock_max_s`) and in the web page, in the eight languages: the defaults stay at three tries and a first lock of one minute doubling up to fifteen, never fewer than three tries, and a value out of its limits is refused; host tests cover the growth, the ceiling, the restart and the limits.
+
 - **More host tests of `core/`, so the coverage floor holds again:** the copy of the settings (every refusal of a damaged or altered file and what a file can never change), the HMAC against its published vectors, the signature of the commands (every refusal, the memory of nonces, the clock window and the replay floor), the record of a slot, the match of MQTT topics, the stored authority of the broker link, the lock of the sensitive requests and the link and signal watches. The settings loader is also run against every member of the document replaced by a value of the wrong kind, out of range or too long. No change of the firmware.
 - **The coverage-floor workflow also prints the branch table of `core/`** (the lines whose branches the tests do not take), so a missing branch can be found without a local build.
 - **Disarming by voice is documented:** with a server and a voice service that allow it, the panel disarms after a spoken yes; no change of the firmware is needed. Not tried on a board.

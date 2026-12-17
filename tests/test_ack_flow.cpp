@@ -70,10 +70,10 @@ static void test_the_setting() {
   s.sta.enabled = true; s.sta.ssid = "casa"; s.sta.password = "una-clave-larga";
   CHECK(s.controls.ack == AckMode::kPin);   // the safe way until the owner says otherwise
   const std::string text = config::to_json(s, true);
-  CHECK(text.find("\"controls\":{\"ack\":\"pin\",\"preflight\":false,\"countdown_beeps\":false,\"screen_network_password\":true,\"pin_unlock_min\":5}") != std::string::npos);
+  CHECK(text.find("\"controls\":{\"ack\":\"pin\",\"preflight\":false,\"countdown_beeps\":false,\"screen_network_password\":true,\"pin_unlock_min\":5,\"pin_attempts\":3,\"pin_lock_s\":60,\"pin_lock_max_s\":900}") != std::string::npos);
   config::Problems problems;
   config::Settings back;
-  CHECK(config::load("{\"controls\":{\"ack\":\"confirm\"}}", s, back, problems) && back.controls.ack == AckMode::kConfirm && config::to_json(back, true).find("\"controls\":{\"ack\":\"confirm\",\"preflight\":false,\"countdown_beeps\":false,\"screen_network_password\":true,\"pin_unlock_min\":5}") != std::string::npos);
+  CHECK(config::load("{\"controls\":{\"ack\":\"confirm\"}}", s, back, problems) && back.controls.ack == AckMode::kConfirm && config::to_json(back, true).find("\"controls\":{\"ack\":\"confirm\",\"preflight\":false,\"countdown_beeps\":false,\"screen_network_password\":true,\"pin_unlock_min\":5,\"pin_attempts\":3,\"pin_lock_s\":60,\"pin_lock_max_s\":900}") != std::string::npos);
   problems.clear();
   CHECK(config::load("{\"controls\":{\"ack\":\"off\"}}", s, back, problems) && back.controls.ack == AckMode::kOff);
   problems.clear();
@@ -85,6 +85,18 @@ static void test_the_setting() {
   problems.clear();
   config::Settings off = back;
   CHECK(config::load("{\"display\":{}}", off, bad, problems) && bad.controls.ack == AckMode::kOff);
+  // the lock of the Settings PIN: conservative by default, a setting within its limits, refused outside them
+  CHECK(off.controls.pin_attempts == 3 && off.controls.pin_lock_s == 60 && off.controls.pin_lock_max_s == 900);
+  problems.clear();
+  config::Settings lock;
+  CHECK(config::load("{\"controls\":{\"pin_attempts\":5,\"pin_lock_s\":120,\"pin_lock_max_s\":3600}}", s, lock, problems) && lock.controls.pin_attempts == 5 && lock.controls.pin_lock_s == 120 && lock.controls.pin_lock_max_s == 3600);
+  CHECK(config::to_json(lock, true).find("\"pin_attempts\":5,\"pin_lock_s\":120,\"pin_lock_max_s\":3600") != std::string::npos);
+  problems.clear();
+  CHECK(!config::load("{\"controls\":{\"pin_attempts\":2}}", s, bad, problems) && problems[0].path == "controls.pin_attempts");
+  problems.clear();
+  CHECK(!config::load("{\"controls\":{\"pin_lock_s\":5}}", s, bad, problems) && problems[0].path == "controls.pin_lock_s");
+  problems.clear();
+  CHECK(!config::load("{\"controls\":{\"pin_lock_s\":600,\"pin_lock_max_s\":300}}", s, bad, problems) && problems[0].path == "controls.pin_lock_max_s");
 }
 
 // The server's side of the contract, where the sibling repositories are present: the order exists, takes a PIN and answers with the codes the panel understands.

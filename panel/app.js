@@ -596,6 +596,8 @@ function serverPage() {
     card(t("controlsTitle"), field("controlsAck", "controls.ack", { type: "select", options: [["pin", t("controlsAckPin")], ["confirm", t("controlsAckConfirm")], ["off", t("controlsAckOff")]] }),
       field("controlsPreflight", "controls.preflight", { type: "checkbox" }), field("controlsBeeps", "controls.countdown_beeps", { type: "checkbox" }),
       field("pinMinutes", "controls.pin_unlock_min", { type: "select", number: true, options: [[1, "1 min"], [5, "5 min"], [60, "60 min"]] }),
+      field("pinAttempts", "controls.pin_attempts", { type: "number", min: 3, max: 10 }),
+      el("div", { class: "row" }, field("pinLockSeconds", "controls.pin_lock_s", { type: "number", min: 10, max: 3600 }), field("pinLockMaxSeconds", "controls.pin_lock_max_s", { type: "number", min: 10, max: 86400 })),
       note(t("controlsNote"), "info")),
     card(t("panelBatteryTitle"), field("panelBattery", "power.enabled", { type: "checkbox", rerender: true }),
       getValue("power.enabled") ? [el("div", { class: "row" }, field("batteryLow", "power.low_percent", { type: "number", min: 5, max: 50 }), field("batteryCapacity", "power.capacity_mah", { type: "number", min: 100, max: 50000 })),
