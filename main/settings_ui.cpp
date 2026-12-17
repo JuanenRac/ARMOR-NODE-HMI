@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "audio.hpp"
+#include "core/audio_test.hpp"
 #include "core/json.hpp"
 #include "core/screen_net.hpp"
 #include "core/screen_text.hpp"
@@ -50,6 +51,7 @@ struct Page {
   View view = View::kPin;
   Section section = kNetwork;
   bool rebuild = false, close_asked = false, admin_ok = false, mic_on = false;
+  audiotest::MicTrial mic_trial;   // the peak of the microphone test that is running
   screen_net::Prefs prefs;
   screen_net::Job asked = screen_net::Job::kNone;
   std::uint32_t seen = 0;
@@ -509,9 +511,14 @@ void on_action(lv_event_t* event) {
       else audio::beep(audio::Tone::kAlarm);
       break;
     case Act::kMicTest:
-      if (g_page.mic_on) stop_mic();
-      else if (audio::ready()) g_page.mic_on = true;
-      else say(text_of("snd_none"));
+      if (g_page.mic_on) {
+        const char* key = audiotest::verdict_key(g_page.mic_trial.verdict(p.mic_silent_level, p.mic_loud_level));
+        stop_mic();
+        if (key[0] != '\0') say(text_of(key), kMuted);   // what the microphone heard: nothing, a sound, or too much
+      } else if (audio::ready()) {
+        g_page.mic_trial.start();
+        g_page.mic_on = true;
+      } else say(text_of("snd_none"));
       g_page.rebuild = true;
       break;
     case Act::kAlarmSound: save_one("audio", "alarm_sound", !p.alarm_sound); break;
@@ -607,6 +614,7 @@ void tick(lv_timer_t*) {
   if (g_page.view == View::kMenu) {
     if (g_page.mic_on && g_page.mic_bar != nullptr) {
       const int level = audio::microphone_level();
+      g_page.mic_trial.add(level);
       lv_bar_set_value(g_page.mic_bar, level < 0 ? 0 : level, LV_ANIM_OFF);
     }
     // the card and the updates change on their own; not while something is being typed

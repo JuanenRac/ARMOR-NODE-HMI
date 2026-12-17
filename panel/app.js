@@ -618,7 +618,7 @@ function screenPage() {
       el("div", { class: "row" }, field("nightBrightness", "display.night_brightness", { type: "number", min: 1, max: 100 }), field("nightFrom", "display.night_from", { type: "number", min: 0, max: 23 }), field("nightTo", "display.night_to", { type: "number", min: 0, max: 23 })),
       note(t("screenNote"), "info")),
     card(t("soundTitle"), field("volume", "audio.volume", { type: "number", min: 0, max: 100 }), field("alarmSound", "audio.alarm_sound", { type: "checkbox" }), field("alarmFloor", "audio.min_severity", { type: "select", options: [["warning", t("floorWarning")], ["high", t("floorHigh")], ["critical", t("floorCritical")]] }),
-      field("criticalMinVolume", "audio.critical_min_volume", { type: "number", min: 0, max: 100 }), field("sirenRepeat", "audio.siren_repeat_s", { type: "number", min: 0, max: 600 }), field("sirenMaxRepeats", "audio.siren_max_repeats", { type: "number", min: 1, max: 100 }),
+      field("criticalMinVolume", "audio.critical_min_volume", { type: "number", min: 0, max: 100 }), field("micSilentLevel", "audio.mic_silent_level", { type: "number", min: 0, max: 30 }), field("micLoudLevel", "audio.mic_loud_level", { type: "number", min: 50, max: 100 }), field("sirenRepeat", "audio.siren_repeat_s", { type: "number", min: 0, max: 600 }), field("sirenMaxRepeats", "audio.siren_max_repeats", { type: "number", min: 1, max: 100 }),
       field("toneDevice", "audio.tone_by_source.device", toneSelect),
       field("toneSolar", "audio.tone_by_source.solar", toneSelect),
       field("toneElectrical", "audio.tone_by_source.electrical", toneSelect),

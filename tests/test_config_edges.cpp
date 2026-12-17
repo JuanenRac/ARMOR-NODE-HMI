@@ -56,7 +56,7 @@ static void test_each_member_refuses_a_wrong_value() {
       {"server", "cert_pem", Kind::kText}, {"server", "user", Kind::kText}, {"server", "password", Kind::kSecret}, {"server", "poll_s", Kind::kInt, 1, 60}, {"server", "live_events", Kind::kBool},
       {"display", "brightness", Kind::kInt, 5, 100}, {"display", "sleep_s", Kind::kInt, 0, 3600}, {"display", "night_brightness", Kind::kInt, 1, 100},
       {"display", "night_from", Kind::kInt, 0, 23}, {"display", "night_to", Kind::kInt, 0, 23},
-      {"audio", "volume", Kind::kInt, 0, 100}, {"audio", "alarm_sound", Kind::kBool}, {"audio", "critical_min_volume", Kind::kInt, 0, 100}, {"audio", "siren_repeat_s", Kind::kInt},
+      {"audio", "volume", Kind::kInt, 0, 100}, {"audio", "alarm_sound", Kind::kBool}, {"audio", "critical_min_volume", Kind::kInt, 0, 100}, {"audio", "mic_silent_level", Kind::kInt, 0, 30}, {"audio", "mic_loud_level", Kind::kInt, 50, 100}, {"audio", "siren_repeat_s", Kind::kInt},
       {"audio", "siren_max_repeats", Kind::kInt}, {"audio", "clip_max_bytes", Kind::kInt},
       {"voice", "enabled", Kind::kBool}, {"voice", "url", Kind::kText}, {"voice", "token", Kind::kSecret}, {"voice", "wake_name", Kind::kText}, {"voice", "wake_word", Kind::kBool}, {"voice", "wake_local", Kind::kBool},
       {"voice", "binary_turn", Kind::kBool}, {"voice", "listen_s", Kind::kInt, 2, 15}, {"voice", "end_of_speech", Kind::kBool}, {"voice", "silence_ms", Kind::kInt, 300, 3000},

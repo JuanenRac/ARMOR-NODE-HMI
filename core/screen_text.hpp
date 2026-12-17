@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 267> kRows{{
+constexpr std::array<Row, 270> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
@@ -47,6 +47,9 @@ constexpr std::array<Row, 267> kRows{{
     {"snd_test", {"Sound test", "Probar el sonido", "Tontest", "Test du son", "Prova audio", "音のテスト", "声音测试", "Testar o som"}},
     {"snd_none", {"The sound does not answer on this board.", "El sonido no responde en esta placa.", "Der Ton antwortet auf dieser Platine nicht.", "Le son ne répond pas sur cette carte.", "L'audio non risponde su questa scheda.", "このボードの音声が応答しません。", "本机声音无响应。", "O som não responde nesta placa."}},
     {"mic_test", {"Microphone test", "Probar el micrófono", "Mikrofontest", "Test du micro", "Prova microfono", "マイクのテスト", "麦克风测试", "Testar o microfone"}},
+    {"mic_silent", {"The microphone heard nothing.", "El micrófono no oyó nada.", "Das Mikrofon hat nichts gehört.", "Le micro n'a rien entendu.", "Il microfono non ha sentito nulla.", "マイクは何も聞き取れませんでした。", "麦克风没有听到声音。", "O microfone não ouviu nada."}},
+    {"mic_heard", {"The microphone works: it heard a sound.", "El micrófono funciona: oyó un sonido.", "Das Mikrofon funktioniert: Es hat etwas gehört.", "Le micro fonctionne : il a entendu un son.", "Il microfono funziona: ha sentito un suono.", "マイクは動作しています。音が聞こえました。", "麦克风正常，听到了声音。", "O microfone funciona: ouviu um som."}},
+    {"mic_loud", {"The sound was too loud for the microphone.", "El sonido fue demasiado fuerte para el micrófono.", "Der Ton war zu laut für das Mikrofon.", "Le son était trop fort pour le micro.", "Il suono era troppo forte per il microfono.", "音が大きすぎます。", "声音太响了。", "O som foi demasiado alto para o microfone."}},
     {"mic_stop", {"Stop the test", "Parar la prueba", "Test beenden", "Arrêter le test", "Ferma la prova", "テストを終了", "停止测试", "Parar o teste"}},
     {"alm_sound", {"Sound for a new alarm", "Sonido al llegar una alarma", "Ton bei neuem Alarm", "Son à une nouvelle alarme", "Suono per un nuovo allarme", "新しいアラームで音", "新警报提示音", "Som num novo alarme"}},
     {"alm_floor", {"Sound from", "Suena a partir de", "Ton ab", "Son à partir de", "Suona da", "鳴らす重大度", "发声级别", "Som a partir de"}},
