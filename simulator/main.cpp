@@ -110,13 +110,26 @@ void online(armor::hmi::Mode mode, int nodes_online, int nodes_total, std::vecto
   sim::publish();
 }
 
+// The header icons: the Wi-Fi coverage (three bars, four, one weak bar) and the refresh icon at rest, under way and failed.
+void header_icons(int rssi, armor::hmi::refresh::Phase phase) {
+  g_context.wifi_on = true;
+  g_context.wifi_joined = true;
+  g_context.wifi_rssi = rssi;
+  sim::g_scene.refresh = phase;
+}
+
 void scene_disarmed() {
   using namespace armor::hmi;
+  header_icons(-60, refresh::Phase::kIdle);
   online(Mode::kDisarmed, 4, 5, {alarm("a1", "door_open", Severity::kWarning), alarm("a2", "node_down", Severity::kHigh)});
 }
-void scene_armed() { online(armor::hmi::Mode::kArmed, 5, 5, {}); }
+void scene_armed() {
+  header_icons(-50, armor::hmi::refresh::Phase::kBusy);
+  online(armor::hmi::Mode::kArmed, 5, 5, {});
+}
 void scene_alarm() {
   using namespace armor::hmi;
+  header_icons(-80, refresh::Phase::kFailed);
   online(Mode::kArmed, 5, 5, {alarm("b1", "intrusion", Severity::kCritical), alarm("b2", "smoke", Severity::kCritical), alarm("b3", "camera_down", Severity::kWarning)});
 }
 
@@ -129,7 +142,7 @@ bool take_language(const std::string& directory, const std::string& language) {
     return std::vector<std::pair<std::string, std::string>>{
         {"about_version", "0.0.0 (Jan  1 2026)"}, {"about_idf", "v5.5.5"}, {"about_image", "3f9a0c71d2b8e456"}, {"about_key", "664478b12a8799ab"}, {"about_board", "jc1060-rev3"},
         {"about_chip", "ESP32-P4 v1.3, 2 cores"}, {"about_memory", "16 MB flash, 32 MB PSRAM, 312 KB"}, {"about_mac", "30:ED:A0:12:34:56"}, {"about_address", "192.168.1.50"},
-        {"about_radio", "2.0.1"}, {"about_uptime", "3 d 04:12"}};
+        {"about_wifi_net", "Casa"}, {"about_wifi_signal", "-60 dBm"}, {"about_radio", "2.0.1"}, {"about_uptime", "3 d 04:12"}};
   };
   g_context.time_zone = "CET-1CEST,M3.5.0,M10.5.0/3";
   g_context.voice_enabled = true;

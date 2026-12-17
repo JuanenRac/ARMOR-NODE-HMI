@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "core/wifi_cover.hpp"
+
 namespace armor::ui {
 
 // What the screen needs to know that does not come from the server.
@@ -15,6 +17,12 @@ struct Context {
   std::string wake_name = "armor";
   std::string ack = "pin";   // what a touch on "Acknowledge all" asks first: "pin", "confirm" or "off" (core/ack_flow.hpp)
   std::string ip;            // the panel's own address ("" until it has one)
+  // What the Wi-Fi coverage icon of the header is drawn from (core/wifi_cover.hpp; the screen adds the state of the link to the server): read from the network every few seconds, the signal
+  // already steadied by core/wifi_smooth.hpp.
+  bool wifi_on = false;        // a Wi-Fi network is set up
+  bool wifi_joined = false;    // ... and the node is on it with an address
+  int wifi_rssi = 0;           // dBm, 0 while not known
+  bool ethernet_up = false;    // the cable carries the traffic
   std::string version;
   std::string time_zone;   // time.zone: the POSIX rule; the header says which cities it is (core/zone_label.hpp)
   bool preflight = false;         // controls.preflight: ask the server for the check before arming and show it in the confirmation

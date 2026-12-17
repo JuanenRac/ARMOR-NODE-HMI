@@ -9,6 +9,7 @@
 
 #include "core/alarm_clip.hpp"
 #include "core/hmi_config.hpp"
+#include "core/manual_retry.hpp"
 #include "core/preflight_view.hpp"
 #include "core/server_view.hpp"
 #include "core/view_model.hpp"
@@ -36,6 +37,11 @@ std::string download(const std::string& path, const std::function<std::string(st
 
 // True while the link goes to the public address (server.public), when no order is sent.
 bool on_public_address();
+
+// The refresh icon of the header (core/manual_retry.hpp): asks the link for a turn now, without the growing pause between turns, and starts that pause again from its short start. False when the
+// link is not running or a try is already under way. `retry_phase` is what the icon shows: under way, answered or not for a few seconds, then rest.
+bool retry_now();
+hmi::refresh::Phase retry_phase();
 
 // For the screen: true, with the block to draw, when what the screen shows has changed since the generation in `seen` (which is then updated). It builds the block from the link's state without
 // copying the summary, so asking twice a second costs nothing when nothing changed (core/view_model.hpp).

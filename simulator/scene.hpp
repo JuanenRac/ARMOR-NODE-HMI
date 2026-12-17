@@ -7,6 +7,7 @@
 #include "power_watch.hpp"
 #include "screen_net.hpp"
 #include "voice.hpp"
+#include "core/manual_retry.hpp"
 #include "core/server_view.hpp"
 #include "core/view_model.hpp"
 
@@ -25,6 +26,7 @@ struct Scene {
   armor::github_update::CheckProgress check;   // the last look for a newer release
   armor::screen_net::Result network;           // the last job of the network page
   bool pin_unlocked = false;                   // a settings session is open
+  armor::hmi::refresh::Phase refresh = armor::hmi::refresh::Phase::kIdle;   // what the refresh icon of the header shows
 };
 
 extern Scene g_scene;

@@ -224,6 +224,9 @@ class LinkTracker {
     return std::min<std::int64_t>(delay, 60000);
   }
 
+  // A person asked for a try now (the refresh icon): the pause that grew with the failures starts again from the poll interval. Nothing else about the link changes.
+  void restart_pause() { failures_ = 0; }
+
   // The summary on the screen is older than a few polls, whatever state the link is in. Together with `current()` it is what the screen uses to dim and to refuse an order.
   bool old() const { return old_; }
   // Only an online link gives news the person may act on: with no network, a refused login or a stale summary the screen shows what it knew, dimmed, and orders nothing.

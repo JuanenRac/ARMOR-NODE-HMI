@@ -62,6 +62,8 @@ View view() { return sim::g_scene.voice; }
 
 namespace server_link {
 bool on_public_address() { return false; }
+bool retry_now() { return true; }
+hmi::refresh::Phase retry_phase() { return sim::g_scene.refresh; }
 Snapshot snapshot() {
   Snapshot snap;
   snap.link = sim::g_scene.link;
