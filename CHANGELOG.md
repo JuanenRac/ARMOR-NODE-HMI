@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-- **More host tests of `core/`, so the coverage floor holds again:** the copy of the settings (every refusal of a damaged or altered file and what a file can never change), the HMAC against its published vectors, the signature of the commands (every refusal, the memory of nonces, the clock window and the replay floor), the record of a slot, the match of MQTT topics, the stored authority of the broker link, the lock of the sensitive requests and the link and signal watches. No change of the firmware.
+- **More host tests of `core/`, so the coverage floor holds again:** the copy of the settings (every refusal of a damaged or altered file and what a file can never change), the HMAC against its published vectors, the signature of the commands (every refusal, the memory of nonces, the clock window and the replay floor), the record of a slot, the match of MQTT topics, the stored authority of the broker link, the lock of the sensitive requests and the link and signal watches. The settings loader is also run against every member of the document replaced by a value of the wrong kind, out of range or too long. No change of the firmware.
 - **The coverage-floor workflow also prints the branch table of `core/`** (the lines whose branches the tests do not take), so a missing branch can be found without a local build.
 - **Disarming by voice is documented:** with a server and a voice service that allow it, the panel disarms after a spoken yes; no change of the firmware is needed. Not tried on a board.
 - **The shared update code can also install an image that does not come from GitHub** (`sync_firmware_base.py` of ARMOR-COMMON); only the panel uses it. Not tried on a board.
