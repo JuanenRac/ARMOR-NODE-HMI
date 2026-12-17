@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 266> kRows{{
+constexpr std::array<Row, 267> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
