@@ -37,7 +37,7 @@ const config = {
   mqtt: { enabled: true, uri: "mqtt://192.168.0.180:18883", username: "hmi-node-hmi-a1b2c3", password_set: true, heartbeat_s: 10, ntp: "pool.ntp.org", backup: [] },
   server: { enabled: true, host: "192.168.0.180", port: 18080, tls: false, cert_sha256: "", cert_pem: "", user: "panel-salon", password_set: true, poll_s: 3, live_events: true, public: { enabled: false, host: "", port: 443, cert_sha256: "", password_set: false } },
   display: { brightness: 80, sleep_s: 300, night_brightness: 15, night_from: 22, night_to: 7 },
-  audio: { volume: 60, alarm_sound: true, min_severity: "warning", critical_min_volume: 40, siren_repeat_s: 30, siren_max_repeats: 10, clip_max_bytes: 200000, tone_by_source: { device: "auto", solar: "auto", electrical: "auto", network: "auto", alarm: "auto", other: "auto" } },
+  audio: { volume: 60, alarm_sound: true, min_severity: "warning", critical_min_volume: 40, mic_silent_level: 3, mic_loud_level: 90, siren_repeat_s: 30, siren_max_repeats: 10, clip_max_bytes: 200000, tone_by_source: { device: "auto", solar: "auto", electrical: "auto", network: "auto", alarm: "auto", other: "auto" } },
   voice: { enabled: false, url: "", wake_name: "armor", listen_s: 8, wake_word: false, wake_local: false, binary_turn: true, token_set: false, end_of_speech: false, silence_ms: 900, min_speech_ms: 250, level_percent: 300, min_level: 200, lead_ms: 4000, calibrate_ms: 300 },
   controls: { ack: "pin", preflight: false, countdown_beeps: false, screen_network_password: true, pin_unlock_min: 5, pin_attempts: 3, pin_lock_s: 60, pin_lock_max_s: 900 },
   camera: { enabled: false, id: "", refresh_s: 5 },

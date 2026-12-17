@@ -32,6 +32,7 @@ inline const char* install_reason_key(std::string_view error) {
   if (error == "checksum_mismatch" || error == "image_invalid" || error == "not_firmware" || error == "bad_signature" || error == "wrong_firmware" || error == "version_mismatch") return "ota_why_refused";
   if (error == "up_to_date" || error == "not_newer") return "ota_why_not_newer";
   if (error == "no_asset" || error == "no_checksum") return "ota_why_no_file";
+  if (error == "image_too_big_for_slot") return "ota_why_too_big";
   if (error == "no_memory" || error == "no_task" || error == "no_partition" || error == "bad_size" || error == "ota_begin" || error == "ota_write" || error == "ota_boot") return "ota_why_write";
   return "ota_why_other";
 }

@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 266> kRows{{
+constexpr std::array<Row, 270> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
@@ -47,6 +47,9 @@ constexpr std::array<Row, 266> kRows{{
     {"snd_test", {"Sound test", "Probar el sonido", "Tontest", "Test du son", "Prova audio", "音のテスト", "声音测试", "Testar o som"}},
     {"snd_none", {"The sound does not answer on this board.", "El sonido no responde en esta placa.", "Der Ton antwortet auf dieser Platine nicht.", "Le son ne répond pas sur cette carte.", "L'audio non risponde su questa scheda.", "このボードの音声が応答しません。", "本机声音无响应。", "O som não responde nesta placa."}},
     {"mic_test", {"Microphone test", "Probar el micrófono", "Mikrofontest", "Test du micro", "Prova microfono", "マイクのテスト", "麦克风测试", "Testar o microfone"}},
+    {"mic_silent", {"The microphone heard nothing.", "El micrófono no oyó nada.", "Das Mikrofon hat nichts gehört.", "Le micro n'a rien entendu.", "Il microfono non ha sentito nulla.", "マイクは何も聞き取れませんでした。", "麦克风没有听到声音。", "O microfone não ouviu nada."}},
+    {"mic_heard", {"The microphone works: it heard a sound.", "El micrófono funciona: oyó un sonido.", "Das Mikrofon funktioniert: Es hat etwas gehört.", "Le micro fonctionne : il a entendu un son.", "Il microfono funziona: ha sentito un suono.", "マイクは動作しています。音が聞こえました。", "麦克风正常，听到了声音。", "O microfone funciona: ouviu um som."}},
+    {"mic_loud", {"The sound was too loud for the microphone.", "El sonido fue demasiado fuerte para el micrófono.", "Der Ton war zu laut für das Mikrofon.", "Le son était trop fort pour le micro.", "Il suono era troppo forte per il microfono.", "音が大きすぎます。", "声音太响了。", "O som foi demasiado alto para o microfone."}},
     {"mic_stop", {"Stop the test", "Parar la prueba", "Test beenden", "Arrêter le test", "Ferma la prova", "テストを終了", "停止测试", "Parar o teste"}},
     {"alm_sound", {"Sound for a new alarm", "Sonido al llegar una alarma", "Ton bei neuem Alarm", "Son à une nouvelle alarme", "Suono per un nuovo allarme", "新しいアラームで音", "新警报提示音", "Som num novo alarme"}},
     {"alm_floor", {"Sound from", "Suena a partir de", "Ton ab", "Son à partir de", "Suona da", "鳴らす重大度", "发声级别", "Som a partir de"}},
@@ -162,6 +165,7 @@ constexpr std::array<Row, 266> kRows{{
     {"ota_why_not_newer", {"There is no newer version", "No hay una versión más nueva", "Es gibt keine neuere Version", "Il n'y a pas de version plus récente", "Non c'è una versione più nuova", "新しい版はありません", "没有更新的版本", "Não há uma versão mais recente"}},
     {"ota_why_no_file", {"The release has no file for this panel", "La versión no trae archivo para este panel", "Die Version hat keine Datei für dieses Panel", "La version n'a pas de fichier pour ce panneau", "La versione non ha un file per questo pannello", "このパネル用のファイルがありません", "该版本没有适用于此面板的文件", "A versão não tem ficheiro para este painel"}},
     {"ota_why_write", {"The file could not be written", "No se pudo escribir el archivo", "Die Datei konnte nicht geschrieben werden", "Le fichier n'a pas pu être écrit", "Non è stato possibile scrivere il file", "ファイルを書き込めませんでした", "无法写入文件", "Não foi possível escrever o ficheiro"}},
+    {"ota_why_too_big", {"The firmware is bigger than the slot", "El firmware es más grande que la ranura", "Die Firmware ist größer als der Slot", "Le firmware est plus grand que l'emplacement", "Il firmware è più grande dello slot", "ファームウェアがスロットより大きいです", "固件超出了可用空间", "O firmware é maior do que a ranhura"}},
     {"ota_why_other", {"The install ended with an error", "La instalación terminó con un error", "Die Installation endete mit einem Fehler", "L'installation a fini sur une erreur", "L'installazione è finita con un errore", "インストールはエラーで終了しました", "安装因错误结束", "A instalação terminou com um erro"}},
     {"update_button", {"Update", "Actualizar", "Update", "Mettre à jour", "Aggiorna", "更新", "更新", "Atualizar"}},
     {"confirm_update", {"Install the new version now?", "¿Instalar ahora la versión nueva?", "Neue Version jetzt installieren?", "Installer la nouvelle version ?", "Installare ora la nuova versione?", "新しい版を今インストールしますか？", "现在安装新版本吗？", "Instalar agora a nova versão?"}},

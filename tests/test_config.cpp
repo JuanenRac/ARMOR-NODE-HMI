@@ -25,6 +25,7 @@ static void test_defaults() {
   CHECK(!s.server.enabled && s.server.port == 18080 && s.server.poll_s == 3);
   CHECK(s.display.brightness == 80 && s.display.sleep_s == 300);
   CHECK(s.audio.volume == 60 && !s.voice.enabled && s.voice.wake_name == "armor");
+  CHECK(s.audio.mic_silent_level == 3 && s.audio.mic_loud_level == 90);   // the limits of the microphone test of the screen
   CHECK(s.audio.critical_min_volume == 40 && s.audio.siren_repeat_s == 30 && s.audio.siren_max_repeats == 10);   // an alarm is heard and repeated unless the owner says otherwise
   CHECK(s.uplink == config::Uplink::kEthernet);   // this board has a cable port
   config::Settings radio_only = s;
@@ -92,6 +93,15 @@ static void test_screen_audio_voice() {
   CHECK(has(config::validate(siren), "audio.siren_repeat_s", "range"));
   siren.audio.siren_repeat_s = 30; siren.audio.siren_max_repeats = 0; siren.audio.critical_min_volume = 101;
   CHECK(has(config::validate(siren), "audio.siren_max_repeats", "range") && has(config::validate(siren), "audio.critical_min_volume", "range"));
+  // the limits of the microphone test: kept, and checked
+  config::Settings mic = valid_settings();
+  mic.audio.mic_silent_level = 10; mic.audio.mic_loud_level = 70;
+  CHECK(config::validate(mic).empty());
+  CHECK(config::load(config::to_json(mic, true), valid_settings(), back, problems) && back.audio.mic_silent_level == 10 && back.audio.mic_loud_level == 70);
+  mic.audio.mic_silent_level = 31; mic.audio.mic_loud_level = 49;
+  CHECK(has(config::validate(mic), "audio.mic_silent_level", "range") && has(config::validate(mic), "audio.mic_loud_level", "range"));
+  problems.clear();
+  CHECK(!config::load("{\"audio\":{\"mic_loud_level\":101}}", valid_settings(), back, problems) && has(problems, "audio.mic_loud_level", "range"));
 }
 
 static void test_document() {

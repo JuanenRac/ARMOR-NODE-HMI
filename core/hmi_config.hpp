@@ -25,6 +25,7 @@
 #include "ack_flow.hpp"
 #include "alarm_clip.hpp"
 #include "audio_queue.hpp"
+#include "audio_test.hpp"
 #include "battery_level.hpp"
 #include "settings_pin.hpp"
 #include "json.hpp"
@@ -155,6 +156,8 @@ struct Audio {
   int critical_min_volume = 40;   // percent: a siren or an alarm tone is never played quieter than this, even when the volume is lower or 0 (0 here: the volume decides, always)
   int siren_repeat_s = 30;        // seconds between the siren and its repeats while a critical alarm is unacknowledged (0: no repeats, 10 to 600)
   int siren_max_repeats = 10;     // how many times it repeats (1 to 100)
+  int mic_silent_level = audiotest::kDefaultSilentLevel;   // the microphone test of the screen says "nothing heard" when its peak (0 to 100) stays at or below this (0 to 30)
+  int mic_loud_level = audiotest::kDefaultLoudLevel;       // and "too loud" when it reaches this (50 to 100)
   int clip_max_bytes = 200000;    // the most audio the panel takes from the server for an alarm said out loud or a sound of its own (bytes of 16 kHz 16-bit mono; 3200 to 262144): a longer one is not played
   std::array<hmi::ToneChoice, hmi::kSourceKinds> tone_by_source{};   // the tone of the alarms of each origin (device, solar, electrical, network, alarm, other): by severity (the default), a tone, or none
 };
@@ -557,6 +560,8 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_int(*audio, "volume", s.audio.volume, 0, 100, "audio.volume", problems);
     read_bool(*audio, "alarm_sound", s.audio.alarm_sound, "audio.alarm_sound", problems);
     read_int(*audio, "critical_min_volume", s.audio.critical_min_volume, 0, 100, "audio.critical_min_volume", problems);
+    read_int(*audio, "mic_silent_level", s.audio.mic_silent_level, audiotest::kMinSilentLevel, audiotest::kMaxSilentLevel, "audio.mic_silent_level", problems);
+    read_int(*audio, "mic_loud_level", s.audio.mic_loud_level, audiotest::kMinLoudLevel, audiotest::kMaxLoudLevel, "audio.mic_loud_level", problems);
     if (audio->get("siren_repeat_s") != nullptr) {
       int every = s.audio.siren_repeat_s;
       read_int(*audio, "siren_repeat_s", every, 0, hmi::kRepeatEveryMax, "audio.siren_repeat_s", problems);
@@ -767,6 +772,8 @@ inline Problems validate(const Settings& s) {
   if (!settingspin::attempts_is_valid(s.controls.pin_attempts)) bad(problems, "controls.pin_attempts", "range");
   if (!settingspin::lock_is_valid(s.controls.pin_lock_s, s.controls.pin_lock_max_s)) bad(problems, "controls.pin_lock_max_s", "range");   // the longest lock is never below the first
   if (s.audio.critical_min_volume < 0 || s.audio.critical_min_volume > 100) bad(problems, "audio.critical_min_volume", "range");
+  if (s.audio.mic_silent_level < audiotest::kMinSilentLevel || s.audio.mic_silent_level > audiotest::kMaxSilentLevel) bad(problems, "audio.mic_silent_level", "range");
+  if (s.audio.mic_loud_level < audiotest::kMinLoudLevel || s.audio.mic_loud_level > audiotest::kMaxLoudLevel) bad(problems, "audio.mic_loud_level", "range");
   if (!hmi::repeat_every_is_valid(s.audio.siren_repeat_s)) bad(problems, "audio.siren_repeat_s", "range");
   if (s.audio.siren_max_repeats < hmi::kRepeatsMin || s.audio.siren_max_repeats > hmi::kRepeatsMax) bad(problems, "audio.siren_max_repeats", "range");
   if (s.audio.clip_max_bytes < static_cast<int>(clip::kMinBytes) || s.audio.clip_max_bytes > static_cast<int>(clip::kMaxBytesCeiling)) bad(problems, "audio.clip_max_bytes", "range");
@@ -902,7 +909,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.key("display").begin_object().field("brightness", s.display.brightness).field("sleep_s", s.display.sleep_s).field("night_brightness", s.display.night_brightness)
       .field("night_from", s.display.night_from).field("night_to", s.display.night_to).end_object();
   w.key("audio").begin_object().field("volume", s.audio.volume).field("alarm_sound", s.audio.alarm_sound).field("min_severity", s.audio.min_severity == AlarmFloor::kCritical ? "critical" : s.audio.min_severity == AlarmFloor::kHigh ? "high" : "warning")
-      .field("critical_min_volume", s.audio.critical_min_volume).field("siren_repeat_s", s.audio.siren_repeat_s).field("siren_max_repeats", s.audio.siren_max_repeats).field("clip_max_bytes", s.audio.clip_max_bytes);
+      .field("critical_min_volume", s.audio.critical_min_volume).field("mic_silent_level", s.audio.mic_silent_level).field("mic_loud_level", s.audio.mic_loud_level).field("siren_repeat_s", s.audio.siren_repeat_s).field("siren_max_repeats", s.audio.siren_max_repeats).field("clip_max_bytes", s.audio.clip_max_bytes);
   w.key("tone_by_source").begin_object();
   for (int kind = 0; kind < hmi::kSourceKinds; ++kind) w.field(hmi::source_name(kind), hmi::tone_name(s.audio.tone_by_source[static_cast<std::size_t>(kind)]));
   w.end_object().end_object();

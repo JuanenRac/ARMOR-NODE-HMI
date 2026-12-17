@@ -270,6 +270,8 @@ Prefs prefs() {
     out.card_passwords = s.card.passwords;
     out.power_enabled = s.power.enabled;
     out.pin_unlock_min = s.controls.pin_unlock_min;
+    out.mic_silent_level = s.audio.mic_silent_level;
+    out.mic_loud_level = s.audio.mic_loud_level;
   });
   return out;
 }

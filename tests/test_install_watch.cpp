@@ -20,7 +20,7 @@ static void test_percent_and_reasons() {
       {"fetch_signature", "ota_why_download"}, {"checksum_mismatch", "ota_why_refused"}, {"image_invalid", "ota_why_refused"}, {"not_firmware", "ota_why_refused"}, {"bad_signature", "ota_why_refused"},
       {"wrong_firmware", "ota_why_refused"}, {"version_mismatch", "ota_why_refused"}, {"up_to_date", "ota_why_not_newer"}, {"not_newer", "ota_why_not_newer"}, {"no_asset", "ota_why_no_file"},
       {"no_checksum", "ota_why_no_file"}, {"no_memory", "ota_why_write"}, {"no_task", "ota_why_write"}, {"no_partition", "ota_why_write"}, {"bad_size", "ota_why_write"}, {"ota_begin", "ota_why_write"},
-      {"ota_write", "ota_why_write"}, {"ota_boot", "ota_why_write"}, {"something_new", "ota_why_other"}, {"", "ota_why_other"}};
+      {"ota_write", "ota_why_write"}, {"ota_boot", "ota_why_write"}, {"image_too_big_for_slot", "ota_why_too_big"}, {"something_new", "ota_why_other"}, {"", "ota_why_other"}};
   for (const auto& item : cases) {
     CHECK(std::string(install_reason_key(item.error)) == item.key);
     CHECK(armor::screen::text("en", item.key) != item.key);   // every reason has its words

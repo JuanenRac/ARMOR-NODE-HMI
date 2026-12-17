@@ -1,6 +1,6 @@
 # ARMOR-NODE-HMI - building, flashing and setting up the panel
 
-The firmware is ESP-IDF C++17 (built with 5.5.5, in the container and on a machine; the image is about 2.4 MB of its 6 MB partition). It has **never been run on a board**: the first power-up will probably need
+The firmware is ESP-IDF C++17 (built with 5.5.5, in the container and on a machine; the image is about 2.4 MB of its 6.5 MB partition). It has **never been run on a board**: the first power-up will probably need
 the adjustments listed at the end of [HARDWARE](HARDWARE.md).
 
 ## Building
@@ -160,3 +160,22 @@ These protections are on by default. A node that was already set up keeps the ch
 | `security.seal_secrets` | The stored secrets are sealed in the flash |
 
 The downloaded settings leave out the key of the orders unless asked for (`config/export?order_key=1`, a box in the panel). The set-up code and the PIN of a Bluetooth pairing are printed on the USB console only, never in the log the panel shows. None of this has run on a board yet.
+
+## Partition table with 6.5 MB slots, and the first installation by cable
+
+The flash of the board (16 MB) is divided so that the two application slots are 6.5 MB each (they were 6 MB) and the settings store and the core dump have room: `nvs` 128 KB at 0x11000, `otadata` 0x31000,
+`phy_init` 0x33000, `nvs_keys` 0x34000, core dump 256 KB at 0x40000, `ota_0` at 0x80000, `ota_1` at 0x700000 and `storage` (2.5 MB at 0xD80000: the record of events and room for what comes later). The table is
+`partitions.csv`; it ends exactly at the end of the flash and `tests/check_save_paths.py` checks that nothing overlaps, that every application is on a 0x10000 boundary and that the two slots are at least 5 MB.
+
+The code never assumes the size of a slot. The size is read at run time from the partition that is going to be written (`esp_ota_get_next_update_partition()->size`) by the upload of the panel, by the update from
+GitHub and by the update from the server or the card; an image that is bigger is refused before anything is written, with `image_too_big_for_slot` (HTTP 413 on the upload of the panel, told in the panel and on the screen in
+eight languages). The only fixed number is a safety cap of 8 MB (`core/slot_fit.hpp`) that keeps a nonsense length from starting a download. A node that still has the old table keeps working and takes updates over the air as long as the image fits its 6 MB slots.
+
+The offsets move, so an update over the air cannot change the table: a node changes to this one only by cable, once, in this order:
+
+1. Save the settings from the panel (the download of the settings, `config/export`).
+2. Erase the flash: `python -m esptool --chip esp32p4 -p COMx erase_flash`.
+3. Write the complete image (boot loader, partition table and application in one file, the `dist/<name>.bin` that `tools/build_node.sh` makes) at address 0: `python -m esptool --chip esp32p4 -p COMx write_flash 0x0 <image>.bin`.
+4. Do the first set-up again and import the saved settings in the panel. The secrets that the node keeps sealed are sealed again with the new key, which the node makes by itself the first time it needs it.
+
+Not tried on a board.
