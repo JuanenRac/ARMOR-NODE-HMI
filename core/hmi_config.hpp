@@ -189,6 +189,11 @@ struct Controls {
   bool screen_network_password = true;
   // How long the Settings menu of the screen stays open after its PIN (core/settings_pin.hpp): 1, 5 or 60 minutes, chosen in its System section.
   int pin_unlock_min = 5;
+  // The lock of that PIN after wrong tries: the number of tries before each lock (3 to 10), the first lock in seconds (10 to 3600; each next one doubles) and the longest one (never below
+  // the first, up to 86400). The wrong tries are counted in flash, so switching the panel off gives no new tries.
+  int pin_attempts = 3;
+  int pin_lock_s = 60;
+  int pin_lock_max_s = 900;
 };
 
 // The battery of the panel (core/battery_level.hpp): off by default. The board has no fuel gauge, so the charge is estimated from the voltage of the cell; a low charge is logged and shown on the screen.
@@ -584,6 +589,9 @@ inline void read_settings(const json::Value& document, Settings& s, Problems& pr
     read_bool(*controls, "countdown_beeps", s.controls.countdown_beeps, "controls.countdown_beeps", problems);
     read_bool(*controls, "screen_network_password", s.controls.screen_network_password, "controls.screen_network_password", problems);
     read_int(*controls, "pin_unlock_min", s.controls.pin_unlock_min, 1, 60, "controls.pin_unlock_min", problems);
+    read_int(*controls, "pin_attempts", s.controls.pin_attempts, settingspin::kAttemptsMin, settingspin::kAttemptsMax, "controls.pin_attempts", problems);
+    read_int(*controls, "pin_lock_s", s.controls.pin_lock_s, settingspin::kLockSecondsMin, settingspin::kLockSecondsMax, "controls.pin_lock_s", problems);
+    read_int(*controls, "pin_lock_max_s", s.controls.pin_lock_max_s, settingspin::kLockSecondsMin, settingspin::kLockMaxSecondsCeiling, "controls.pin_lock_max_s", problems);
   }
   if (const json::Value* card = document.get("card"); card != nullptr && card->is_object()) {
     read_bool(*card, "enabled", s.card.enabled, "card.enabled", problems);
@@ -761,6 +769,8 @@ inline Problems validate(const Settings& s) {
   if (s.retry_mqtt_max_ms < s.retry_mqtt_first_ms) bad(problems, "retry.mqtt_max_ms", "invalid");
   if (!s.hostname.empty() && !net::valid_hostname(s.hostname)) bad(problems, "node.hostname", "invalid");
   if (!settingspin::minutes_is_valid(s.controls.pin_unlock_min)) bad(problems, "controls.pin_unlock_min", "range");
+  if (!settingspin::attempts_is_valid(s.controls.pin_attempts)) bad(problems, "controls.pin_attempts", "range");
+  if (!settingspin::lock_is_valid(s.controls.pin_lock_s, s.controls.pin_lock_max_s)) bad(problems, "controls.pin_lock_max_s", "range");   // the longest lock is never below the first
   if (s.audio.critical_min_volume < 0 || s.audio.critical_min_volume > 100) bad(problems, "audio.critical_min_volume", "range");
   if (s.audio.mic_silent_level < audiotest::kMinSilentLevel || s.audio.mic_silent_level > audiotest::kMaxSilentLevel) bad(problems, "audio.mic_silent_level", "range");
   if (s.audio.mic_loud_level < audiotest::kMinLoudLevel || s.audio.mic_loud_level > audiotest::kMaxLoudLevel) bad(problems, "audio.mic_loud_level", "range");
@@ -903,7 +913,7 @@ inline std::string to_json(const Settings& s, bool secrets, bool order_key = tru
   w.key("tone_by_source").begin_object();
   for (int kind = 0; kind < hmi::kSourceKinds; ++kind) w.field(hmi::source_name(kind), hmi::tone_name(s.audio.tone_by_source[static_cast<std::size_t>(kind)]));
   w.end_object().end_object();
-  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).field("pin_unlock_min", s.controls.pin_unlock_min).end_object();
+  w.key("controls").begin_object().field("ack", hmi::ack_mode_text(s.controls.ack)).field("preflight", s.controls.preflight).field("countdown_beeps", s.controls.countdown_beeps).field("screen_network_password", s.controls.screen_network_password).field("pin_unlock_min", s.controls.pin_unlock_min).field("pin_attempts", s.controls.pin_attempts).field("pin_lock_s", s.controls.pin_lock_s).field("pin_lock_max_s", s.controls.pin_lock_max_s).end_object();
   w.key("camera").begin_object().field("enabled", s.camera.enabled).field("id", s.camera.id).field("refresh_s", s.camera.refresh_s).end_object();
   w.key("card").begin_object().field("enabled", s.card.enabled).field("passwords", s.card.passwords).end_object();
   w.key("power").begin_object().field("enabled", s.power.enabled).field("low_percent", s.power.low_percent).field("lost_confirm_s", s.power.lost_confirm_s).field("capacity_mah", s.power.capacity_mah).field("calibration", s.power.calibration).field("curve", s.power.curve).end_object();

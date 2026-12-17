@@ -58,10 +58,16 @@ void write_pin(const settingspin::Record& record) {
 }
 
 void run_pin(const Task& task, Result& out) {
-  int minutes = 5;
-  store::with_settings([&minutes](const config::Settings& s) { minutes = s.controls.pin_unlock_min; });
+  int minutes = 5, attempts = 3, lock_s = 60, lock_max_s = 900;
+  store::with_settings([&](const config::Settings& s) {
+    minutes = s.controls.pin_unlock_min;
+    attempts = s.controls.pin_attempts;
+    lock_s = s.controls.pin_lock_s;
+    lock_max_s = s.controls.pin_lock_max_s;
+  });
   std::lock_guard<std::mutex> guard(g_pin_lock);
   g_pin.set_minutes(minutes);
+  g_pin.set_lock(attempts, lock_s, lock_max_s);
   const std::int64_t now = static_cast<std::int64_t>(now_ms());
   if (task.job == Job::kPinSet) {
     settingspin::Salt salt{};
@@ -276,7 +282,14 @@ void init() {
   if (nvs_open(kPinSpace, NVS_READONLY, &handle) != ESP_OK) return;
   std::size_t size = sizeof record;
   if (nvs_get_blob(handle, kPinKey, &record, &size) == ESP_OK && size == sizeof record) {
+    int attempts = 3, lock_s = 60, lock_max_s = 900;
+    store::with_settings([&](const config::Settings& s) {
+      attempts = s.controls.pin_attempts;
+      lock_s = s.controls.pin_lock_s;
+      lock_max_s = s.controls.pin_lock_max_s;
+    });
     std::lock_guard<std::mutex> guard(g_pin_lock);
+    g_pin.set_lock(attempts, lock_s, lock_max_s);
     g_pin.restore(record, static_cast<std::int64_t>(now_ms()));
   }
   nvs_close(handle);
