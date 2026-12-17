@@ -1,11 +1,12 @@
-# ARMOR-NODE-HMI partition table for the 16 MB flash of the Guition JC1060P470C: two application slots of 6 MB (updates over the network with rollback), the settings, a core dump
-# and storage for what comes later (sounds, pictures).
+# ARMOR-NODE-HMI partition table for the 16 MB flash of the Guition JC1060P470C (ESP32-P4): two application slots of 6.5 MB (updates over the network with rollback), a settings store of 128 KB,
+# a core dump area of 256 KB and 2.5 MB of storage (the record of events, and room for what comes later: sounds, pictures).
+# The partition table is at 0x10000 (CONFIG_PARTITION_TABLE_OFFSET), every application starts on a 0x10000 boundary, nothing overlaps and the table ends exactly at 0x1000000 (16 MB).
 # Name,     Type, SubType,  Offset,    Size,      Flags
-nvs,        data, nvs,      0x11000,   0xC000,
-otadata,    data, ota,      0x1D000,   0x2000,
-phy_init,   data, phy,      0x1F000,   0x1000,
-ota_0,      app,  ota_0,    0x20000,   0x600000,
-ota_1,      app,  ota_1,    0x620000,  0x600000,
-coredump,   data, coredump, 0xC20000,  0x20000,
-storage,    data, spiffs,   0xC40000,  0x3B0000,
-nvs_keys,   data, nvs_keys, 0xFF0000,  0x1000,
+nvs,        data, nvs,      0x11000,   0x20000,
+otadata,    data, ota,      0x31000,   0x2000,
+phy_init,   data, phy,      0x33000,   0x1000,
+nvs_keys,   data, nvs_keys, 0x34000,   0x1000,
+coredump,   data, coredump, 0x40000,   0x40000,
+ota_0,      app,  ota_0,    0x80000,   0x680000,
+ota_1,      app,  ota_1,    0x700000,  0x680000,
+storage,    data, spiffs,   0xD80000,  0x280000,
