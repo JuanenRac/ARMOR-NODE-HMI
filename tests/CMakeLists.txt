@@ -171,6 +171,8 @@ if(Python3_FOUND)
   add_test(NAME request_settings COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_request_settings.py)
   # the firmware upload: one board, and the image of another node is refused before the boot slot is set (the mark of the board of the other four nodes is not needed with one board)
   add_test(NAME ota_firmware COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_ota_firmware.py)
+  # the newest image kept in dist/ takes no more than 97 % of its application slot (skipped when there is none)
+  add_test(NAME image_fits_its_slot COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_image_size.py)
 endif()
 
 # the sign-in and set-up screens run in a made-up browser: nothing typed is lost when the language changes (skipped without Node.js)
