@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.2] - Coverage and refresh icons in the header and words of the long balancing alarm
+
 - **A cell balancing for too long has its own words** in the alarm list of the screen, in the eight languages.
 
 - **The test count in the README is current again:** the eight READMEs now say 63 host test programs, the number registered with `ctest`, instead of the earlier 62.
