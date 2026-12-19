@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 272> kRows{{
+constexpr std::array<Row, 273> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
@@ -242,7 +242,7 @@ constexpr std::array<Row, 272> kRows{{
     {"alarm_solar_battery_hot", {"A battery is too hot", "Una batería está demasiado caliente", "Eine Batterie ist zu heiß", "Une batterie est trop chaude", "Una batteria è troppo calda", "バッテリーが高温です", "电池温度过高", "Uma bateria está demasiado quente"}},
     {"alarm_solar_battery_low", {"The solar battery is low", "La batería solar está baja", "Die Solarbatterie ist schwach", "La batterie solaire est faible", "La batteria solare è scarica", "ソーラーバッテリーの残量が少なくなっています", "太阳能电池电量低", "A bateria solar está fraca"}},
     {"alarm_solar_battery_worn", {"A battery is worn out", "Una batería está desgastada", "Eine Batterie ist verschlissen", "Une batterie est usée", "Una batteria è usurata", "バッテリーが劣化しています", "电池已老化", "Uma bateria está gasta"}},
-    {"alarm_solar_cells_balancing_long", {"A battery cell has been balancing for too long", "Una celda de batería lleva demasiado tiempo balanceándose", "Eine Batteriezelle wird schon zu lange ausgeglichen", "Une cellule de batterie est en équilibrage depuis trop longtemps", "Una cella di batteria è in bilanciamento da troppo tempo", "バッテリーのセルのバランス調整が長く続きすぎています", "电池电芯均衡时间过长", "Uma célula de bateria está em balanceamento há demasiado tempo"}},
+    {"alarm_solar_cells_balancing_long", {"A battery cell has been balancing for too long", "Una celda de batería lleva demasiado tiempo balanceándose", "Eine Batteriezelle wird schon zu lange ausgeglichen", "Une cellule de batterie est en équilibrage depuis trop longtemps", "Una cella di batteria è in bilanciamento da troppo tempo", "バッテリーのセルの均衡が長く続いています", "电池电芯平衡超时", "Uma célula de bateria está em balanceamento há demasiado tempo"}},
     {"alarm_solar_cells_unbalanced", {"The cells of a battery are unbalanced", "Las celdas de una batería están desequilibradas", "Die Zellen einer Batterie sind unausgeglichen", "Les cellules d'une batterie sont déséquilibrées", "Le celle di una batteria sono sbilanciate", "バッテリーのセルが不均衡です", "电池的电芯不平衡", "As células de uma bateria estão desequilibradas"}},
     {"alarm_solar_fault", {"A solar inverter reports a fault", "Un inversor solar informa de una avería", "Ein Solar-Wechselrichter meldet eine Störung", "Un onduleur solaire signale un défaut", "Un inverter solare segnala un guasto", "ソーラーインバーターが故障を報告しています", "太阳能逆变器报告故障", "Um inversor solar reporta uma avaria"}},
     {"alarm_solar_inverter_hot", {"An inverter is too hot", "Un inversor está demasiado caliente", "Ein Wechselrichter ist zu heiß", "Un onduleur est trop chaud", "Un inverter è troppo caldo", "インバーターが高温です", "逆变器温度过高", "Um inversor está demasiado quente"}},
