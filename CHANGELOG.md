@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A cell balancing for too long has its own words** in the alarm list of the screen, in the eight languages.
+
 - **The test count in the README is current again:** the eight READMEs now say 63 host test programs, the number registered with `ctest`, instead of the earlier 62.
 - **A Wi-Fi coverage icon in the header of the screen:** four bars for the signal of the network (with a margin so that an icon on the line between two levels does not flicker), and a mark beside them (a cross when no network is set up or the panel is not joined, a warning triangle when it is joined but the server does not answer; the cable shows "LAN"). The signal is steadied: the mean of the last readings, and a reading that fails is replaced by the last good one for 15 seconds while the network still has its address (`core/wifi_cover.hpp`, `core/wifi_smooth.hpp`, host test `wifi_cover`). The About page also lists the network name and the signal, in the eight languages. Tried in the screen simulator and on a computer only, not on a board.
 - **A refresh icon in the header of the screen:** a touch asks the link to the server to try again now, without the growing pause between turns; blue arrows while it tries, then a tick or a cross for a few seconds (a try that has not come out after 25 seconds counts as failed) (`core/manual_retry.hpp`, `server_link::retry_now`, `LinkTracker::restart_pause`). The link label of the header moved to the left to make room. Tried in the screen simulator and on a computer only, not on a board.
