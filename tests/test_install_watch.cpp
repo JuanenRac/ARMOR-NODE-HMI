@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - what the screen says while a firmware is installed, and when it looks for a newer one.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/install_watch.hpp"

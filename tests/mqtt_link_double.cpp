@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI host tests - the double of esp-mqtt, FreeRTOS and the rest of ESP-IDF under main/mqtt_link.cpp (see mqtt_link_double.hpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI host tests - the double of esp-mqtt, FreeRTOS and the rest of ESP-IDF under main/mqtt_link.cpp (see mqtt_link_double.hpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "mqtt_link_double.hpp"
 
 #include <atomic>

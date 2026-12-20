@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - see board_io.hpp. The bus and the backlight are the ones of components/p4_board; the amplifier is a pin of its own.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "board_io.hpp"
 
 #include "driver/gpio.h"

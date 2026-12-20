@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - what the screen says while a new firmware is installed, and when to look for a newer one. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The updater (main/github_update.cpp) tells its state and how many bytes it has. The screen covers itself with that while it lasts. No install may stay for ever: when neither the state
 // nor the bytes have changed for 90 seconds the screen says so and asks for a restart (the other slot is only set to boot at the very end of a good install, so the node comes back with

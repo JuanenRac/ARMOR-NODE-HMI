@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of what the panel does with the check before arming, the countdown of the delays and the camera picture on demand: the server's answers, the seconds left, the
 // beeps, the JPEG it accepts, and the settings that turn them on (all off by default). No server, no camera and no screen were used.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/countdown.hpp"

@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - the short name of a time zone for the header of the screen. The setting `time.zone` is a POSIX rule (summer time included); the screen says which cities it is. Pure: tested on a computer.
 // The rules are the ones of the list of the web panel (panel/app.js, TIME_ZONES; tests/check_panel_text.py checks that every one has a name here). The names are cities, the same in every language,
 // and plain ASCII so that every font of the screen has them.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <string>

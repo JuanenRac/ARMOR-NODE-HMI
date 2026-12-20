@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ARMOR-NODE-HMI - builds the firmware of one panel in the official ESP-IDF container.
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #
 #   tools/build_node.sh generic                # the UNIVERSAL image for the Guition JC1060P470C (chip revision 3.x): no panel's data inside, writes dist/generic-jc1060-rev3.bin
 #   tools/build_node.sh salon                  # reads secrets/salon.conf, writes dist/salon-jc1060-rev3.bin

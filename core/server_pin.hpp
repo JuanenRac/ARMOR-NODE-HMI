@@ -1,5 +1,5 @@
 // A.R.M.O.R. - how the panel trusts the server it talks to over HTTPS: a certificate fingerprint fixed when the panel is set up. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // There is no "accept any certificate" any more. Over http:// on the house network nothing is checked (that is how the server runs by default and it is said so in the docs). Over
 // https:// the connection is accepted only when the server presents the certificate whose SHA-256 fingerprint is stored in the settings (a server with its own certificate), or, with

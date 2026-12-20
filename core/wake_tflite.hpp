@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the detector of the wake word that a TFLite Micro model plugs into: the front end that turns the microphone into mel frames, the chain of two models (embedding, then
-// classifier) and the rule that makes a score of it. Pure: tested on a computer with models that are functions. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// classifier) and the rule that makes a score of it. Pure: tested on a computer with models that are functions. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // core/wake_local.hpp defines the detector the panel listens with (a score from 0 to 1 for each frame of 80 ms). This is the detector that fills it: the sound goes through a mel front end
 // written here, and the mel frames through two small models that the runtime of the board runs (the embedding and the classifier of an openWakeWord style chain). The runtime is behind the

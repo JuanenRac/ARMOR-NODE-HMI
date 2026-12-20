@@ -2,7 +2,7 @@
 // The radio chip is on slot 1 of the same controller, so the card is touched as little as possible (core/sd_plan.hpp): a few looks after the start or after the switch is turned on,
 // then only when a person asks for it (ask()); a mounted card is checked seldom and let go at its first failure. In the Wi-Fi build every command of the card holds the lock of the
 // controller that the link also takes (solar_wifi.h). Only its own slot is ever released. Nothing on the card is run. NOT VERIFIED ON A BOARD.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 #include <mutex>

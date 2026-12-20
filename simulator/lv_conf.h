@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI screen simulator - the LVGL 9 configuration of the host build. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI screen simulator - the LVGL 9 configuration of the host build. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 // Same colour depth as the firmware (sdkconfig.defaults: 16 bits) and the one built-in font the screen uses for its symbols; everything else is the default of LVGL.
 #if 1
 #ifndef LV_CONF_H

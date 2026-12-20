@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - random bytes for session tokens, salts and the setup code, on a chip with no radio of its own (ESP32-P4: the Wi-Fi is the separate ESP32-C6).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "entropy.hpp"
 
 extern "C" {

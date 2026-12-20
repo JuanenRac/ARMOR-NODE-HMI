@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the model of the wake word as the board runs it: a flat model (TFLite format) in a block of bytes, an interpreter behind an interface, and the checks around them.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // core/wake_tflite.hpp defines `Model` (floats in, floats out). The firmware fills it with `RuntimeModel`, which owns the rules that do not depend on the interpreter and are tested on a computer:
 // a block that is not a model is refused (a TFLite file carries the identifier "TFL3" at byte 4), a model that does not fit the memory it is given (the arena) is not ready, a model whose tensors

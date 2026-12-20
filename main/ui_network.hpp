@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the pages of the screen that need a keyboard: the network (sign in, Wi-Fi search, automatic or fixed address), the web access and the first account. They work with no network.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <functional>
 #include <string>

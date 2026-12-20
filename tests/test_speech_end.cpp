@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of where a spoken request ends (core/speech_end.hpp): the room is measured, a question is told from a click, the recording stops after the quiet that follows
 // the last word and never in the pauses between words, nobody speaking is "no speech", and the settings. The microphone is simulated: noise of a room, bursts of voice, a click.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cmath>
 #include <cstdint>
 #include <algorithm>

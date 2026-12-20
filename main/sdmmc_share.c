@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - one lock over the SDMMC controller shared by the SDIO link to the ESP32-C6 and the microSD card (see sdmmc_share.h). esp_hosted keeps its own lock
 // to itself, so the linker sends its transfers through here (CMakeLists.txt: --wrap), and the sectors of the card as well. The lock is taken inside the one of esp_hosted and never
 // the other way round. NOT VERIFIED ON A BOARD.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of what the speaker plays and in which order (core/audio_queue.hpp): the priorities, the queue, the repetition of the siren and the volume of an alarm.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <cstdio>
 #include <vector>

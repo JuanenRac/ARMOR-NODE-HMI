@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - acknowledging the alarms from the wall panel: what a touch on "Acknowledge all" asks, what is sent to the server and what the server's answer means. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Anyone who can touch the panel can acknowledge, and acknowledging a critical alarm stops the server from going on warning people. So the panel asks first, the way it asks before it disarms:
 //   pin      the keypad: the PIN of the panel's account is sent with the order and the server checks it (a wrong one is refused and nothing is acknowledged; the right one counts as a person

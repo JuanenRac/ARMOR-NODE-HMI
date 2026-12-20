@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the panel's own record of events in the flash partition "storage" (see event_store.hpp). The rules are in core/event_log.hpp; this file is the files of the partition.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "event_store.hpp"
 
 #include <cstdio>

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - where a spoken request ends: the recording stops by itself when the person has stopped talking, instead of running to the longest time. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The voice assistant records after a touch and, until now, until a second touch or `voice.listen_s` seconds. A short question then left the person waiting for the rest of the time. This looks
 // at the level of the sound in frames of a few milliseconds (the root mean square of the 16-bit samples) and says when the request is over:

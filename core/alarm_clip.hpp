@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - the audio the server makes for an alarm: the alarm said out loud, or the sound an administrator uploaded for its origin. What to ask for, how to ask, and above all
 // how to check what comes back before it is played: its size, that it is whole 16-bit samples and that its SHA-256 is the one the server said. Nothing here touches the network or the
 // speaker (main/server_link.cpp downloads, main/audio.cpp plays), so all of it is tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The two requests (ARMOR-SERVER docs/INTEGRATION.md, "The sound of an alarm"), both answered with raw 16 kHz 16-bit mono PCM and `X-Armor-Audio-Sha256`:
 //   GET /api/v1/alarm-audio/spoken?language=&source=&severity=&code=     (the server keeps the option alarm_audio.spoken; off: 404)

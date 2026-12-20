@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the check before arming, as the panel shows it: what the server found that would leave the house blind or noisy (a node that does not answer, a door that is open...),
 // in the few lines the confirmation has room for. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The server answers GET /api/v1/preflight with { ready, checked_at, blocking, warnings, issues: [{ kind, level, code, id, detail? }] }. The panel asks for it only when the setting
 // controls.preflight is on (off by default) and the server's option panel.preflight lets its account read it; if the answer does not come, is refused or is not what the server sends, the

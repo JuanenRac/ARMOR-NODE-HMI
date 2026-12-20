@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the board this firmware is built for: the Guition JC1060P470C (ESP32-P4 with an ESP32-C6 for the radio, 7-inch 1024 x 600 screen), and what the node says about it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The file keeps the name board_s3.hpp because the firmware the node projects share (ARMOR-COMMON/firmware_base) includes it. The pins are in components/p4_board/include/board_p4_jc1060.h:
 // a MIPI-DSI screen with a JD9165 controller, a GT911 touch controller, an IP101 Ethernet port, the ESP32-C6 on SDIO (Wi-Fi), one ES8311 codec with one microphone and an amplifier, and an

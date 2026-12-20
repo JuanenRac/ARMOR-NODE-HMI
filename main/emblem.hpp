@@ -1,6 +1,6 @@
 // A.R.M.O.R. - the emblem of the family drawn with LVGL 9 shapes (no picture in flash): dashed rings, disc, dashed hexagon, shield, radar sweep, crosshair and, for the solar
 // screen, a sun in its core. The same emblem as the banners of the repositories. It calls nothing of the board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

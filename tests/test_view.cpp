@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of what the panel knows of the server: the summary, the state of the link, what is new and the colour of the screen.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <array>
 #include <string>
 #include <vector>

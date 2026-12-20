@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI host tests - the real broker link of the panel (main/mqtt_link.cpp, unchanged) against the double of esp-mqtt: the client it makes, what it subscribes to and publishes when the
 // broker answers, the messages it hands over, the queue of what the node says, the retries that grow and the move to the next saved broker. Evidence: host double; nothing has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 #include <utility>
 #include <vector>

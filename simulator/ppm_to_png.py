@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 # ARMOR-NODE-HMI - simulator/ppm_to_png.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Turns the PPM pictures of the screen simulator into 128-colour PNG files (at most 400 KiB each, the limit of the pictures of the README).

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the cable port of the board: the chip's own Ethernet MAC with an IP101 PHY on RMII. The shared main/network.cpp takes it through this function.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include "esp_eth.h"
 

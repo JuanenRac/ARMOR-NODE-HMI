@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the battery of the panel: the reading of its gauge chip (BQ27220) and what the panel makes of the readings over time (mains lost, battery low). Pure: the chip is reached
 // through a small interface, so all of it is tested on a computer with a stand-in chip. Nothing of it has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The BQ27220 answers at 0x55 on the shared I2C bus with 16-bit little-endian registers ("standard commands"): the temperature in tenths of a kelvin (0x06), the voltage in millivolts (0x08),
 // the current in milliamps, signed, negative while the battery gives (0x0C) and the state of charge in percent (0x2C). A reading is valid only when the chip answered every register and the

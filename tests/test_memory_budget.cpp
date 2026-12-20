@@ -2,7 +2,7 @@
 // internal RAM (the one the radio, TLS and the web servers need) and a bigger one to the external RAM. This test counts, with the value of sdkconfig.defaults, the bytes that stay
 // allocated at or below that size while the panel holds a full answer of the server three times (the link, the copy handed out, the one before it) and its settings twice. The numbers
 // are those of a computer, not a measurement on the board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>

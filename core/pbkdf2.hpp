@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - PBKDF2-HMAC-SHA256, one block of 32 bytes: the key of a passphrase (the settings copy) and the stored form of the settings PIN. No hardware.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

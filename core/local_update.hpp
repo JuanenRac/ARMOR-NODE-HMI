@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - a newer firmware of the panel taken from ARMOR-SERVER or from the microSD card: the paths, the answer of the server and the names of the card. No hardware:
 // main/local_update.cpp does the work. Nothing of it is trusted: the image is installed only through the checks of every update (signed with the key of the releases for this program and this
 // board, and newer than the one that runs).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <string>

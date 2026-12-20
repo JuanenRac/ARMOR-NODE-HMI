@@ -2,7 +2,7 @@
 // answer can fail or give 0 for a moment (a busy link, a search made at the same time, a short cut and join) while the network is still there. Taken as it comes, the icon fell from four bars
 // to none and back. Here the signal is the mean of the last readings, a reading that fails is replaced by the last good one for a while, and a network that is really lost is told at once:
 // its address is gone the moment the radio says it was cut, and then nothing is held. Pure: nothing here asks the radio. Tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <cstddef>

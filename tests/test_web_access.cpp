@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - the web access: what runs with the memory there is and why not, what a browser may do while changes from the web are off, the two settings and the words.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/hmi_config.hpp"

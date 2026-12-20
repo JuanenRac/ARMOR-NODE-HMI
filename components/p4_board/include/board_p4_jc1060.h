@@ -1,5 +1,5 @@
 // A.R.M.O.R. screens - the pins of the Guition JC1060P470C (ESP32-P4 with ESP32-C6, 7-inch 1024 x 600). Plain C, so that the board code and the host tests read the same numbers.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // NOT VERIFIED ON A BOARD: the numbers come from the maker's documents. The ones the documents disagree about (the reset of the screen, the interrupt and reset of the touch) and the
 // backlight are not here: they are settings of the build (main/Kconfig.projbuild).

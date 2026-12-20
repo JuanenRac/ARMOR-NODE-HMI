@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI screen simulator - draws the real screen (main/ui.cpp, LVGL 9, 1024x600) on a computer and writes one picture per language and scene as a PPM file.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 //   armor_hmi_screen_sim OUTPUT_DIR [language ...]       writes OUTPUT_DIR/<language>_<scene>.ppm (all eight languages when none is named)
 //

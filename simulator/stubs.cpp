@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI screen simulator - the parts of the firmware that main/ui.cpp talks to, in memory. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI screen simulator - the parts of the firmware that main/ui.cpp talks to, in memory. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // main/ui.cpp is compiled unchanged. It asks the link to the server for a summary, the node control for the state of the panel, the battery gauge and the voice assistant for
 // their views, and the display for a lock; here each of them answers what the scene being drawn says (scene.hpp). Nothing here opens a socket or a file.

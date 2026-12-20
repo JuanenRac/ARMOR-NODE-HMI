@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the small things of the board that are not the screen itself: the I2C bus, the backlight and the speaker's amplifier.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 
 #include "driver/i2c_master.h"

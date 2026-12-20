@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the copy of the settings: what it holds and what a file cannot do.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/config_backup.hpp"

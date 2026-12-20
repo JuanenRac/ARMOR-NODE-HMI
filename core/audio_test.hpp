@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - what the microphone test of the Settings menu tells the person when it is stopped: whether the microphone heard nothing, something, or so much that it clips. The levels
 // (0 to 100, core/mic_frames.hpp) are read while the test runs and only their peak is kept; nothing is recorded. The two limits are settings (audio.mic_silent_level, audio.mic_loud_level).
 // No hardware: tested with levels made from synthetic frames.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

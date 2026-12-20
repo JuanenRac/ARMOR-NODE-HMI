@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the live channel to ARMOR-SERVER: what a frame says, and when the panel listens, when it asks, and when it gives up for a while.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Instead of asking GET /api/v1/panel/summary every few seconds, the panel can keep a WebSocket open at /api/v1/panel/events. The server sends the same small summary when the socket opens,
 // whenever something in it changes and, at least, every few seconds (the frame says how many: `heartbeat_ms`), so a quiet channel can be told from a dead one. The channel is the server's

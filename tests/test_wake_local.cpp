@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the wake word heard on the panel itself: the trigger, the choice of source and the listener, against a simulated detector.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cmath>
 #include <cstdint>
 #include <vector>

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the copy of the settings (core/config_backup.hpp) made and taken by the screen and the web access. NOT VERIFIED ON A BOARD.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <functional>
 #include <string>

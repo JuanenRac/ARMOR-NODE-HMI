@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI host double of ESP-IDF - freertos/FreeRTOS.h: tasks are threads and a tick lasts ten microseconds, so the waits of the firmware take no time. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI host double of ESP-IDF - freertos/FreeRTOS.h: tasks are threads and a tick lasts ten microseconds, so the waits of the firmware take no time. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

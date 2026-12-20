@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the refresh icon of the header: a person asks the screen to try the link to the server again now, without waiting for the growing pause between turns. This is the state of
 // that one try: asked, under way, and how it came out for a few seconds. Pure: the link task and the drawing task each hold a lock round it (main/server_link.cpp). Tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

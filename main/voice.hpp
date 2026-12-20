@@ -5,7 +5,7 @@
 // header X-Armor-Language; the answer is JSON {"heard":"...","reply":"...","audio":"<base64 of 16 kHz mono 16-bit PCM>"} (heard and audio are optional). The service does
 // not exist yet in this ecosystem; nothing is sent anywhere until the settings turn the voice on and give its address. The panel first sends the turn as a binary multipart request
 // (core/voice_multipart.hpp, the raw audio and a spoken answer as raw bytes) and falls back to the request above when the server answers 415, 400 or 422.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <string>
 
