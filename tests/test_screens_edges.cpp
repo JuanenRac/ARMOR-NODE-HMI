@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the edges of the screens that are not generated: the PIN pad, the refusal of a PIN, the alarm audio, the voice conversation and the age of the server's data.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <string>
 #include <vector>

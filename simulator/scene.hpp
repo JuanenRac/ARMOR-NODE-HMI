@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI screen simulator - what the screen is told about the world while a picture is taken. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI screen simulator - what the screen is told about the world while a picture is taken. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

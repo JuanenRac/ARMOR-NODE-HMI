@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of the edges of the panel's settings (core/hmi_config.hpp): every member of a received document with a value of the wrong type, too long or out of range,
 // the lists of backup networks and brokers, the password that follows its host, and each rule of validate().
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 // Nothing here touches hardware or a network.
 #include <cstdint>
 #include <string>

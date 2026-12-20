@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of the block the screen draws from (core/view_model.hpp): what it keeps of a summary, that it changes only when something the screen shows changes, and the
 // generation the screen compares.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdio>
 #include <string>
 

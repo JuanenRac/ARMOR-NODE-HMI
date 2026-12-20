@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the Settings menu of the screen (main/settings_ui.cpp): its PIN, and the settings by section.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <functional>
 

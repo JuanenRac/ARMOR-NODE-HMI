@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - where the panel reaches the server: the address of the house first, and a public one (off by default) only when the house one does not answer. No hardware:
 // main/server_link.cpp applies it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The public address is always HTTPS and its certificate is always checked. The password goes to it in one of two cases only: it has a password of its own, typed for that address (the
 // certificate is then the one of the fingerprint typed for it, or one the usual authorities vouch for); or it presents the very certificate whose fingerprint is stored for the house

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests of the Wi-Fi coverage icon (the bars, the steadied signal, the states) and of the refresh icon (the state of a try asked for by hand).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 
 #include "check.hpp"

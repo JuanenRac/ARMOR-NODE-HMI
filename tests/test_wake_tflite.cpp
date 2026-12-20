@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the detector a TFLite Micro model plugs into: the mel front end, the chain of two models and the score, against models that are functions.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cmath>
 #include <cstdint>
 #include <limits>

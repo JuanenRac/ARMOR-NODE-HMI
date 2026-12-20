@@ -1,5 +1,5 @@
 // A.R.M.O.R. - the emblem of the family (see emblem.hpp).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "emblem.hpp"
 
 #include <initializer_list>

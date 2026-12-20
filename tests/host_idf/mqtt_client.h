@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI host double of ESP-IDF - mqtt_client.h: the types and the calls of esp-mqtt that main/mqtt_link.cpp uses (the double itself is in mqtt_link_double.cpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI host double of ESP-IDF - mqtt_client.h: the types and the calls of esp-mqtt that main/mqtt_link.cpp uses (the double itself is in mqtt_link_double.cpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

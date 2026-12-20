@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI host tests - the double of esp-mqtt, FreeRTOS and the rest of ESP-IDF under main/mqtt_link.cpp: what the test uses to play the broker. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI host tests - the double of esp-mqtt, FreeRTOS and the rest of ESP-IDF under main/mqtt_link.cpp: what the test uses to play the broker. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // main/mqtt_link.cpp is compiled unchanged. The calls it makes to esp-mqtt are recorded here (the clients that were made, with the settings they were given, what they published and
 // subscribed to) and the events a broker would cause are made by hand (emit). A task is a thread, a tick of FreeRTOS lasts ten microseconds, and the timer of the retries fires when the

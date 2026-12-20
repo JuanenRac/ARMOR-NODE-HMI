@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the countdown of the exit and entry delays, big on the screen: how many seconds are left and when the panel beeps. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The server tells, in the summary, that a countdown is running (`delay`: its phase, `exit` after arming or `entry` after a door opened while armed, and the seconds left). The panel does not
 // ask again every second: it keeps the seconds it was told and the moment it was told, and counts the rest on its own clock. A new summary replaces what it keeps; a summary without a

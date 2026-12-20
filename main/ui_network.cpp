@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the network page of the screen, drawn with LVGL 9 (1024x600). The rules of the form are core/screen_net.hpp's and the work is main/screen_net.cpp's.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 //   +------------------------------------------------------------------------------+
 //   | Network settings                                   [ Back ] [ Save ]         |

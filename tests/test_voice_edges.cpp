@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - host tests of the edges of the voice code: the answer of the speech service read with odd spacing and escapes, every way a multipart body, a disposition line, a
 // content type, a meta part and a binary answer can be wrong, the policy that falls back to the older request, and the states of the conversation that the ordinary run never reaches.
 // Stand-ins only: nothing here opens the microphone, the speaker or the network.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <string>
 #include <vector>

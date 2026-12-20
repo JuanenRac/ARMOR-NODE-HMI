@@ -1,6 +1,6 @@
 // A.R.M.O.R. screens - the board code of the Guition JC1060P470C: backlight, MIPI-DSI screen, LVGL, the I2C bus and the touch. The screen and bus settings are the ones of the solar
 // screen of the family (new panel by default). The start-up commands of the NEW panel (V2) are the table of panel_init_new.h; the OLD panel uses the default table of the component.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "p4_board.h"
 
 #include <stdio.h>

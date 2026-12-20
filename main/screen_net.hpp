@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - what the network page of the screen asks the firmware for: the settings as they are, and the slow work (checking a password, searching for Wi-Fi networks, saving) done on a
 // task of its own so that the screen never stops. The screen simulator has stand-ins for all of it (simulator/stubs.cpp).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 #include <string>

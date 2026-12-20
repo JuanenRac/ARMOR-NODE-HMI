@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the rules of the watchdog over the drawing task (system.watchdog_guard, on by default). Nothing here has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Today a drawing task that stops (a lock that is never given back, a driver that does not return) leaves the screen frozen until the slow check of main/app_main.cpp (two minutes) restarts the
 // node. With system.watchdog_guard on, the task watchdog of the chip (TWDT) is set to PANIC and the drawing task is one of the tasks it watches: a task that does not report within

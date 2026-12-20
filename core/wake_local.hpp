@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the wake word heard on the panel itself: the interface of a detector, the rule that turns its scores into a wake, and a detector for the computer that plays a script.
-// Pure: tested on a computer. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Pure: tested on a computer. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The default way (core/wake_stream.hpp) sends short pieces of sound to the voice service, which runs openWakeWord. This is the other way, for a panel that must not send sound at all:
 // a small model on the board listens to the microphone in frames of 80 ms and only a wake leaves it. The setting that asks for it (voice.wake_local) is OFF by default, and it does nothing

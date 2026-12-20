@@ -7,7 +7,7 @@ By default it takes the artifact of the last green firmware-check run of `main` 
 v3.x is rev3), and writes only the application image at 0x20000: the settings of the screen stay. --complete writes the complete image at 0x0 and ERASES the settings
 (the first flash of a board, or a change from another firmware).
 Nothing is built here. Needs `gh` (signed in) and esptool 5 (`python -m esptool`). The downloaded files are removed at the end.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

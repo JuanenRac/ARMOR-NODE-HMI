@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - the network settings typed on the screen: what can be saved, the document it makes and that the settings take it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/hmi_config.hpp"

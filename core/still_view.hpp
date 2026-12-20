@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the camera picture on demand: what the panel accepts of a still picture and when it asks for the next one. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The panel shows one camera, chosen in its settings (camera.id), only while the person has the picture open and only if the server lets its account read it (the option
 // panel.camera_view; off by default). It asks for a JPEG every few seconds (camera.refresh_s, 2 to 60), never faster than the server allows, and keeps nothing: the picture lives in memory

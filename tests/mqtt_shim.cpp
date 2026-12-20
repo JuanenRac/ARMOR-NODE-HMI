@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - tests/mqtt_shim.cpp: the real health-report code of the node as a program for a computer, for the MQTT shim of ARMOR-SIMULATOR.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 //   mqtt_shim <node-id>      standard input, one report per line, fields separated by a TAB:
 //                              timestamp_ms <TAB> uptime_s <TAB> reset_code <TAB> heap_free <TAB> heap_min <TAB> link <TAB> rssi_dbm <TAB> broker_reconnects <TAB> last_error

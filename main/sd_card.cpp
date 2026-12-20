@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the microSD card (see sd_card.hpp). NOT VERIFIED ON A BOARD.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "sd_card.hpp"
 
 #include <atomic>

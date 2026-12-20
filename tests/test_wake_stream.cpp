@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the panel's side of the wake word: the chunks and the gate.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <vector>
 

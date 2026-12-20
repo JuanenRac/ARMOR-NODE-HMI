@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the binary voice turn: the multipart request that carries the audio as raw bytes and the multipart/mixed answer, as the shared contract describes them.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The older request (the whole body is the audio, the answer is JSON with the spoken reply as base64) keeps working and is what the panel falls back to. The binary form saves the third of
 // the answer that base64 adds and the decoding on a small chip. The reader here is as strict as the reference reader of the contract (exactly the parts of the contract, each once, the

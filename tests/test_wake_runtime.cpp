@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of the model of the wake word as the board runs it (core/wake_tflite_runtime.hpp): a block of bytes that is or is not a model, an interpreter that is a stand-in,
 // the sizes of the tensors, the failures of the interpreter and the whole detector built on two such models.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cmath>
 #include <cstdint>
 #include <functional>

@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the screen. The panel is the 1024x600 MIPI-DSI one of the Guition JC1060P470C; the board code (screen, LVGL, touch, backlight) is components/p4_board, the
 // same driver the solar screen of the family uses. Here: the brightness, the sleep of the screen and the touch that wakes it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "display.hpp"
 
 #include <atomic>

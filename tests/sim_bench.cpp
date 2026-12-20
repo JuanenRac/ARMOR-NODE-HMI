@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - tests/sim_bench.cpp: the driver of the simulation bench. The frames of the live channel go through the real reader.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // It is built from the core files of the firmware, on a computer, and fed by ARMOR-SIMULATOR (python -m armor_simulator.node_bench) with the buses of the equipment, spoiled
 // on purpose. Nothing here has run on a board.

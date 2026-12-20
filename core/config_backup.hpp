@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - the settings of the panel saved as a file (for the microSD card or a download) and read back. Without a passphrase the file holds no password. With one it holds the whole
 // document encrypted: PBKDF2-HMAC-SHA256 with a random salt, ChaCha20-Poly1305 with a random nonce, the header authenticated with it. The passphrase is never kept or written. The key of the
 // orders, the settings PIN, the accounts and the certificate are never in the file. No hardware: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the web access of the panel: which servers run with the internal memory there is, why one does not, and what a browser may do while changes from the web are off.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Two switches, both kept in the settings: `web.enabled` (the web access itself) and `web.edit` (changing things from a browser; off by default and set only on the screen). The first
 // account of the panel is made on the screen too, never from a browser. Everything decided here is host-tested; main/web_server.cpp only applies it.

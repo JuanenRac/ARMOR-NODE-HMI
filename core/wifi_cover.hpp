@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the Wi-Fi coverage icon of the header: how many bars a signal is worth, which of the five states the icon is in and the text of the signal for the About page. Pure:
 // nothing here asks the radio; the screen hands over the figures the network last gave (steadied by core/wifi_smooth.hpp). Tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <string>

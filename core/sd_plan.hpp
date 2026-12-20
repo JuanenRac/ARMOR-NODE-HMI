@@ -2,7 +2,7 @@
 // sends commands that time out on that controller, so an empty slot is never tried in a loop: a few looks after the start (or after the switch is turned on), then only when a person
 // asks for the card (the Files page of the panel, the firmware page of the screen). A card that is there is asked whether it is still there seldom, and let go at the first
 // failure without trying again by itself. No hardware: main/sd_card.cpp follows it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - whether a firmware image fits the slot it would be written to (the size of the slot is read at run time; only a safety cap is fixed).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 
 #include "../core/local_update.hpp"

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the conversation with the voice assistant, as a state machine.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The panel does not understand speech: it listens after a wake word, records at most a few seconds, sends the audio to the speech service of the installation (ARMOR-VOICE-AI
 // today, the AI of the Jetson later) and says out loud what comes back. This file is only the order of those steps and the rules around them (how long each may take, what a

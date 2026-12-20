@@ -5,7 +5,7 @@
 #   2. main/api_shared.cpp copies the whole settings anywhere but into a heap object (new (std::nothrow) config::Settings(...)), because the web task has a small stack;
 #   3. the check on the network that may use the panel (it runs on EVERY request) stops reading the setting under the lock.
 # A damaged copy of the sources is also tried, so the guard is shown to fail.
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 from __future__ import annotations
 
 import re

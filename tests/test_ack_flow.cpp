@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of acknowledging the alarms from the panel (core/ack_flow.hpp): what a touch asks first, the body that is sent, what each answer of the server means, the setting that
 // chooses it (controls.ack) and the agreement with the server's contract (the OpenAPI of ARMOR-COMMON and the route of ARMOR-SERVER, where the sibling repositories are next to this one).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 // Usage: test_ack_flow [ARMOR-COMMON folder] [ARMOR-SERVER folder]
 #include <cstdio>
 #include <fstream>

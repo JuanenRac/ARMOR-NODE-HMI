@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the Settings menu of the screen, drawn with LVGL 9 (1024x600). The PIN is asked once when it is opened; the sections are on the left and the one chosen on the
-// right. What is changed is saved through the same checks as the web page (main/screen_net.cpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// right. What is changed is saved through the same checks as the web page (main/screen_net.cpp). Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // A button of the page never rebuilds or removes it from inside its own event: it asks, and the page's timer does it.
 #include "settings_ui.hpp"

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the samples of one microphone out of the frames the input codec delivers. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The board has one microphone on a standard stereo line (ES8311): every frame of the I2S port carries two 16-bit samples, one per slot, interleaved: slot 0, slot 1, slot 0, ...
 // A read asks for both channels and keeps the first one.

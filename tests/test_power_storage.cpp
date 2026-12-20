@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of the battery gauge reading, what the panel makes of the readings over time, the rotating record of events and the settings that turn them on (all off by
 // default), with a stand-in gauge chip and an in-memory stand-in for the files. No battery, no gauge chip and no storage were used.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <map>
 #include <string>
 #include <vector>

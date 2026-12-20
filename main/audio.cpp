@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the sound: one I2S port in full duplex and one ES8311 codec (speaker and one microphone) driven through Espressif's esp_codec_dev, with the NS4150 amplifier
 // switched on a pin of its own only while there is something to play. Not verified on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "audio.hpp"
 
 #include <algorithm>

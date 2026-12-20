@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the panel's own record of what happened to it (mains lost, battery low, ...), kept in a few files that rotate, so that it never fills the storage. Pure: the files are reached
 // through a small interface, so all of it is tested on a computer with an in-memory stand-in. Nothing of it has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Off by default (setting storage.enabled). One line per event: "<unix seconds> <code> <detail>". The current file is events.log; when the next line would take it past max_kb it becomes
 // events.1, events.1 becomes events.2, and so on up to `keep` files (the oldest is deleted): the record never takes more than max_kb times keep. A line is cut to 160 characters, a code is

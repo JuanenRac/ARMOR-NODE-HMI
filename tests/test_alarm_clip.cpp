@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - host tests of the audio the server makes for an alarm (core/alarm_clip.hpp, core/sha256.hpp): what is asked for, what is checked before it is played, what the panel
 // remembers and when the audio replaces the tone.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <string>
 #include <vector>
 

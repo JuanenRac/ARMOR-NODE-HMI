@@ -5,7 +5,7 @@
 // Registers (datasheet): 0x00 control 1 (bit 5 STOP, bit 1 12/24 hour mode), 0x01 control 2, 0x04 seconds (bit 7 OS: the oscillator has stopped, the time is not to be trusted), 0x05 minutes,
 // 0x06 hours (24 hour mode), 0x07 day of the month, 0x08 weekday (0 to 6), 0x09 month (1 to 12), 0x0A year (00 to 99, taken as 2000 to 2099). Every figure is BCD. The chip holds UTC here: the
 // node's zone is applied by the firmware, so a change of zone or of summer time never touches the chip.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <cstddef>

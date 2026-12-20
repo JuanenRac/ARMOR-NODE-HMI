@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - host tests of the estimate of the charge of the panel's battery.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "../core/battery_level.hpp"
 #include "../core/hmi_config.hpp"
 #include "check.hpp"

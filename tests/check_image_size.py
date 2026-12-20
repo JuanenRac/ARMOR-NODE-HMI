@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How full the application slot is (ARMOR-NODE-HMI). Fails when the newest image kept in dist/ (or the one named on the command line) takes more than 97 % of its slot in partitions.csv. Skipped when there is no image to measure. Nothing is built.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

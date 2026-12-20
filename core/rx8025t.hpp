@@ -3,7 +3,7 @@
 //
 // Registers (datasheet): 0x00 seconds, 0x01 minutes, 0x02 hours (24 hour), 0x03 weekday (one bit per day, bit 0 Sunday), 0x04 day, 0x05 month, 0x06 year, all BCD; 0x0E flags, bit 1 VLF
 // (the supply was lost: the time is not to be trusted).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <cstdint>

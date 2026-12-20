@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - what the screen needs to show, as one small block of fixed size with no strings of the heap, and the generation that says when it changed. The link task
 // builds the block from what it knows of the server; the screen (twice a second) asks "has it changed since the generation I drew?" and touches its widgets only when it has, so a
 // summary that did not change costs no copy of strings, no allocation and no redraw. Nothing here touches the network or the hardware: it is tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <cstddef>

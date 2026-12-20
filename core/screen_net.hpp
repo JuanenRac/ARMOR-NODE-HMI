@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the network settings typed on the screen: what the form holds, whether it can be saved and the settings document it makes. Tested on a computer; main/ui_network.cpp only draws it.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The screen is the way back to a panel whose network is wrong: it needs no network to open, the settings it saves are checked here before the store checks them again, and it always offers the
 // automatic address (DHCP). What it asks first is the password of an administrator of this panel, checked on the panel itself (controls.screen_settings_password, on), never the PIN of the

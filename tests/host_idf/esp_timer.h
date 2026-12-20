@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI host double of ESP-IDF - esp_timer.h: a timer that the double of the MQTT client can fire by hand. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// ARMOR-NODE-HMI host double of ESP-IDF - esp_timer.h: a timer that the double of the MQTT client can fire by hand. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

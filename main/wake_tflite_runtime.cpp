@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the TFLite Micro interpreter behind the Runtime interface of core/wake_tflite_runtime.hpp.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Compiled ONLY when the build is configured with -DARMOR_WAKE_TFLITE=ON (an option of main/CMakeLists.txt, off by default) and the component espressif/esp-tflite-micro is part of the project: with the switch off this file is empty, so no
 // image of the panel changes. The rules around the interpreter (what is a model, the sizes of the tensors, a number that is not a number) are tested on a computer in the core file with a

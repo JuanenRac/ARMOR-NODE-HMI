@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - what the microphone test of the Settings menu says, from levels made of synthetic frames (no microphone).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cmath>
 #include <cstdint>
 #include <string>

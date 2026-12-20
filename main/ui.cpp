@@ -13,7 +13,7 @@
 //
 // Arming and disarming ask for a confirmation on the screen first (the same rule as Studio and the Android app). The words are core/screen_text.hpp (eight languages); the
 // fonts are generated from Inter, Noto Sans JP and Noto Sans SC (main/fonts, see docs/FONTS.md) so that accents, Japanese and Chinese are drawn properly.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "ui.hpp"
 
 #include "emblem.hpp"

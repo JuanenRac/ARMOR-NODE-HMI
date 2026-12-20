@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI host tests - the broker link of the panel when no broker is set up (main/mqtt_link.cpp, unchanged): it makes no client, queues nothing and says so. Evidence: host double; nothing has run on a board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "check.hpp"
 #include "mqtt_link.hpp"
 #include "mqtt_link_double.hpp"

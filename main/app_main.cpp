@@ -1,7 +1,7 @@
 /*
  * ARMOR-NODE-HMI - the A.R.M.O.R. touch panel: a Guition JC1060P470C (ESP32-P4, 7-inch 1024x600 touch screen, one microphone, a speaker, Ethernet, Wi-Fi through an ESP32-C6) that
  * shows the state of the system and lets a person arm, disarm and acknowledge from the wall, and that will be where the voice assistant lives.
- * Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+ * Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
  *
  * The hardware-independent core under core/ (the settings, what the panel knows of the server, the voice conversation, the board's pins, the words of the screen) is built and
  * tested on a computer (tests/); the files beside this one are built with ESP-IDF 5.5.5 (tools/build_node.sh does it in a container). None of it has run on a board yet.

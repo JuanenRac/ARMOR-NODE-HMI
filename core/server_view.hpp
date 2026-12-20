@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - what the panel knows of ARMOR-SERVER: the summary it asks for, the state of the link, and what a change in the summary asks of the screen.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The panel signs in with the login an administrator made for it (POST /api/v1/studio/session), then asks GET /api/v1/panel/summary every few seconds: a few hundred bytes
 // with the mode, the nodes that are online and the alarms that need a person. This file reads that answer and decides what the screen shows; the HTTP itself is in

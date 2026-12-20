@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - the panel's own record of events in the flash partition "storage" (see core/event_log.hpp: what a line is, how the files rotate and when nothing is written).
 // Off by default (setting storage.enabled). The partition is mounted only when it is on. The microSD socket of the board is not used yet: its chip select is a line of the I/O expander, which the
 // card driver of ESP-IDF cannot drive, so a card needs its own work on a real board.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <string>

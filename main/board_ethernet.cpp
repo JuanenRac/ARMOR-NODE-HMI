@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - see board_ethernet.hpp. The pins are the ones of the solar screen of the family (components/p4_board/include/board_p4_jc1060.h).
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include "board_ethernet.hpp"
 
 #include "esp_log.h"

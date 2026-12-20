@@ -1,7 +1,7 @@
 // ARMOR-NODE-HMI - what the speaker plays and in which order: a queue of sounds with priorities (a siren before the alarm tone, the alarm tone before the voice, the voice before the notices), the
 // repetition of the siren while a critical alarm has nobody's attention, and the volume a critical alarm is played at. Nothing here touches the hardware or the clock: the audio task
 // (main/audio.cpp) takes the next sound from the queue and plays it, and every time is given in milliseconds by the caller, so all of it is tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <algorithm>
 #include <array>

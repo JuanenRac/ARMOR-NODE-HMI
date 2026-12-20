@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - the battery of the panel itself (a single lithium cell or cells in parallel on the battery connector of the board): its voltage from the reading of the
 // divider on GPIO53, an estimate of its charge from that voltage, and the low warning. No hardware: main/power_watch.cpp reads the converter. NOT VERIFIED ON A BOARD.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The board has no fuel gauge and its charger (IP5306) is not wired to the processor, so the only thing that can be known is the voltage: the charge is an ESTIMATE from it, lower while
 // the battery feeds the screen and higher while it is being charged, and whether it is charging cannot be told, so it is never said.

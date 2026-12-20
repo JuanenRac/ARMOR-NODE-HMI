@@ -1,6 +1,6 @@
 // ARMOR-NODE-HMI - does a firmware image fit the application slot it would be written to? The size of the slot is the partition table's to say (the code reads it at run time from the
 // partition it is going to write); the only fixed number is a safety cap, far above any slot, that keeps a nonsense length from starting a download. No hardware.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 

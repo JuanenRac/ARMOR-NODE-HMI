@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the number of the spoken challenge: the voice service draws it and it is NOT said aloud, the panel shows it on its screen for a few seconds.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // In the mode `challenge` of the security option voice.silence_confirmation, the first "silence" is not carried out: the answer of the voice service holds a number of two to six digits
 // in the field `challenge`, and only that number, said within a few seconds, is passed on. Whoever is outside the house, or a loudspeaker, cannot know it, because the sound of the

@@ -1,5 +1,5 @@
 // ARMOR-NODE-HMI - the panel's side of the wake word: how the microphone's samples are cut into the chunks the server is asked about, and when it may ask. Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The detector itself (openWakeWord) runs on the machine of the server, never here: the panel only sends short chunks of 16 kHz audio to POST /api/v1/voice/wake and reads
 // {wake: true|false}. This file is what keeps that polite: a chunk is cut to a fixed length (240 ms to 2 s, the server takes at most 2 s), nothing is sent while the panel is
