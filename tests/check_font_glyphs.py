@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# =============================================================================
+# ARMOR-NODE-HMI - tests/check_font_glyphs.py
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
 """Check that the screen's fonts hold every character the screen can draw.
 
 Usage:  python tests/check_font_glyphs.py
