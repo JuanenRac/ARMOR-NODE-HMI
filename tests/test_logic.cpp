@@ -76,6 +76,7 @@ static void test_table_of_texts() {
     for (std::size_t language = 0; language < 8; ++language) {
       const std::string_view text = row.text[language];
       CHECK(!text.empty());
+      CHECK(text.empty() || (text.front() != ' ' && text.back() != ' ' && text.front() != '\n' && text.back() != '\n'));   // no stray space at either end: it would shift a centred label
       for (const char c : text) CHECK(static_cast<unsigned char>(c) >= 0x20 || c == '\n');   // no control character reaches the screen
     }
     // a text with a number in it has the same places for it in every language
