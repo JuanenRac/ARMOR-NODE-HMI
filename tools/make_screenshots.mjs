@@ -1,8 +1,12 @@
 #!/usr/bin/env node
+// =============================================================================
+// ARMOR-NODE-HMI - tools/make_screenshots.mjs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 /**
  * Takes the screenshots of the README: the web panel of the node in a real browser (headless Microsoft Edge) against the stand-in node of tools/panel_mock.mjs,
  * which answers with made-up sample data. Nothing real is behind them.
- * Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
  *
  *   node tools/make_screenshots.mjs              writes images/screenshots/<name>.png at 1920x1080
  *   node tools/make_screenshots.mjs --out DIR    writes them in DIR instead (to look at them before they replace the ones in the repository)

@@ -3,8 +3,17 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
+### Added
+
+- **More host checks of the screen, the PIN key and the task heartbeat, with no change of the firmware:** `tests/check_panel_text.py` now also checks the words of the touch screen: every text the code asks for by key (`text_of`, `screen::text`, the keys built from a prefix, the keys the core files return for update failures, arming findings, network errors and the microphone test) has a row with its eight texts, each section title of the Settings menu has a row, and every action of a Settings button has a case in its handler and a button that makes it, so a new text or button cannot reach the screen as a bare key or do nothing. `test_small_edges` covers `core/pbkdf2.hpp` against values made by an independent implementation (the key of a settings copy and the stored form of the Settings PIN) and `core/task_beat.hpp` (the limit, the excuses, the board of watched tasks, its capacity and the names kept to 15 characters). The count of the test programs does not change.
 
 ### Changed
+
+- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The shared workflow also takes `actions/setup-node` 7.2.0.
+
+- **More host tests of the logic the screen relies on, with no change to the firmware:** the PBKDF2-HMAC-SHA256 that makes the key of the settings copy and the stored form of the Settings PIN is now checked against the published vectors (one and two rounds, 4096 rounds, the long passphrase and salt, empty values, and that the secret, the salt and the rounds each change the result); the heartbeat of the watched tasks (`core/task_beat.hpp`: when a task counts as stuck, what excuses the node, the board of tasks, full board and long names, an excuse that lasts hours) had no test in this repository and now has the one the other nodes have; and the table of screen texts is also checked for a space or line break at either end of any of its eight languages. Evidence: host tests only; nothing was tried on a board.
+
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 

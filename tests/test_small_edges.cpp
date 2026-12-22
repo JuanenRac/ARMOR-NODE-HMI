@@ -1,6 +1,8 @@
 // A.R.M.O.R. host test - the edges of the small rules shared by the nodes: the record of a slot (core/slot_trust.hpp), the match of an MQTT topic (core/mqtt_topic.hpp), the stored
-// certificate authority (core/mqtt_tls.hpp), the lock of the sensitive requests (core/sensitive_lock.hpp) and the link and signal watches (core/link_watch.hpp). No hardware.
+// certificate authority (core/mqtt_tls.hpp), the lock of the sensitive requests (core/sensitive_lock.hpp), the link and signal watches (core/link_watch.hpp), the key of a passphrase and of the settings PIN (core/pbkdf2.hpp) and the heartbeat of the watched tasks (core/task_beat.hpp). No hardware.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -9,8 +11,10 @@
 #include "../core/link_watch.hpp"
 #include "../core/mqtt_tls.hpp"
 #include "../core/mqtt_topic.hpp"
+#include "../core/pbkdf2.hpp"
 #include "../core/sensitive_lock.hpp"
 #include "../core/slot_trust.hpp"
+#include "../core/task_beat.hpp"
 
 namespace {
 int g_failures = 0;
@@ -262,14 +266,169 @@ void watches() {
   CHECK(s.observe(t + 20 + kGoodSignalResetSeconds, true, -50, false) == SignalAction::kNone);
   CHECK(s.next_pause_seconds() == kFirstRoamPauseSeconds);                               // a long good time resets the pause
 }
+
+// ---- task_beat: when a watched task counts as stuck and what excuses it ----
+void task_beat_rules() {
+  using namespace armor::taskbeat;
+  constexpr std::uint64_t kMinute = 60ull * 1000ull;
+  CHECK(!is_stuck(10 * kMinute, 10 * kMinute, 0, kLimitMs));                // it just beat
+  CHECK(!is_stuck(10 * kMinute + kLimitMs, 10 * kMinute, 0, kLimitMs));     // exactly at the limit is not over it
+  CHECK(is_stuck(10 * kMinute + kLimitMs + 1, 10 * kMinute, 0, kLimitMs));
+  CHECK(!is_stuck(5, 10, 0, 1));                                            // a beat from the future (a clock that went back) is not a stuck task
+  CHECK(!is_stuck(100 * kMinute, 1 * kMinute, 99 * kMinute, kLimitMs));     // the excused time does not count
+  CHECK(is_stuck(99 * kMinute + kLimitMs + 1, 1 * kMinute, 99 * kMinute, kLimitMs));
+  CHECK(!is_stuck(30 * kMinute, 1 * kMinute, 30 * kMinute, kLimitMs));      // excused right now
+
+  Excuses none;
+  CHECK(!excused(none, kStartGraceMs) && excused(none, kStartGraceMs - 1) && excused(none, 0));   // the first minutes of a run
+  for (int which = 0; which < 4; ++which) {
+    Excuses e;
+    if (which == 0) e.battery_busy = true;
+    if (which == 1) e.writing_firmware = true;
+    if (which == 2) e.not_working = true;
+    if (which == 3) e.restart_pending = true;
+    CHECK(excused(e, 10 * kMinute));
+  }
+
+  Board board;
+  const int a = board.add("port1", 1000);
+  const int b = board.add("port2", 1000);
+  CHECK(a == 0 && b == 1 && board.size() == 2);
+  CHECK(board.add("port1", 5000) == a && board.size() == 2 && board.last(a) == 5000);   // the same name is the same task
+  CHECK(board.add("", 0) == -1 && board.add(nullptr, 0) == -1);
+  CHECK(board.stuck(1000 + kLimitMs, 0).empty());
+  board.beat(a, 2000);
+  const std::vector<std::string> stuck = board.stuck(1000 + kLimitMs + 1, 0);
+  CHECK(stuck.size() == 1 && stuck[0] == "port2");                                       // port1 beat later
+  board.beat(b, 1000 + kLimitMs + 1);
+  CHECK(board.stuck(1000 + kLimitMs + 1, 0).empty());
+  board.beat(-1, 5);
+  board.beat(99, 5);                                                                     // an index that is nobody's changes nothing
+  CHECK(board.last(-1) == 0 && board.last(99) == 0);
+  board.remove(b);                                                                       // a task that ended on purpose is not waited for, and one that starts again is
+  CHECK(board.stuck(10 * kLimitMs, 0).size() == 1);
+  CHECK(board.add("port2", 10 * kLimitMs) == b);
+  CHECK(board.stuck(10 * kLimitMs, 0).size() == 1);
+  CHECK(board.stuck(10 * kLimitMs, 10 * kLimitMs).empty());                              // the excuse
+
+  Board full;
+  for (std::size_t i = 0; i < kMaxWatched; ++i) CHECK(full.add(("task" + std::to_string(i)).c_str(), 0) == static_cast<int>(i));
+  CHECK(full.add("one-too-many", 0) == -1 && full.size() == kMaxWatched);
+  Board longer;
+  CHECK(longer.add("a-name-that-is-longer-than-the-slot-holds", 0) == 0);
+  CHECK(longer.add("a-name-that-is-longer-than-the-slot-holds", 7) == 0 && longer.size() == 1);   // cut the same way both times
+  const std::vector<std::string> names = longer.stuck(10 * kLimitMs, 0);
+  CHECK(names.size() == 1 && names[0].size() == kNameBytes - 1);
+
+  Excuse excuse;
+  Board watched;
+  const int id = watched.add("port1", 0);
+  CHECK(excuse.until_ms() == 0);
+  for (std::uint64_t now = 0; now <= 120 * kMinute; now += 2000) {                       // a battery operation of two hours: no beats, nothing judged
+    excuse.look(true, now);
+    CHECK(watched.stuck(now, excuse.until_ms()).empty());
+  }
+  const std::uint64_t ended = 120 * kMinute;                                             // it ends and the task does not come back: judged after a whole limit from the end
+  CHECK(watched.stuck(ended + kLimitMs, excuse.until_ms()).empty());
+  excuse.look(false, ended + 2000);
+  CHECK(excuse.until_ms() == ended);
+  CHECK(watched.stuck(ended + kLimitMs + 1, excuse.until_ms()).size() == 1);
+  watched.beat(id, ended + 1000);
+  CHECK(watched.stuck(ended + kLimitMs + 1, excuse.until_ms()).empty());
+}
+
+// ---- pbkdf2: the key of the settings copy and the stored form of the PIN, against values made by an independent implementation ----
+std::string derive(const std::string& secret, const std::string& salt, std::uint32_t iterations) {
+  return armor::hash::to_hex(armor::hash::pbkdf2_block(secret, reinterpret_cast<const std::uint8_t*>(salt.data()), salt.size(), iterations));
+}
+void pbkdf2_vectors() {
+  CHECK(derive("password", "salt", 1) == "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b");
+  CHECK(derive("password", "salt", 2) == "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43");
+  CHECK(derive("password", "salt", 4096) == "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a");
+  CHECK(derive("passphrase of ten", "NaCl", 3) == "a8ec1e3e4d5960ac096efbf4654c6db5d08b1aa68775f3555bf9ea3fea97c813");
+  CHECK(derive("", "salt", 2) == "62384466264daadc4144018c6bd864648272b34da8980d31521ffcce92ae003b");   // an empty secret still gives a key
+  CHECK(derive(std::string(100, 'k'), std::string("\x00\x01\x02\xff", 4), 3) == "e5d6df3d1766805c854fbab4f074bfdc5cf5c9179aa743869e756294eb119b8d");   // a secret longer than the block, a salt with zero and high bytes
+  CHECK(derive("password", "salt", 0) == derive("password", "salt", 1));                                  // no round is one round, never an empty key
+  CHECK(derive("password", "salt", 5) != derive("password", "salt", 6) && derive("password", "salt", 5) != derive("passworD", "salt", 5) && derive("password", "salt", 5) != derive("password", "Salt", 5));
+}
+
+// ---- task_beat: when a silent task is found, and what excuses the node ----
+void task_beats() {
+  using namespace armor::taskbeat;
+  CHECK(!is_stuck(kLimitMs, 0, 0, kLimitMs) && is_stuck(kLimitMs + 1, 0, 0, kLimitMs));                  // the limit itself is still allowed
+  CHECK(!is_stuck(0, 0, 0, kLimitMs) && !is_stuck(5, 10, 0, kLimitMs));                                    // a clock that has not moved, or a beat that is in the future, never finds a task
+  CHECK(!is_stuck(kLimitMs + 100, 0, 200, kLimitMs) && is_stuck(kLimitMs + 201, 0, 200, kLimitMs));        // the time that was excused does not count
+  CHECK(is_stuck(kLimitMs + 101, 100, 50, kLimitMs) && !is_stuck(kLimitMs + 100, 100, 50, kLimitMs));      // the later of the last beat and the excuse is the start
+
+  Excuses none;
+  CHECK(!excused(none, kStartGraceMs) && excused(none, kStartGraceMs - 1) && excused(none, 0));            // the first minutes of a run are excused
+  Excuses e = none;
+  e.battery_busy = true;
+  CHECK(excused(e, kStartGraceMs * 2));
+  e = none;
+  e.writing_firmware = true;
+  CHECK(excused(e, kStartGraceMs * 2));
+  e = none;
+  e.not_working = true;
+  CHECK(excused(e, kStartGraceMs * 2));
+  e = none;
+  e.restart_pending = true;
+  CHECK(excused(e, kStartGraceMs * 2));
+
+  Excuse excuse;
+  CHECK(excuse.until_ms() == 0);
+  excuse.look(false, 500);
+  CHECK(excuse.until_ms() == 0);
+  excuse.look(true, 700);
+  excuse.look(false, 900);
+  CHECK(excuse.until_ms() == 700);                                                                        // it moves only while the node is excused
+  excuse.look(true, 1200);
+  CHECK(excuse.until_ms() == 1200);
+
+  Board board;
+  CHECK(board.size() == 0 && board.add(nullptr, 1) == -1 && board.add("", 1) == -1 && board.size() == 0);
+  const int a = board.add("ports", 1000);
+  const int b = board.add("radar", 2000);
+  CHECK(a == 0 && b == 1 && board.size() == 2 && board.add("ports", 3000) == a && board.size() == 2);     // the same name is the same task
+  CHECK(board.last(a) == 3000 && board.last(b) == 2000 && board.last(-1) == 0 && board.last(static_cast<int>(kMaxWatched)) == 0);
+  board.beat(-1, 5);
+  board.beat(static_cast<int>(kMaxWatched), 5);                                                           // an index out of range is ignored
+  CHECK(board.last(a) == 3000);
+  CHECK(board.stuck(2000 + kLimitMs, 0).empty());
+  std::vector<std::string> stuck = board.stuck(2000 + kLimitMs + 1, 0);
+  CHECK(stuck.size() == 1 && stuck[0] == "radar");                                                         // radar beat last at 2000
+  board.beat(b, 3000 + kLimitMs);
+  stuck = board.stuck(3000 + kLimitMs + 1, 0);
+  CHECK(stuck.size() == 1 && stuck[0] == "ports");                                                         // now it is the other one that is silent
+  stuck = board.stuck(10 * kLimitMs, 0);
+  CHECK(stuck.size() == 2 && stuck[0] == "ports" && stuck[1] == "radar");
+  CHECK(board.stuck(10 * kLimitMs, 10 * kLimitMs).empty());                                                // all of it excused
+  CHECK(board.stuck(10 * kLimitMs, 0, 20 * kLimitMs).empty());                                             // a longer limit given by the caller
+  board.remove(a);
+  stuck = board.stuck(10 * kLimitMs, 0);
+  CHECK(stuck.size() == 1 && stuck[0] == "radar");                                                         // a task that ended on purpose is not waited for
+  board.remove(-1);
+  CHECK(board.add("ports", 10 * kLimitMs) == a && board.stuck(10 * kLimitMs, 0).size() == 1);              // started again, it is watched again
+  // a name is kept to 15 characters: two names that agree in them are one task
+  Board names;
+  CHECK(names.add("abcdefghijklmnop", 1) == 0 && names.add("abcdefghijklmnoX", 1) == 0 && names.size() == 1);
+  CHECK(names.stuck(5 * kLimitMs, 0).size() == 1 && names.stuck(5 * kLimitMs, 0)[0] == "abcdefghijklmno");
+  // the board holds kMaxWatched tasks and then refuses
+  Board full;
+  for (std::size_t i = 0; i < kMaxWatched; ++i) CHECK(full.add(("t" + std::to_string(i)).c_str(), 1) == static_cast<int>(i));
+  CHECK(full.add("one more", 1) == -1 && full.size() == kMaxWatched && full.add("t3", 2) == 3);
+}
 }  // namespace
 
 int main() {
+  task_beat_rules();
   slot_records();
   topics();
   certificates();
   locks();
   watches();
+  pbkdf2_vectors();
+  task_beats();
   std::printf(g_failures == 0 ? "small edges: all checks passed\n" : "small edges: %d checks failed\n", g_failures);
   return g_failures == 0 ? 0 : 1;
 }
