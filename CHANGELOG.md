@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **More host checks of the screen, the PIN key and the task heartbeat, with no change of the firmware:** `tests/check_panel_text.py` now also checks the words of the touch screen: every text the code asks for by key (`text_of`, `screen::text`, the keys built from a prefix, the keys the core files return for update failures, arming findings, network errors and the microphone test) has a row with its eight texts, each section title of the Settings menu has a row, and every action of a Settings button has a case in its handler and a button that makes it, so a new text or button cannot reach the screen as a bare key or do nothing. `test_small_edges` covers `core/pbkdf2.hpp` against values made by an independent implementation (the key of a settings copy and the stored form of the Settings PIN) and `core/task_beat.hpp` (the limit, the excuses, the board of watched tasks, its capacity and the names kept to 15 characters). The count of the test programs does not change.
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
