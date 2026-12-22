@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGUAGES = 8
+LANGUAGE_CODES = {"en", "es", "de", "fr", "it", "ja", "zh", "pt"}
 
 
 def rows(text):
@@ -143,6 +144,95 @@ def check_backup_switch(table, problems):
             problems.append(f"the panel has no text for {key}")
 
 
+def screen_rows():
+    """The keys of the table of screen texts (core/screen_text.hpp) with how many of the eight texts each one has."""
+    source = (ROOT / "core" / "screen_text.hpp").read_text(encoding="utf-8")
+    found = {}
+    for match in re.finditer(r'^\s*\{"([A-Za-z0-9_]+)", \{(.*)\}\},?\s*$', source, re.M):
+        found[match.group(1)] = re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(2))
+    return found
+
+
+def call_arguments(source, start):
+    """The text between the parenthesis that opens at `start` and the one that closes it (strings skipped)."""
+    depth = 0
+    index = start
+    while index < len(source):
+        char = source[index]
+        if char == '"':
+            index += 1
+            while index < len(source) and source[index] != '"':
+                index += 2 if source[index] == "\\" else 1
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return source[start + 1:index]
+        index += 1
+    return ""
+
+
+def check_screen_texts(problems):
+    """Every text the screen asks for by key exists with its eight texts, and the Settings menu handles every action of its buttons.
+
+    A key that is not in the table is drawn as the bare key on the screen, in every language; the table itself only checks its own rows. Keys built from a prefix ("floor_" + value) need at least
+    one row with that prefix, the keys that the core files return (the reasons of an update, the findings of the arming check, the network errors) are looked up too, and the sections of the
+    Settings menu each have a title row.
+    """
+    table = screen_rows()
+    if len(table) < 200:
+        problems.append("the table of screen texts was not found in core/screen_text.hpp")
+        return
+    for key, strings in table.items():
+        if len(strings) != LANGUAGES:
+            problems.append(f"screen text {key}: {len(strings)} texts instead of {LANGUAGES}")
+    sources = sorted((ROOT / "main").glob("*.cpp")) + sorted((ROOT / "simulator").glob("*.cpp")) + sorted((ROOT / "simulator").glob("*.hpp"))
+    for path in sources:
+        source = path.read_text(encoding="utf-8", errors="replace")
+        for call in re.finditer(r"\b(?:text_of|screen::text)\(", source):
+            arguments = call_arguments(source, call.end() - 1)
+            for found in re.finditer(r'"([A-Za-z0-9_]*)"', arguments):
+                literal = found.group(1)
+                if not literal or literal in LANGUAGE_CODES or re.search(r"[=!]=\s*$", arguments[:found.start()]):
+                    continue   # a word that is compared (why == "wrong_pin") is not a text asked for
+                if literal.endswith("_"):
+                    if not any(key.startswith(literal) for key in table):
+                        problems.append(f"{path.name}: no screen text starts with {literal}")
+                elif literal not in table:
+                    problems.append(f"{path.name}: the screen asks for the text {literal} and the table has no row for it")
+    for name in ("install_watch.hpp", "preflight_view.hpp", "screen_net.hpp", "audio_test.hpp", "web_access.hpp"):
+        path = ROOT / "core" / name
+        if not path.exists():
+            continue
+        for literal in set(re.findall(r'"((?:ota_why|pf|net_err|mic|web)_[a-z0-9_]+)"', path.read_text(encoding="utf-8"))):
+            if literal not in table:
+                problems.append(f"core/{name}: returns the text key {literal} and the table has no row for it")
+    menu = (ROOT / "main" / "settings_ui.cpp").read_text(encoding="utf-8")
+    sections = re.search(r"enum Section \{([^}]*)\}", menu)
+    section_keys = re.search(r"kSectionKeys\[kSections\] = \{([^}]*)\}", menu)
+    if not sections or not section_keys:
+        problems.append("settings_ui.cpp: the sections of the Settings menu were not found")
+    else:
+        names = [n.strip() for n in sections.group(1).split(",") if n.strip() and n.strip() != "kSections"]
+        keys = re.findall(r'"([a-z_]+)"', section_keys.group(1))
+        if len(names) != len(keys):
+            problems.append(f"settings_ui.cpp: {len(names)} sections and {len(keys)} section titles")
+        for key in keys:
+            if key not in table:
+                problems.append(f"settings_ui.cpp: the section title {key} has no row in the table")
+    actions = re.search(r"enum class Act \{([^}]*)\}", menu)
+    handler = menu[menu.find("void on_action("):]
+    if not actions:
+        problems.append("settings_ui.cpp: the actions of the Settings menu were not found")
+    else:
+        for name in [n.strip() for n in actions.group(1).split(",") if n.strip()]:
+            if f"case Act::{name}:" not in handler:
+                problems.append(f"settings_ui.cpp: the action {name} of a button has no case in on_action")
+            if f"Act::{name}" not in menu.replace(f"case Act::{name}:", "").replace(f"enum class Act", ""):
+                problems.append(f"settings_ui.cpp: no button makes the action {name}")
+
+
 def main():
     text = (ROOT / "panel" / "text.js").read_text(encoding="utf-8")
     table = rows(text)
@@ -169,6 +259,7 @@ def main():
     check_address_card(table, problems)
     check_zone_names(problems)
     check_backup_switch(table, problems)
+    check_screen_texts(problems)
     if problems:
         print("PANEL_TEXT=FAIL")
         for problem in problems:
