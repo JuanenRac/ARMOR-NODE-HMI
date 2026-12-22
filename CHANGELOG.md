@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **More host tests of the logic the screen relies on, with no change to the firmware:** the PBKDF2-HMAC-SHA256 that makes the key of the settings copy and the stored form of the Settings PIN is now checked against the published vectors (one and two rounds, 4096 rounds, the long passphrase and salt, empty values, and that the secret, the salt and the rounds each change the result); the heartbeat of the watched tasks (`core/task_beat.hpp`: when a task counts as stuck, what excuses the node, the board of tasks, full board and long names, an excuse that lasts hours) had no test in this repository and now has the one the other nodes have; and the table of screen texts is also checked for a space or line break at either end of any of its eight languages. Evidence: host tests only; nothing was tried on a board.
+
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 - **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The shared workflow also takes `actions/setup-node` 7.2.0.
 

@@ -11,6 +11,7 @@
 #include "../core/mqtt_topic.hpp"
 #include "../core/sensitive_lock.hpp"
 #include "../core/slot_trust.hpp"
+#include "../core/task_beat.hpp"
 
 namespace {
 int g_failures = 0;
@@ -262,9 +263,80 @@ void watches() {
   CHECK(s.observe(t + 20 + kGoodSignalResetSeconds, true, -50, false) == SignalAction::kNone);
   CHECK(s.next_pause_seconds() == kFirstRoamPauseSeconds);                               // a long good time resets the pause
 }
+
+// ---- task_beat: when a watched task counts as stuck and what excuses it ----
+void task_beat_rules() {
+  using namespace armor::taskbeat;
+  constexpr std::uint64_t kMinute = 60ull * 1000ull;
+  CHECK(!is_stuck(10 * kMinute, 10 * kMinute, 0, kLimitMs));                // it just beat
+  CHECK(!is_stuck(10 * kMinute + kLimitMs, 10 * kMinute, 0, kLimitMs));     // exactly at the limit is not over it
+  CHECK(is_stuck(10 * kMinute + kLimitMs + 1, 10 * kMinute, 0, kLimitMs));
+  CHECK(!is_stuck(5, 10, 0, 1));                                            // a beat from the future (a clock that went back) is not a stuck task
+  CHECK(!is_stuck(100 * kMinute, 1 * kMinute, 99 * kMinute, kLimitMs));     // the excused time does not count
+  CHECK(is_stuck(99 * kMinute + kLimitMs + 1, 1 * kMinute, 99 * kMinute, kLimitMs));
+  CHECK(!is_stuck(30 * kMinute, 1 * kMinute, 30 * kMinute, kLimitMs));      // excused right now
+
+  Excuses none;
+  CHECK(!excused(none, kStartGraceMs) && excused(none, kStartGraceMs - 1) && excused(none, 0));   // the first minutes of a run
+  for (int which = 0; which < 4; ++which) {
+    Excuses e;
+    if (which == 0) e.battery_busy = true;
+    if (which == 1) e.writing_firmware = true;
+    if (which == 2) e.not_working = true;
+    if (which == 3) e.restart_pending = true;
+    CHECK(excused(e, 10 * kMinute));
+  }
+
+  Board board;
+  const int a = board.add("port1", 1000);
+  const int b = board.add("port2", 1000);
+  CHECK(a == 0 && b == 1 && board.size() == 2);
+  CHECK(board.add("port1", 5000) == a && board.size() == 2 && board.last(a) == 5000);   // the same name is the same task
+  CHECK(board.add("", 0) == -1 && board.add(nullptr, 0) == -1);
+  CHECK(board.stuck(1000 + kLimitMs, 0).empty());
+  board.beat(a, 2000);
+  const std::vector<std::string> stuck = board.stuck(1000 + kLimitMs + 1, 0);
+  CHECK(stuck.size() == 1 && stuck[0] == "port2");                                       // port1 beat later
+  board.beat(b, 1000 + kLimitMs + 1);
+  CHECK(board.stuck(1000 + kLimitMs + 1, 0).empty());
+  board.beat(-1, 5);
+  board.beat(99, 5);                                                                     // an index that is nobody's changes nothing
+  CHECK(board.last(-1) == 0 && board.last(99) == 0);
+  board.remove(b);                                                                       // a task that ended on purpose is not waited for, and one that starts again is
+  CHECK(board.stuck(10 * kLimitMs, 0).size() == 1);
+  CHECK(board.add("port2", 10 * kLimitMs) == b);
+  CHECK(board.stuck(10 * kLimitMs, 0).size() == 1);
+  CHECK(board.stuck(10 * kLimitMs, 10 * kLimitMs).empty());                              // the excuse
+
+  Board full;
+  for (std::size_t i = 0; i < kMaxWatched; ++i) CHECK(full.add(("task" + std::to_string(i)).c_str(), 0) == static_cast<int>(i));
+  CHECK(full.add("one-too-many", 0) == -1 && full.size() == kMaxWatched);
+  Board longer;
+  CHECK(longer.add("a-name-that-is-longer-than-the-slot-holds", 0) == 0);
+  CHECK(longer.add("a-name-that-is-longer-than-the-slot-holds", 7) == 0 && longer.size() == 1);   // cut the same way both times
+  const std::vector<std::string> names = longer.stuck(10 * kLimitMs, 0);
+  CHECK(names.size() == 1 && names[0].size() == kNameBytes - 1);
+
+  Excuse excuse;
+  Board watched;
+  const int id = watched.add("port1", 0);
+  CHECK(excuse.until_ms() == 0);
+  for (std::uint64_t now = 0; now <= 120 * kMinute; now += 2000) {                       // a battery operation of two hours: no beats, nothing judged
+    excuse.look(true, now);
+    CHECK(watched.stuck(now, excuse.until_ms()).empty());
+  }
+  const std::uint64_t ended = 120 * kMinute;                                             // it ends and the task does not come back: judged after a whole limit from the end
+  CHECK(watched.stuck(ended + kLimitMs, excuse.until_ms()).empty());
+  excuse.look(false, ended + 2000);
+  CHECK(excuse.until_ms() == ended);
+  CHECK(watched.stuck(ended + kLimitMs + 1, excuse.until_ms()).size() == 1);
+  watched.beat(id, ended + 1000);
+  CHECK(watched.stuck(ended + kLimitMs + 1, excuse.until_ms()).empty());
+}
 }  // namespace
 
 int main() {
+  task_beat_rules();
   slot_records();
   topics();
   certificates();
