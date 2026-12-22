@@ -229,7 +229,7 @@ def check_screen_texts(problems):
         for name in [n.strip() for n in actions.group(1).split(",") if n.strip()]:
             if f"case Act::{name}:" not in handler:
                 problems.append(f"settings_ui.cpp: the action {name} of a button has no case in on_action")
-            if f"Act::{name}" not in menu.replace(f"case Act::{name}:", "").replace(f"enum class Act", ""):
+            if f"Act::{name}" not in menu.replace(f"case Act::{name}:", "").replace("enum class Act", ""):
                 problems.append(f"settings_ui.cpp: no button makes the action {name}")
 
 
