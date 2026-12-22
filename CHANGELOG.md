@@ -7,7 +7,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
-- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
+- **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The shared workflow also takes `actions/setup-node` 7.2.0.
 
 ## [0.6.2] - Coverage and refresh icons in the header and words of the long balancing alarm
 
