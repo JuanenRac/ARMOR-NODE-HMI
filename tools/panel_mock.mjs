@@ -1,7 +1,11 @@
 #!/usr/bin/env node
+// =============================================================================
+// ARMOR-NODE-HMI - tools/panel_mock.mjs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 /**
  * ARMOR-NODE-HMI - a stand-in for the touch panel, to work on its web page without a board.
- * Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
  *
  *   node tools/panel_mock.mjs [port]          (default 8090)     open http://127.0.0.1:8090/
  *

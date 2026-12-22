@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
+
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
 ## [0.6.2] - Coverage and refresh icons in the header and words of the long balancing alarm
