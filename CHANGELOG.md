@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The pictures of the web panel and of the screen are taken again:** they showed an earlier version; they are the real panel over made-up data and the screen simulator in eight languages.
+
 ## [0.6.3] - More host checks of the screen, PIN key and task heartbeat
 ### Added
 
