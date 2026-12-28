@@ -1,6 +1,6 @@
 # ARMOR-NODE-HMI - building, flashing and setting up the panel
 
-The firmware is ESP-IDF C++17 (built with 5.5.5, in the container and on a machine; the image is about 2.4 MB of its 6.5 MB partition). It has **never been run on a board**: the first power-up will probably need
+The firmware is ESP-IDF C++17 (built with 5.5.5, in the container and on a machine; the image is about 2.4 MB of its 6.5 MB partition). It **boots on a real board**; the screen, the touch, the sound and the voice are not confirmed on it, and they will probably need
 the adjustments listed at the end of [HARDWARE](HARDWARE.md).
 
 ## Building

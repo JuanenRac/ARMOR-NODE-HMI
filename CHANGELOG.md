@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Docs: the firmware and design pages say that the firmware boots on a real board.
 - **What has been proven on real hardware:** the manifest says bench evidence: the firmware boots on a real board; screen, touch, sound and server link are not confirmed.
 
 ### Changed
