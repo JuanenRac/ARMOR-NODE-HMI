@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Controllo di onestà - cosa funziona oggi:** Ciò che non dipende dalla scheda è reale e provato su un computer (le impostazioni, ciò che il pannello sa del server e quando è obsoleto, l'allarme di coercizione che non viene mai mostrato, la conversazione vocale e la lunga risposta del servizio vocale, i pin della scheda, i testi dello schermo in otto lingue e i glifi dei suoi caratteri, i controlli di versione e firma: 102,399 verifiche in 63 programmi di test) e lo è anche la pagina web (eseguita contro un sostituto in un browser reale). **Il firmware è stato compilato una volta (ESP-IDF 5.5.5, non verificato dall'integrazione continua) e non è mai girato su una scheda:** lo schermo, il touch, l'audio e il collegamento al server sono scritti dai documenti del produttore per questa famiglia di schede e attendono la prima accensione. Il servizio vocale (ARMOR-VOICE-AI) risponde alle richieste di questo pannello; non c'è una parola di attivazione: si tocca per parlare.
+**Controllo di onestà - cosa funziona oggi:** Ciò che non dipende dalla scheda è reale e provato su un computer (le impostazioni, ciò che il pannello sa del server e quando è obsoleto, l'allarme di coercizione che non viene mai mostrato, la conversazione vocale e la lunga risposta del servizio vocale, i pin della scheda, i testi dello schermo in otto lingue e i glifi dei suoi caratteri, i controlli di versione e firma: 102,399 verifiche in 63 programmi di test) e lo è anche la pagina web (eseguita contro un sostituto in un browser reale). **Il firmware si avvia su una scheda reale.** Schermo, touch, audio e collegamento al server sono scritti dai documenti del produttore per questa famiglia di schede e non sono confermati su di essa. Il servizio vocale (ARMOR-VOICE-AI) risponde alle richieste di questo pannello; non c'è una parola di attivazione: si tocca per parlare.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Test | 63 programmi host e 9 verifiche Python (`ctest`) |
 | Scheda | Guition JC1060P470C (1024x600, GT911) |
 | Gira su | Una Guition JC1060P470C; test su host su qualsiasi computer |
-| Su hardware reale | Ancora nessuno: il firmware si compila (ESP-IDF 5.5.5, non verificato dalla CI) ma non è girato sulla scheda |
+| Su hardware reale | Il firmware si avvia su una scheda reale; schermo, touch, audio e collegamento al server non confermati |
 | Licenza | GPL-3.0-or-later |
 
 **Vai a:** [Panoramica](#-panoramica) · [Architettura](#-architettura) · [Sicurezza](#-sicurezza-e-protezione) · [Interfacce](#-interfacce) · [Configurazione](#-configurazione) · [Avvio rapido](#-avvio-rapido) · [Test](#-test) · [Problemi](#-risoluzione-dei-problemi) · [Struttura](#-struttura-del-repository) · [Correlati](#-progetti-correlati)
@@ -63,11 +63,11 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 
 | Area | Stato | Cosa significa qui |
 |---|---|---|
-| Software | 🟠 | Il firmware compila per l'ESP32-P4 in GitHub Actions e non ha mai girato su una scheda. |
+| Software | 🟠 | Il firmware si compila per l'ESP32-P4 in GitHub Actions e si avvia su una scheda reale. |
 | Test | 🟢 | Superano 63 programmi host (`ctest`): le impostazioni, ciò che il pannello sa del server e quando è obsoleto, l'allarme sotto minaccia che non viene mai mostrato, lo scambio vocale, i pin, i testi dello schermo in otto lingue e i glifi dei suoi caratteri. |
 | Protocolli e dati | 🟡 | Lo scambio con il server e con il servizio vocale ARMOR-VOICE-AI è provato contro simulazioni; è push to talk, più una parola di attivazione facoltativa (spenta per impostazione predefinita) provata solo contro simulazioni, e il numero della sfida vocale compare sullo schermo. |
-| Interfaccia | 🟠 | La pagina web è stata eseguita contro una simulazione in un browser reale; lo schermo, il tocco e l'audio sono scritti dai documenti del produttore e attendono la prima accensione. |
-| Hardware | 🔴 | Il firmware non ha mai girato sulla scheda: nulla ha ancora funzionato su apparecchiature reali. |
+| Interfaccia | 🟠 | La pagina web gira contro un sostituto in un browser reale; schermo, touch e audio sono scritti dai documenti del produttore e non sono confermati sulla scheda. |
+| Hardware | 🟠 | Il firmware si avvia su una scheda reale; nient'altro è stato confermato su apparecchi reali. |
 | Sicurezza | 🟠 | Il codice di configurazione, il limite di accessi, il PIN Bluetooth, la gestione della minaccia e gli aggiornamenti firmati sono testati sull'host; non c'è stata una revisione indipendente. |
 | Aggiornamenti | 🟠 | I controlli di hash e firma passano sull'host; un aggiornamento via etere non è mai stato eseguito su una scheda. |
 | Integrazione | 🟠 | I messaggi sono validati contro gli schemi condivisi di ARMOR-COMMON; il collegamento con il server e con il servizio vocale non è stato provato da una scheda. Il suo client MQTT viene provato contro un vero Mosquitto nei test. |
@@ -83,7 +83,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 * **La scheda:** Guition JC1060P470C (ESP32-P4 con un ESP32-C6 per il Wi-Fi, 16 MB di flash, 32 MB di PSRAM, schermo MIPI-DSI da 7 pollici 1024x600 con tocco GT911, Ethernet, un microfono, un altoparlante). Prima il cavo, il Wi-Fi come altra via. Su questa scheda non ci sono configurazione via Bluetooth né lettura della batteria, qualunque cosa dicano altre sezioni. Non verificata su una scheda ([la scheda](docs/HARDWARE.md)).
 * **Aggiornamenti via etere firmati:** il nodo installa da GitHub solo un'immagine il cui SHA-256 coincide e che porta una firma Ed25519 valida del responsabile (la chiave pubblica è nel firmware, quella privata non lascia mai il responsabile); un file caricato a mano da un amministratore nel pannello resta accettato. Le pagine e i messaggi del pannello sono in otto lingue.
 * **Abbinamento Bluetooth con PIN:** il PIN a sei cifre deriva dal codice di configurazione, è stampato sulla console USB e mostrato a un amministratore nel pannello; il telefono deve inserirlo prima di poter scrivere le impostazioni del nodo.
-* **Non ancora:** una prima compilazione e accensione del firmware, la parola di attivazione sulla scheda con un modello addestrato, il servizio vocale sul Jetson e una vista delle telecamere sullo schermo.
+* **Non ancora:** la parola di attivazione sulla scheda con un modello addestrato, il servizio vocale sul Jetson e una vista delle telecamere sullo schermo.
 * **Solo la casa può usare il pannello:** il pannello risponde per impostazione predefinita alla rete privata (o alle reti indicate dal proprietario, come una VPN), rifiuta un elenco che escluderebbe chi lo salva, conta le password errate per persona e per indirizzo e funziona dietro il proxy del server per essere raggiunto da fuori casa senza pubblicare il nodo.
 * **Dice cosa succede:** lo schermo conosce il testo, in otto lingue, di ogni codice d'allarme che il server solleva (rete, solare, elettrico, zone d'allarme...) e dice al server di essere un pannello a parete, quindi viene elencato come tale e non conta come radar.
 * **Collegamento cifrato facoltativo con il broker (TLS):** disattivato per impostazione predefinita, quindi il nodo parla MQTT non cifrato come prima. Un interruttore e una casella per il certificato dell'autorità propria dell'installazione (PEM, al massimo 2 KB) nella pagina Broker lo fanno collegare con `mqtts://`, fidarsi solo di quell'autorità e verificare che il certificato del broker sia stato fatto per l'indirizzo raggiunto; ciò che non è un solo certificato PEM viene rifiutato. Coperto da test sul computer; l'handshake non è ancora stato eseguito su una scheda.
@@ -171,7 +171,7 @@ Catturate su un banco di prova con dati di esempio inventati e senza alcuna inst
 | Audio vocale verso un posto inatteso | Spenta di default (`voice.enabled` falso); l'audio va solo al servizio il cui indirizzo è nelle impostazioni (l'indirizzo è validato e cambiare host cancella il token); il pannello non esegue alcun ordine da solo e non c'è parola di attivazione: è premi per parlare |
 | Una sirena che nessuno sente | Una sola coda di priorità (sirena, allarme, voce, conferma, avviso); la sirena si ripete finché ci sono allarmi critici non confermati (`audio.siren_repeat_s` 30, da 10 a 600, 0 = nessuna ripetizione; `audio.siren_max_repeats` 10) e il volume critico non scende mai sotto `audio.critical_min_volume` (40 %) |
 
-Il firmware è stato compilato una volta e non è mai girato su una scheda: schermo, touch, suono e collegamento al server sono scritti dai documenti del produttore, in attesa della prima accensione. Leggi [SECURITY.md](SECURITY.md) per segnalare una vulnerabilità.
+Il firmware si avvia su una scheda reale; schermo, touch, suono e collegamento al server sono scritti dai documenti del produttore e non vi sono ancora confermati. Leggi [SECURITY.md](SECURITY.md) per segnalare una vulnerabilità.
 
 ## 🔌 Interfacce
 
@@ -290,10 +290,10 @@ ARMOR-NODE-HMI/
 
 **Limiti noti oggi**
 
-* Il firmware è stato compilato una volta (ESP-IDF 5.5.5), ma la compilazione non è controllata dall'integrazione continua e non ha mai girato su una scheda.
+* Il firmware si avvia su una scheda reale, ma l'integrazione continua non ne controlla la compilazione.
 * Lo scambio con il server e con il servizio vocale ARMOR-VOICE-AI è provato contro simulazioni; è push to talk, più una parola di attivazione facoltativa (spenta per impostazione predefinita) provata solo contro simulazioni, e il numero della sfida vocale compare sullo schermo.
-* La pagina web è stata eseguita contro una simulazione in un browser reale; lo schermo, il tocco e l'audio sono scritti dai documenti del produttore e attendono la prima accensione.
-* Il firmware non ha mai girato sulla scheda: nulla ha ancora funzionato su apparecchiature reali.
+* La pagina web gira contro un sostituto in un browser reale; schermo, touch e audio sono scritti dai documenti del produttore e non sono confermati sulla scheda.
+* Il firmware si avvia su una scheda reale; nient'altro è stato confermato su apparecchi reali.
 * Il codice di configurazione, il limite di accessi, il PIN Bluetooth, la gestione della minaccia e gli aggiornamenti firmati sono testati sull'host; non c'è stata una revisione indipendente.
 * I controlli di hash e firma passano sull'host; un aggiornamento via etere non è mai stato eseguito su una scheda.
 * I messaggi sono validati contro gli schemi condivisi di ARMOR-COMMON; il collegamento con il server e con il servizio vocale non è stato provato da una scheda.
@@ -316,7 +316,7 @@ Il README e i testi esistono in inglese, spagnolo, francese, italiano, tedesco, 
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo elettrico: contatori, il messaggio delle letture della rete e le regole di manovra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo e centrale d'allarme: zone, inserimento, ritardi, sirena e PIN, con il server o senza
 * **ARMOR-NODE-HMI** (questo repository) - Pannello touch: lo stato del sistema su uno schermo a parete, attivare e riconoscere gli allarmi, e la casa dell'assistente vocale
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Schermo touch solare: batterie e inverter come li conosce ARMOR-SERVER (funziona sulla sua scheda reale; l'aggiornamento via rete non è stato provato)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Schermo touch solare: batterie e inverter come li conosce ARMOR-SERVER (funziona sulla sua scheda reale)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - La rete locale: i suoi dispositivi, internet e ciò che cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinatore centrale: telemetria, allarmi, dispositivi, letture solari e telecamere
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Console web: telecamere, radar, allarmi, energia solare e progettista del sito 2D/3D

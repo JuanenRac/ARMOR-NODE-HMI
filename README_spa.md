@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - qué funciona hoy:** Lo que no depende de la placa es real y está probado en un ordenador (los ajustes, lo que el panel sabe del servidor y cuándo está desfasado, la alarma de coacción que nunca se muestra, la conversación de voz y la respuesta larga del servicio de voz, los pines de la placa, los textos de la pantalla en ocho idiomas y los glifos de sus fuentes, las comprobaciones de versión y firma: 102,399 comprobaciones en 63 programas de test) y también lo está la página web (ejecutada contra un sustituto en un navegador real). **El firmware se ha compilado una vez (ESP-IDF 5.5.5, que la integración continua no comprueba) y nunca ha corrido en una placa:** la pantalla, el táctil, el sonido y el enlace con el servidor están escritos a partir de los documentos del fabricante para esta familia de placas y necesitan su primer encendido. El servicio de voz (ARMOR-VOICE-AI) atiende las peticiones de este panel; no hay palabra de activación: es pulsar para hablar.
+**Comprobación de honestidad - qué funciona hoy:** Lo que no depende de la placa es real y está probado en un ordenador (los ajustes, lo que el panel sabe del servidor y cuándo está desfasado, la alarma de coacción que nunca se muestra, la conversación de voz y la respuesta larga del servicio de voz, los pines de la placa, los textos de la pantalla en ocho idiomas y los glifos de sus fuentes, las comprobaciones de versión y firma: 102,399 comprobaciones en 63 programas de test) y también lo está la página web (ejecutada contra un sustituto en un navegador real). **El firmware arranca en una placa real.** La pantalla, el táctil, el sonido y el enlace con el servidor están escritos a partir de la documentación del fabricante para esta familia de placas y no están confirmados en ella. El servicio de voz (ARMOR-VOICE-AI) atiende las peticiones de este panel; no hay palabra de activación: es pulsar para hablar.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Pruebas | 63 programas de host y 9 de Python (`ctest`) |
 | Placa | Guition JC1060P470C (1024x600, GT911) |
 | Funciona en | Una Guition JC1060P470C; pruebas de host en cualquier ordenador |
-| En hardware real | Ninguno todavía: el firmware compila (ESP-IDF 5.5.5, sin comprobar en CI) pero no ha corrido en la placa |
+| En hardware real | El firmware arranca en una placa real; pantalla, táctil, sonido y enlace con el servidor sin confirmar |
 | Licencia | GPL-3.0-or-later |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Problemas](#-resolución-de-problemas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
@@ -63,11 +63,11 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 
 | Área | Estado | Qué significa aquí |
 |---|---|---|
-| Software | 🟠 | El firmware compila para el ESP32-P4 en GitHub Actions y nunca ha funcionado en una placa. |
+| Software | 🟠 | El firmware compila para el ESP32-P4 en GitHub Actions y arranca en una placa real. |
 | Pruebas | 🟢 | Pasan 63 programas de host (`ctest`): los ajustes, lo que el panel sabe del servidor y cuándo está obsoleto, la alarma de coacción que nunca se muestra, el intercambio de voz, los pines, los textos de la pantalla en ocho idiomas y los glifos de sus fuentes. |
 | Protocolos y datos | 🟡 | El intercambio con el servidor y con el servicio de voz ARMOR-VOICE-AI se prueba contra simulaciones; es pulsar para hablar, más una palabra de activación opcional (apagada por defecto) probada solo contra simulaciones, y el número del reto hablado se muestra en la pantalla. |
-| Interfaz | 🟠 | La página web se ha ejecutado contra una simulación en un navegador real; la pantalla, el táctil y el sonido están escritos a partir de los documentos del fabricante y esperan su primer encendido. |
-| Hardware | 🔴 | El firmware no ha funcionado en la placa: nada ha funcionado todavía con equipos reales. |
+| Interfaz | 🟠 | La página web corre contra un sustituto en un navegador real; la pantalla, el táctil y el sonido están escritos a partir de la documentación del fabricante y no están confirmados en la placa. |
+| Hardware | 🟠 | El firmware arranca en una placa real; no se ha confirmado nada más en equipos reales. |
 | Seguridad | 🟠 | El código de configuración, el límite de accesos, el PIN Bluetooth, el manejo de la coacción y las actualizaciones firmadas están probados en el host; no ha habido una revisión independiente. |
 | Actualizaciones | 🟠 | Las comprobaciones de hash y de firma pasan en el host; una actualización por aire nunca se ha ejecutado en una placa. |
 | Integración | 🟠 | Los mensajes se validan contra los esquemas compartidos de ARMOR-COMMON; el enlace con el servidor y con el servicio de voz no se ha probado desde una placa. Su cliente MQTT se prueba contra un Mosquitto real en los tests. |
@@ -83,7 +83,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 * **La placa:** Guition JC1060P470C (ESP32-P4 con un ESP32-C6 para el Wi-Fi, 16 MB de flash, 32 MB de PSRAM, pantalla MIPI-DSI de 7 pulgadas y 1024x600 con táctil GT911, Ethernet, un micrófono y un altavoz). Primero el cable, Wi-Fi como la otra entrada. En esta placa no hay configuración por Bluetooth ni lectura de batería, digan lo que digan otras secciones. Sin verificar en placa ([la placa](docs/HARDWARE.md)).
 * **Actualizaciones por aire firmadas:** el nodo solo instala desde GitHub una imagen cuyo SHA-256 coincide y que lleva una firma Ed25519 válida del responsable (la clave pública está en el firmware, la privada nunca sale del responsable); un archivo subido a mano por un administrador en el panel se sigue aceptando. Las páginas y mensajes del panel están en ocho idiomas.
 * **Emparejamiento Bluetooth con PIN:** el PIN de seis cifras se deriva del código de configuración, se imprime en la consola USB y se muestra a un administrador en el panel; el móvil tiene que escribirlo antes de poder cambiar los ajustes del nodo.
-* **Todavía no:** una primera compilación y encendido del firmware, la palabra de activación en la placa con un modelo entrenado, el servicio de voz en la Jetson y una vista de las cámaras en la pantalla.
+* **Todavía no:** la palabra de activación en la placa con un modelo entrenado, el servicio de voz en el Jetson y una vista de las cámaras en la pantalla.
 * **Solo la casa puede usar el panel:** el panel responde por defecto a la red privada (o a las redes que su dueño indique, como una VPN), rechaza una lista que dejaría fuera a quien la guarda, cuenta las contraseñas erróneas por persona y por dirección, y funciona detrás del proxy del servidor para llegar a él desde fuera de casa sin publicar el nodo.
 * **Dice qué pasa:** la pantalla conoce el texto, en ocho idiomas, de cada código de alarma que levanta el servidor (red, solar, eléctrica, zonas de alarma...), y avisa al servidor de que es un panel de pared, así que se lista como tal y no cuenta como radar.
 * **Enlace cifrado opcional con el broker (TLS):** desactivado por defecto, así que el nodo habla MQTT sin cifrar como antes. Un interruptor y una caja para el certificado de la autoridad propia de la instalación (PEM, 2 KB como máximo) en la página Broker hacen que se conecte con `mqtts://`, confíe solo en esa autoridad y compruebe que el certificado del broker se hizo para la dirección a la que llegó; lo que no sea un único certificado PEM se rechaza. Cubierto con pruebas en el ordenador; el handshake aún no se ha ejecutado en una placa.
@@ -171,7 +171,7 @@ Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna 
 | Audio de voz a un lugar inesperado | Apagada por defecto (`voice.enabled` falso); el audio va solo al servicio cuya dirección está en los ajustes (la dirección se valida y cambiar de host borra el token); la central no ejecuta ninguna orden por sí sola y no hay palabra de activación: es pulsar para hablar |
 | Una sirena que nadie oye | Una sola cola de prioridad (sirena, alarma, voz, confirmación, aviso); la sirena se repite mientras haya alarmas críticas sin reconocer (`audio.siren_repeat_s` 30, de 10 a 600, 0 = sin repeticiones; `audio.siren_max_repeats` 10) y el volumen crítico nunca baja de `audio.critical_min_volume` (40 %) |
 
-El firmware se compiló una vez y nunca ha corrido en una placa: la pantalla, el táctil, el sonido y el enlace con el servidor están escritos a partir de los documentos del fabricante, a la espera del primer encendido. Lee [SECURITY.md](SECURITY.md) para informar de una vulnerabilidad.
+El firmware arranca en una placa real; la pantalla, el táctil, el sonido y el enlace con el servidor están escritos a partir de los documentos del fabricante y aún no se han confirmado en ella. Lee [SECURITY.md](SECURITY.md) para informar de una vulnerabilidad.
 
 ## 🔌 Interfaces
 
@@ -290,10 +290,10 @@ ARMOR-NODE-HMI/
 
 **Límites conocidos hoy**
 
-* El firmware se ha compilado una vez (ESP-IDF 5.5.5), pero la compilación no la comprueba la integración continua y nunca ha funcionado en una placa.
+* El firmware arranca en una placa real, pero la integración continua no comprueba su compilación.
 * El intercambio con el servidor y con el servicio de voz ARMOR-VOICE-AI se prueba contra simulaciones; es pulsar para hablar, más una palabra de activación opcional (apagada por defecto) probada solo contra simulaciones, y el número del reto hablado se muestra en la pantalla.
-* La página web se ha ejecutado contra una simulación en un navegador real; la pantalla, el táctil y el sonido están escritos a partir de los documentos del fabricante y esperan su primer encendido.
-* El firmware no ha funcionado en la placa: nada ha funcionado todavía con equipos reales.
+* La página web corre contra un sustituto en un navegador real; la pantalla, el táctil y el sonido están escritos a partir de la documentación del fabricante y no están confirmados en la placa.
+* El firmware arranca en una placa real; no se ha confirmado nada más en equipos reales.
 * El código de configuración, el límite de accesos, el PIN Bluetooth, el manejo de la coacción y las actualizaciones firmadas están probados en el host; no ha habido una revisión independiente.
 * Las comprobaciones de hash y de firma pasan en el host; una actualización por aire nunca se ha ejecutado en una placa.
 * Los mensajes se validan contra los esquemas compartidos de ARMOR-COMMON; el enlace con el servidor y con el servicio de voz no se ha probado desde una placa.
@@ -316,7 +316,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo eléctrico: medidores, el mensaje de las lecturas de la red y las reglas de maniobra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo y panel de alarma: zonas, armado, retardos, sirena y PIN, con el servidor o sin él
 * **ARMOR-NODE-HMI** (este repositorio) - Panel táctil: el estado del sistema en una pantalla de pared, armar y reconocer, y el hogar del asistente de voz
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real; la actualización por red no se ha probado en ella)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - La red local: sus dispositivos, internet y lo que cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinador central: telemetría, alarmas, dispositivos, lecturas solares y cámaras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Consola web: cámaras, radar, alarmas, energía solar y el diseñador 2D/3D del emplazamiento

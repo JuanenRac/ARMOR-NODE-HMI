@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: The checks of 63 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware has been built once (ESP-IDF 5.5.5, not checked by the continuous integration) and has never run on a board:** the screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and need their first power-up. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
+**Honesty check - what runs today:** What does not depend on the board is real and tested on a computer (the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice conversation and the long answer of the speech service, the board's pins, the words of the screen in eight languages and the glyphs of its fonts, the release and signature checks: The checks of 63 test programs) and so is the web page (run against a stand-in in a real browser). **The firmware boots on a real board.** The screen, the touch, the sound and the link to the server are written from the maker's documents for this family of boards and are not confirmed on it. The speech service (ARMOR-VOICE-AI) answers this panel's requests, there is no wake word: it is push to talk.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 63 host programs and 9 Python checks (`ctest`) |
 | Board | Guition JC1060P470C (1024x600, GT911) |
 | Runs on | A Guition JC1060P470C; host tests on any computer |
-| On real hardware | None yet: the firmware builds (ESP-IDF 5.5.5, not checked by CI) but has not run on the board |
+| On real hardware | The firmware boots on a real board; screen, touch, sound and server link not confirmed |
 | License | GPL-3.0-or-later |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Troubleshooting](#-troubleshooting) · [Structure](#-repository-structure) · [Related](#-related-projects)
@@ -63,11 +63,11 @@ Each line is one part of this repository and the light says how far it is today.
 
 | Area | State | What it means here |
 |---|---|---|
-| Software | 🟠 | The firmware compiles for the ESP32-P4 in GitHub Actions and has never run on a board. |
+| Software | 🟠 | The firmware compiles for the ESP32-P4 in GitHub Actions and boots on a real board. |
 | Tests | 🟢 | 63 host programs pass (`ctest`): the settings, what the panel knows of the server and when that is stale, the duress alarm that is never shown, the voice exchange, the pins, the words of the screen in eight languages and the glyphs of its fonts. |
 | Protocols and data | 🟡 | The exchange with the server and with the speech service ARMOR-VOICE-AI is tested against stand-ins; it is push to talk, plus an optional wake word (off by default) that has only run against stand-ins, and the number of the spoken challenge is shown on the screen. |
-| Interface | 🟠 | The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and wait for their first power-up. |
-| Hardware | 🔴 | The firmware has not run on the board: nothing has run on real equipment yet. |
+| Interface | 🟠 | The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and are not confirmed on the board. |
+| Hardware | 🟠 | The firmware boots on a real board; nothing else has been confirmed on real equipment. |
 | Security | 🟠 | The set-up code, the login limit, the Bluetooth PIN, the duress handling and the signed updates are tested on the host; there has been no independent review. |
 | Updates | 🟠 | The hash and signature checks pass on the host; an update over the air has never been run on a board. |
 | Integration | 🟠 | The messages are validated against the shared schemas of ARMOR-COMMON; the link to the server and to the speech service has not been tried from a board. Its MQTT client is played against a real Mosquitto in the tests. |
@@ -83,7 +83,7 @@ Each line is one part of this repository and the light says how far it is today.
 * **The board:** Guition JC1060P470C (ESP32-P4 with an ESP32-C6 for Wi-Fi, 16 MB flash, 32 MB PSRAM, a 7-inch 1024x600 MIPI-DSI screen with a GT911 touch, Ethernet, one microphone, a speaker). Cable first, Wi-Fi as the other way in. On this board there is no Bluetooth set-up and no battery reading, whatever other sections say about them. Not verified on a board ([the board](docs/HARDWARE.md)).
 * **Signed over-the-air updates:** the node installs from GitHub only an image whose SHA-256 matches and that carries a valid Ed25519 signature of the maintainer (the public key is in the firmware, the private one never leaves the maintainer); a file uploaded by hand by an administrator in the panel is still accepted. The pages and messages of the panel are in eight languages.
 * **Bluetooth pairing with a PIN:** the six-digit PIN is derived from the set-up code, printed on the USB console and shown to an administrator in the panel; the phone has to enter it before it may write the node's settings.
-* **Not yet:** a first compilation and power-up of the firmware, the wake word on the board with a trained model, the speech service on the Jetson, and a view of the cameras on the screen.
+* **Not yet:** the wake word on the board with a trained model, the speech service on the Jetson, and a view of the cameras on the screen.
 * **Only the house may use the panel:** the panel answers the private network by default (or the networks its owner lists, such as a VPN), refuses a list that would lock out whoever saves it, counts wrong passwords for each person as well as each address, and works behind the server's proxy so that it can be reached from outside the house without publishing the node.
 * **It says what happens:** the screen knows the text, in eight languages, of every alarm code the server raises (network, solar, electrical, alarm zones...), and it tells the server that it is a wall panel, so it is listed as one and does not count as a radar.
 * **Optional encrypted link to the broker (TLS):** off by default, so the node talks plain MQTT as before. A switch and a box for the certificate of the installation's own authority (PEM, at most 2 KB) in the Broker page make it connect with `mqtts://`, trust that authority only and check that the broker's certificate was made for the address it reached; anything that is not one PEM certificate is refused. Covered by host tests; the handshake has not been run on a board yet.
@@ -171,7 +171,7 @@ Captured on a test bench with made-up sample data and no real installation behin
 | Voice audio to an unexpected place | Off by default (`voice.enabled` false); the audio goes only to the service whose address is in the settings (the address is validated and changing the host erases the token); the panel carries out no command by itself and there is no wake word: it is push to talk |
 | A siren that nobody hears | One priority queue (siren, alarm, voice, confirmation, notice); the siren repeats while critical alarms are unconfirmed (`audio.siren_repeat_s` 30, 10 to 600, 0 = no repeats; `audio.siren_max_repeats` 10) and the critical volume never goes under `audio.critical_min_volume` (40 %) |
 
-The firmware has been built once and has never run on a board: the screen, the touch, the sound and the link to the server are written from the maker's documents, waiting for the first power-up. Read [SECURITY.md](SECURITY.md) to report a vulnerability.
+The firmware boots on a real board; the screen, the touch, the sound and the link to the server are written from the maker's documents and have not been confirmed there yet. Read [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## 🔌 Interfaces
 
@@ -290,10 +290,10 @@ ARMOR-NODE-HMI/
 
 **Known limits today**
 
-* The firmware has been built once (ESP-IDF 5.5.5), but the build is not checked by the continuous integration and it has never run on a board.
+* The firmware boots on a real board, but its build is not checked by the continuous integration.
 * The exchange with the server and with the speech service ARMOR-VOICE-AI is tested against stand-ins; it is push to talk, plus an optional wake word (off by default) that has only run against stand-ins, and the number of the spoken challenge is shown on the screen.
-* The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and wait for their first power-up.
-* The firmware has not run on the board: nothing has run on real equipment yet.
+* The web page runs against a stand-in in a real browser; the screen, the touch and the sound are written from the maker's documents and are not confirmed on the board.
+* The firmware boots on a real board; nothing else has been confirmed on real equipment.
 * The set-up code, the login limit, the Bluetooth PIN, the duress handling and the signed updates are tested on the host; there has been no independent review.
 * The hash and signature checks pass on the host; an update over the air has never been run on a board.
 * The messages are validated against the shared schemas of ARMOR-COMMON; the link to the server and to the speech service has not been tried from a board.
@@ -316,7 +316,7 @@ README and texts exist in English, Spanish, French, Italian, German, Chinese, Ja
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Electrical node: meters, the message of the network's readings and the rules for switching
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Alarm node and panel: zones, arming, delays, siren and PIN, with the server or without it
 * **ARMOR-NODE-HMI** (this repository) - Touch panel: the state of the system on a wall screen, arming and acknowledging, and the home of the voice assistant
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board; updates over the network not tried there)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - The local network: its devices, the internet and what changes
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Central coordinator: telemetry, alarms, devices, solar readings and cameras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Web console: cameras, radar, alarms, solar energy and the 2D/3D site designer

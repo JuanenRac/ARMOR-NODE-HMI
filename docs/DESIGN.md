@@ -23,7 +23,7 @@ Disarming asks for a PIN on the screen. It is the PIN of the panel's own account
 | The pins of the board (`core/board_s3.hpp`) | the computer | `tests/test_board.cpp` and a `static_assert`: no two functions share a GPIO and none is a pin the chip keeps |
 | The words of the screen (`core/screen_text.hpp`) | the computer | `tests/test_board.cpp`: every row in eight languages; `tests/check_font_glyphs.py`: every character the screen can draw has its glyph in the font of its language |
 | The web page (`panel/`) | a real browser | `node tools/panel_browser_test.mjs` against `tools/panel_mock.mjs`: every page in eight languages |
-| The firmware (`main/`) | **nowhere yet** | it has built with ESP-IDF 5.5.5 (`tools/build_node.sh generic`, or `idf.py` on the machine; the continuous integration does not build it) and has never been run on a board |
+| The firmware (`main/`) | **boots on a real board** | it has built with ESP-IDF 5.5.5 (`tools/build_node.sh generic`, or `idf.py` on the machine; the continuous integration does not build it); the screen, the touch, the sound and the voice are not confirmed |
 
 ## The link to the server
 

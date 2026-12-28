@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Docs: the firmware and design pages say that the firmware boots on a real board.
+- **What has been proven on real hardware:** the manifest says bench evidence: the firmware boots on a real board; screen, touch, sound and server link are not confirmed.
+
+### Changed
+
 - **The pictures of the web panel and of the screen are taken again:** they showed an earlier version; they are the real panel over made-up data and the screen simulator in eight languages.
 
 ## [0.6.3] - More host checks of the screen, PIN key and task heartbeat
