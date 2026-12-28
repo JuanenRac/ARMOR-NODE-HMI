@@ -35,7 +35,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui ne dépend pas de la carte est réel et testé sur un ordinateur (les réglages, ce que le panneau sait du serveur et quand cela est périmé, l'alarme de contrainte qui n'est jamais affichée, la conversation vocale et la longue réponse du service vocal, les broches de la carte, les textes de l'écran en huit langues et les glyphes de ses polices, les contrôles de version et de signature : 102,399 vérifications en 63 programmes de test), de même que la page web (exécutée contre un substitut dans un vrai navigateur). **Le firmware a été compilé une fois (ESP-IDF 5.5.5, non vérifié par l'intégration continue) et n'a jamais tourné sur une carte :** l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant pour cette famille de cartes et attendent leur première mise sous tension. Le service vocal (ARMOR-VOICE-AI) répond aux requêtes de ce panneau ; il n'y a pas de mot d'activation : c'est appuyer pour parler.
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui ne dépend pas de la carte est réel et testé sur un ordinateur (les réglages, ce que le panneau sait du serveur et quand cela est périmé, l'alarme de contrainte qui n'est jamais affichée, la conversation vocale et la longue réponse du service vocal, les broches de la carte, les textes de l'écran en huit langues et les glyphes de ses polices, les contrôles de version et de signature : 102,399 vérifications en 63 programmes de test), de même que la page web (exécutée contre un substitut dans un vrai navigateur). **Le firmware démarre sur une vraie carte.** L'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant pour cette famille de cartes et n'y sont pas confirmés. Le service vocal (ARMOR-VOICE-AI) répond aux requêtes de ce panneau ; il n'y a pas de mot d'activation : c'est appuyer pour parler.
 
 ---
 
@@ -50,7 +50,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 63 programmes hôte et 9 contrôles Python (`ctest`) |
 | Carte | Guition JC1060P470C (1024x600, GT911) |
 | Fonctionne sur | Une Guition JC1060P470C ; tests sur hôte sur n'importe quel ordinateur |
-| Sur matériel réel | Aucun pour l'instant : le firmware se compile (ESP-IDF 5.5.5, non vérifié par la CI) mais n'a pas tourné sur la carte |
+| Sur matériel réel | Le firmware démarre sur une vraie carte ; écran, tactile, son et liaison serveur non confirmés |
 | Licence | GPL-3.0-or-later |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Dépannage](#-dépannage) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
@@ -63,11 +63,11 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
-| Logiciel | 🟠 | Le firmware compile pour l'ESP32-P4 dans GitHub Actions et n'a jamais tourné sur une carte. |
+| Logiciel | 🟠 | Le firmware compile pour l'ESP32-P4 dans GitHub Actions et démarre sur une vraie carte. |
 | Tests | 🟢 | 63 programmes d'hôte réussissent (`ctest`) : les réglages, ce que le panneau sait du serveur et quand c'est périmé, l'alarme sous contrainte qui n'est jamais affichée, l'échange vocal, les broches, les textes de l'écran en huit langues et les glyphes de ses polices. |
 | Protocoles et données | 🟡 | L'échange avec le serveur et avec le service vocal ARMOR-VOICE-AI est testé contre des simulations ; c'est du push-to-talk, plus un mot d'activation facultatif (désactivé par défaut) testé seulement contre des simulations, et le nombre du défi vocal s'affiche à l'écran. |
-| Interface | 🟠 | La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et attendent leur première mise sous tension. |
-| Matériel | 🔴 | Le firmware n'a pas tourné sur la carte : rien n'a encore tourné sur de vrais équipements. |
+| Interface | 🟠 | La page web tourne contre un substitut dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et ne sont pas confirmés sur la carte. |
+| Matériel | 🟠 | Le firmware démarre sur une vraie carte ; rien d'autre n'a été confirmé sur du matériel réel. |
 | Sécurité | 🟠 | Le code de configuration, la limite de connexions, le PIN Bluetooth, la gestion de la contrainte et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante. |
 | Mises à jour | 🟠 | Les contrôles de hash et de signature réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte. |
 | Intégration | 🟠 | Les messages sont validés par rapport aux schémas partagés d'ARMOR-COMMON ; la liaison avec le serveur et avec le service vocal n'a pas été essayée depuis une carte. Son client MQTT est joué contre un vrai Mosquitto dans les tests. |
@@ -83,7 +83,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 * **La carte :** Guition JC1060P470C (ESP32-P4 avec un ESP32-C6 pour le Wi-Fi, 16 Mo de flash, 32 Mo de PSRAM, écran MIPI-DSI de 7 pouces 1024x600 avec tactile GT911, Ethernet, un micro, un haut-parleur). D'abord le câble, le Wi-Fi comme autre accès. Sur cette carte il n'y a ni configuration par Bluetooth ni lecture de batterie, quoi qu'en disent d'autres sections. Non vérifiée sur une carte ([la carte](docs/HARDWARE.md)).
 * **Mises à jour par radio signées :** le nœud n'installe depuis GitHub qu'une image dont le SHA-256 correspond et qui porte une signature Ed25519 valide du responsable (la clé publique est dans le firmware, la privée ne quitte jamais le responsable) ; un fichier envoyé à la main par un administrateur dans le panneau reste accepté. Les pages et messages du panneau sont en huit langues.
 * **Appairage Bluetooth avec un PIN :** le PIN à six chiffres est dérivé du code de configuration, imprimé sur la console USB et montré à un administrateur dans le panneau ; le téléphone doit le saisir avant de pouvoir écrire les réglages du nœud.
-* **Pas encore :** une première compilation et mise sous tension du firmware, le mot d'activation sur la carte avec un modèle entraîné, le service vocal sur le Jetson et une vue des caméras à l'écran.
+* **Pas encore :** le mot d'activation sur la carte avec un modèle entraîné, le service vocal sur le Jetson et une vue des caméras à l'écran.
 * **Seule la maison peut utiliser le panneau :** le panneau répond par défaut au réseau privé (ou aux réseaux que son propriétaire indique, comme un VPN), refuse une liste qui exclurait celui qui l'enregistre, compte les mauvais mots de passe par personne et par adresse, et fonctionne derrière le proxy du serveur pour être atteint depuis l'extérieur sans publier le nœud.
 * **Il dit ce qui se passe :** l'écran connaît le texte, en huit langues, de chaque code d'alarme que lève le serveur (réseau, solaire, électrique, zones d'alarme...) et il indique au serveur qu'il est un panneau mural ; il est donc listé comme tel et ne compte pas comme un radar.
 * **Liaison chiffrée facultative avec le broker (TLS) :** désactivée par défaut, le nœud parle donc MQTT non chiffré comme avant. Un interrupteur et une zone pour le certificat de l'autorité propre à l'installation (PEM, 2 Ko au plus) dans la page Broker lui font se connecter en `mqtts://`, ne faire confiance qu'à cette autorité et vérifier que le certificat du broker a été établi pour l'adresse atteinte ; ce qui n'est pas un seul certificat PEM est refusé. Couvert par des tests sur ordinateur ; la poignée de main n'a pas encore été exécutée sur une carte.
@@ -171,7 +171,7 @@ Capturées sur un banc d'essai avec des données d'exemple fictives et sans inst
 | Audio vocal vers un endroit inattendu | Désactivée par défaut (`voice.enabled` faux) ; l'audio ne va qu'au service dont l'adresse est dans les réglages (l'adresse est validée et changer d'hôte efface le jeton) ; le panneau n'exécute aucun ordre de lui-même et il n'y a pas de mot d'activation : c'est appuyer pour parler |
 | Une sirène que personne n'entend | Une seule file de priorité (sirène, alarme, voix, confirmation, avis) ; la sirène se répète tant que des alarmes critiques ne sont pas acquittées (`audio.siren_repeat_s` 30, de 10 à 600, 0 = pas de répétition ; `audio.siren_max_repeats` 10) et le volume critique ne descend jamais sous `audio.critical_min_volume` (40 %) |
 
-Le firmware a été compilé une fois et n'a jamais tourné sur une carte : l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant, en attendant la première mise sous tension. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
+Le firmware démarre sur une carte réelle ; l'écran, le tactile, le son et la liaison avec le serveur sont écrits d'après les documents du fabricant et n'y sont pas encore confirmés. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
 
 ## 🔌 Interfaces
 
@@ -290,10 +290,10 @@ ARMOR-NODE-HMI/
 
 **Limites connues aujourd'hui**
 
-* Le firmware a été compilé une fois (ESP-IDF 5.5.5), mais la compilation n'est pas contrôlée par l'intégration continue et il n'a jamais tourné sur une carte.
+* Le firmware démarre sur une vraie carte, mais l'intégration continue ne vérifie pas sa compilation.
 * L'échange avec le serveur et avec le service vocal ARMOR-VOICE-AI est testé contre des simulations ; c'est du push-to-talk, plus un mot d'activation facultatif (désactivé par défaut) testé seulement contre des simulations, et le nombre du défi vocal s'affiche à l'écran.
-* La page web a tourné contre une simulation dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et attendent leur première mise sous tension.
-* Le firmware n'a pas tourné sur la carte : rien n'a encore tourné sur de vrais équipements.
+* La page web tourne contre un substitut dans un vrai navigateur ; l'écran, le tactile et le son sont écrits d'après les documents du fabricant et ne sont pas confirmés sur la carte.
+* Le firmware démarre sur une vraie carte ; rien d'autre n'a été confirmé sur du matériel réel.
 * Le code de configuration, la limite de connexions, le PIN Bluetooth, la gestion de la contrainte et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante.
 * Les contrôles de hash et de signature réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte.
 * Les messages sont validés par rapport aux schémas partagés d'ARMOR-COMMON ; la liaison avec le serveur et avec le service vocal n'a pas été essayée depuis une carte.
@@ -316,7 +316,7 @@ Le README et les textes existent en anglais, espagnol, français, italien, allem
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nœud électrique : compteurs, le message des mesures du réseau et les règles de commutation
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nœud et centrale d'alarme : zones, armement, temporisations, sirène et PIN, avec ou sans le serveur
 * **ARMOR-NODE-HMI** (ce dépôt) - Panneau tactile : l'état du système sur un écran mural, armer et acquitter, et la maison de l'assistant vocal
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte ; la mise à jour par le réseau n'y a pas été essayée)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - Le réseau local : ses appareils, internet et ce qui change
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinateur central : télémétrie, alarmes, appareils, relevés solaires et caméras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Console web : caméras, radar, alarmes, énergie solaire et concepteur de site 2D/3D
