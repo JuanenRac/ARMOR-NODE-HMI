@@ -168,6 +168,8 @@ if(Python3_FOUND)
   # the routes every node of the family serves, the routes the panel calls, and the stand-in node the panel is tried against
   add_test(NAME routes COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_routes.py)
   add_test(NAME font_glyphs COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_font_glyphs.py)
+  # the serial update tool writes the application where the partition table puts it
+  add_test(NAME flash_screen COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_flash_screen.py)
   # LVGL 9 memory: the pool moved to the C allocator, no symbol of LVGL 8, LVGL 9 locked
   add_test(NAME lvgl_config COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_lvgl_config.py)
   # the requests of the panel read the few settings they need under the lock and never copy the whole settings on the small stack of the web task
