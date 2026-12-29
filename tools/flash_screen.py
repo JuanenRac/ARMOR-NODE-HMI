@@ -4,7 +4,8 @@
     python tools/flash_screen.py --port COM4 [--ref BRANCH_OR_RUN] [--complete]
 
 By default it takes the artifact of the last green firmware-check run of `main` (or of the branch or run number of --ref), reads the revision of the chip (v1.x is rev1,
-v3.x is rev3), and writes only the application image at 0x20000: the settings of the screen stay. --complete writes the complete image at 0x0 and ERASES the settings
+v3.x is rev3), and writes only the application image to the first application slot of
+partitions.csv (after checking that the board has that layout): the settings of the screen stay. --complete writes the complete image at 0x0 and ERASES the settings
 (the first flash of a board, or a change from another firmware).
 Nothing is built here. Needs `gh` (signed in) and esptool 5 (`python -m esptool`). The downloaded files are removed at the end.
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -21,6 +23,33 @@ from pathlib import Path
 
 REPOSITORY = "JuanenRac/ARMOR-NODE-HMI"
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
+TABLE_ADDRESS = 0x10000   # CONFIG_PARTITION_TABLE_OFFSET
+PARTITIONS = Path(__file__).resolve().parent.parent / "partitions.csv"
+
+
+def partitions(path: Path) -> dict[str, tuple[int, int]]:
+    """name -> (offset, size) of the partition table of the firmware."""
+    table = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        fields = [f.strip() for f in line.split("#")[0].split(",")]
+        if len(fields) >= 5 and fields[0]:
+            table[fields[0]] = (int(fields[3], 0), int(fields[4], 0))
+    return table
+
+
+def parse_table(raw: bytes) -> dict[str, tuple[int, int]]:
+    """The same from the binary table read from a board."""
+    table = {}
+    for at in range(0, len(raw) - 31, 32):
+        magic, _kind, _subtype, offset, size, label, _flags = struct.unpack("<HBBII16sI", raw[at:at + 32])
+        if magic != 0x50AA:
+            break
+        table[label.split(b"\0")[0].decode("ascii", "replace")] = (offset, size)
+    return table
+
+
+def same_layout(board: dict[str, tuple[int, int]], wanted: dict[str, tuple[int, int]]) -> bool:
+    return all(board.get(name) == wanted[name] for name in ("ota_0", "otadata"))
 
 
 def run(command: list[str], check: bool = True) -> str:
@@ -72,7 +101,16 @@ def main() -> int:
         files = sorted(work.glob("*" + suffix))
         if not files:
             raise SystemExit("the artifact has no *" + suffix + " file")
-        address = "0x0" if arguments.complete else "0x20000"
+        address, table = "0x0", partitions(PARTITIONS)
+        esptool = [sys.executable, "-m", "esptool", "--chip", "esp32p4", "-p", arguments.port]
+        if not arguments.complete:
+            dump = work / "table.bin"
+            run(esptool + ["read-flash", hex(TABLE_ADDRESS), "0xC00", str(dump)])
+            if not same_layout(parse_table(dump.read_bytes()), table):
+                raise SystemExit("the partition table of the board is not the one of this firmware: use --complete (it erases the settings)")
+            address = hex(table["ota_0"][0])
+            # after an update over the network the board may start from the other slot: without this record it starts from the first one
+            run(esptool + ["erase-region", hex(table["otadata"][0]), hex(table["otadata"][1])])
         print(f"writing {files[0].name} at {address}" + (" (the settings are ERASED)" if arguments.complete else " (the settings stay)"))
         print(run([sys.executable, "-m", "esptool", "--chip", "esp32p4", "-p", arguments.port, "-b", "460800", "--after", "hard-reset", "write-flash", address, str(files[0])])[-400:])
     finally:

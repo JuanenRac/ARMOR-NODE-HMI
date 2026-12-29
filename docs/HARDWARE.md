@@ -30,7 +30,7 @@ The pins are in `components/p4_board/include/board_p4_jc1060.h`, and a test chec
 
     python -m esptool --chip esp32p4 -p COMx write_flash 0x0 dist/generic-jc1060-rev3.bin
 
-The merged image erases the settings. To update a panel that is already set up, write only the application at address 0x20000 (the file
+The merged image erases the settings. To update a panel that is already set up, erase the slot record (`erase-region 0x31000 0x2000`) and write only the application at address 0x80000, the first application slot of `partitions.csv` (the file
 `build/generic-jc1060-rev3/armor_hmi.bin`) or use the update page of the panel.
 
 ## To check on the first power-up
