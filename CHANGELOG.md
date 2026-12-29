@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The setup code and the PIN shown as an example in `docs/SETUP_CODE.md` are made-up values.
 - **Sample data:** the tests and examples use invented names and addresses.
 - Docs: the firmware and design pages say that the firmware boots on a real board.
 - **What has been proven on real hardware:** the manifest says bench evidence: the firmware boots on a real board; screen, touch, sound and server link are not confirmed.
