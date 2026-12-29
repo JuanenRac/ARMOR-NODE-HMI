@@ -489,6 +489,7 @@ esp_err_t put_config(httpd_req_t* r) {
       store::with_settings([&on](const config::Settings& s) {
         on.web_mode = config::to_text(s.web);
         on.admin_sources = s.admin_sources;
+        on.brokers = sensitive::broker_list(s.mqtt);
       });
       if (sensitive::loosens(document, on) && !sensitive_gate(r, who)) return ESP_OK;
       const json::Value* web = document.get("web");
