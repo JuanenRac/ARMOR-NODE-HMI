@@ -486,6 +486,12 @@ esp_err_t put_config(httpd_req_t* r) {
       // Switching a protection off (or replacing the key of the orders) needs the same lock as what it protects.
       sensitive::Protections on;
       store::with_settings([&on](const config::Settings& s) { on = {s.sensitive_lock, s.ota_require_sig, s.control_require_sig, false}; });
+      store::with_settings([&on](const config::Settings& s) {
+        on.ota_check_board = s.ota_check_board;
+        on.ota_require_board_mark = s.ota_require_board_mark;
+        on.web_mode = config::to_text(s.web);
+        on.admin_sources = s.admin_sources;
+      });
       if (sensitive::loosens(document, on) && !sensitive_gate(r, who)) return ESP_OK;
       const json::Value* web = document.get("web");
       if (web != nullptr && web->is_object() && web->get("admin_sources") != nullptr) {
