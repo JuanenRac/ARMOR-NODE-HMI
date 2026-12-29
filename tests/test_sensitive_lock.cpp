@@ -51,10 +51,30 @@ static void test_switching_a_protection_off_needs_the_lock() {
   CHECK(!loosens("[]", all));
 }
 
+static void test_every_other_way_of_loosening_needs_the_lock() {
+  sensitive::Protections on{true, true, true, true};
+  on.ota_check_board = true;
+  on.ota_require_board_mark = true;
+  on.web_mode = "https";
+  CHECK(loosens(R"({"security":{"command_key_clear":true}})", on));                  // no key, no signature asked for
+  CHECK(loosens(R"({"battery":{"command_key_clear":true}})", on));
+  CHECK(loosens(R"({"server":{"command_key_clear":true}})", on));
+  CHECK(!loosens(R"({"security":{"command_key_clear":false}})", on));
+  CHECK(loosens(R"({"security":{"ota_check_board":false}})", on));
+  CHECK(loosens(R"({"security":{"ota_require_board_mark":false}})", on));
+  CHECK(loosens(R"({"web":{"mode":"both"}})", on));
+  CHECK(!loosens(R"({"web":{"mode":"https","admin_sources":""}})", on));             // a save that repeats what there is
+  CHECK(loosens(R"({"web":{"admin_sources":"0.0.0.0/0"}})", on));
+  on.web_mode = "both";
+  CHECK(loosens(R"({"web":{"mode":"http"}})", on));
+  CHECK(!loosens(R"({"web":{"mode":"https"}})", on));
+}
+
 int main() {
   test_the_lock();
   test_the_header();
   test_switching_a_protection_off_needs_the_lock();
+  test_every_other_way_of_loosening_needs_the_lock();
   if (g_failures != 0) { std::printf("%d failure(s)\n", g_failures); return 1; }
   std::printf("sensitive lock: all passed\n");
   return 0;

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+
+- Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections.
+
 ### Changed
 
 - **Sample data:** the tests and examples use invented names and addresses.
@@ -13,6 +18,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The pictures of the web panel and of the screen are taken again:** they showed an earlier version; they are the real panel over made-up data and the screen simulator in eight languages.
+
 
 ## [0.6.3] - More host checks of the screen, PIN key and task heartbeat
 ### Added
