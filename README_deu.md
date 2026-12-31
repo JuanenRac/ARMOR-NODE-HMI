@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Reifegrad | Funktionsfähig |
 | Rolle | Wand-Touchpanel für ARMOR-SERVER (Familie: Clients, übergeordnet: ARMOR-SERVER) |
 | Technik | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Tests | 63 Host-Programmen und 9 Python-Prüfungen (`ctest`) |
+| Tests | 63 Host-Programmen und 10 Python-Prüfungen (`ctest`) |
 | Platine | Guition JC1060P470C (1024x600, GT911) |
 | Läuft auf | Ein Guition JC1060P470C; Host-Tests auf jedem Computer |
 | Auf echter Hardware | Die Firmware startet auf einer echten Platine; Bildschirm, Touch, Ton und Serververbindung nicht bestätigt |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 Host-Testprogramme und 9 Python-Prüfungen laufen unter `ctest`, mit `-Werror` gebaut.
+63 Host-Testprogramme und 10 Python-Prüfungen laufen unter `ctest`, mit `-Werror` gebaut.
 
 Python-Prüfungen: die Panel-Texte in acht Sprachen, die Tasks, die Speicherpfade, die Bluetooth-Sitzung unter ihrer Sperre und die vom Panel aufgerufenen Routen (und in manchen Knoten die HTTP-Codes oder die Glyphen der Schriften)
 

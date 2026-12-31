@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Madurez | Funcional |
 | Función | Panel táctil de pared para ARMOR-SERVER (familia: Clients, padre: ARMOR-SERVER) |
 | Tecnología | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Pruebas | 63 programas de host y 9 de Python (`ctest`) |
+| Pruebas | 63 programas de host y 10 de Python (`ctest`) |
 | Placa | Guition JC1060P470C (1024x600, GT911) |
 | Funciona en | Una Guition JC1060P470C; pruebas de host en cualquier ordenador |
 | En hardware real | El firmware arranca en una placa real; pantalla, táctil, sonido y enlace con el servidor sin confirmar |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 programas de prueba de host y 9 comprobaciones en Python se ejecutan con `ctest`, compilados con `-Werror`.
+63 programas de prueba de host y 10 comprobaciones en Python se ejecutan con `ctest`, compilados con `-Werror`.
 
 Comprobaciones Python: los textos del panel en ocho idiomas, las tareas, las rutas de guardado, la sesión Bluetooth bajo su bloqueo y las rutas que llama el panel (y, en algunos nodos, los códigos HTTP o los glifos de las fuentes)
 

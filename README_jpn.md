@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 機能する |
 | 役割 | ARMOR-SERVER 用の壁掛けタッチパネル（ファミリー：Clients、親：ARMOR-SERVER） |
 | 技術 | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| テスト | ホスト用プログラム 63 本と Python 検査 9 個（`ctest`） |
+| テスト | ホスト用プログラム 63 本と Python 検査 10 個（`ctest`） |
 | 基板 | Guition JC1060P470C (1024x600, GT911) |
 | 動作環境 | Guition JC1060P470C、ホストテストは任意のコンピューター |
 | 実機での確認 | ファームウェアは実際の基板で起動。画面、タッチ、音、サーバー接続は未確認 |
