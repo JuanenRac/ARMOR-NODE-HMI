@@ -4,12 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.4] - Serial update keeps the settings and protected security changes
+
 ### Fixed
 
 - The serial update tool and the hardware guide wrote the application over the stored settings; the address is now read from the partition table, the board is checked first and the slot record is cleared.
-
 - Changing the address or the port of the MQTT broker (or adding a backup broker) now needs HTTPS and the password again, so that a stolen session cannot hand the node to another broker; setting the first broker of a new node does not.
-
 - Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections.
 
 ### Changed
@@ -18,11 +18,7 @@ All notable changes to this project are documented here.
 - **Sample data:** the tests and examples use invented names and addresses.
 - Docs: the firmware and design pages say that the firmware boots on a real board.
 - **What has been proven on real hardware:** the manifest says bench evidence: the firmware boots on a real board; screen, touch, sound and server link are not confirmed.
-
-### Changed
-
 - **The pictures of the web panel and of the screen are taken again:** they showed an earlier version; they are the real panel over made-up data and the screen simulator in eight languages.
-
 
 ## [0.6.3] - More host checks of the screen, PIN key and task heartbeat
 ### Added
