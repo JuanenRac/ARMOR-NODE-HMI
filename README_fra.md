@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturité | Fonctionnel |
 | Rôle | Panneau tactile mural pour ARMOR-SERVER (famille : Clients, parent : ARMOR-SERVER) |
 | Technologie | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Tests | 63 programmes hôte et 9 contrôles Python (`ctest`) |
+| Tests | 63 programmes hôte et 10 contrôles Python (`ctest`) |
 | Carte | Guition JC1060P470C (1024x600, GT911) |
 | Fonctionne sur | Une Guition JC1060P470C ; tests sur hôte sur n'importe quel ordinateur |
 | Sur matériel réel | Le firmware démarre sur une vraie carte ; écran, tactile, son et liaison serveur non confirmés |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 programmes de test sur hôte et 9 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
+63 programmes de test sur hôte et 10 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
 
 Contrôles Python : les textes du panneau en huit langues, les tâches, les chemins de sauvegarde, la session Bluetooth sous son verrou et les routes appelées par le panneau (et, dans certains nœuds, les codes HTTP ou les glyphes des polices)
 

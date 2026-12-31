@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 可用 |
 | 角色 | ARMOR-SERVER 的壁挂触摸面板（家族：Clients，上级：ARMOR-SERVER） |
 | 技术栈 | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| 测试 | 63 个主机程序和 9 项 Python 检查（`ctest`） |
+| 测试 | 63 个主机程序和 10 项 Python 检查（`ctest`） |
 | 电路板 | Guition JC1060P470C (1024x600, GT911) |
 | 运行位置 | Guition JC1060P470C；主机测试可在任何计算机上运行 |
 | 真实硬件 | 固件可在真实电路板上启动；屏幕、触摸、声音和服务器连接未确认 |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-`ctest` 运行 63 个主机测试程序和 9 个 Python 检查；主机程序使用 `-Werror` 构建。
+`ctest` 运行 63 个主机测试程序和 10 个 Python 检查；主机程序使用 `-Werror` 构建。
 
 Python 检查：八种语言的面板文字、任务、保存路径、受锁保护的蓝牙会话以及面板调用的路由（部分节点还包括 HTTP 状态码或字体字形）
 

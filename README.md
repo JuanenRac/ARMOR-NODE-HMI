@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturity | Functional |
 | Role | Wall touch panel for ARMOR-SERVER (family: Clients, parent: ARMOR-SERVER) |
 | Stack | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Tests | 63 host programs and 9 Python checks (`ctest`) |
+| Tests | 63 host programs and 10 Python checks (`ctest`) |
 | Board | Guition JC1060P470C (1024x600, GT911) |
 | Runs on | A Guition JC1060P470C; host tests on any computer |
 | On real hardware | The firmware boots on a real board; screen, touch, sound and server link not confirmed |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 host test programs and 9 Python checks run under `ctest`, built with `-Werror`.
+63 host test programs and 10 Python checks run under `ctest`, built with `-Werror`.
 
 Python checks: the panel texts in eight languages, the tasks, the save paths, the Bluetooth session under its lock and the routes the panel calls (and, in some nodes, the HTTP codes or the glyphs of the fonts)
 

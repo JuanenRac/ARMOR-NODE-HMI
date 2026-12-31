@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturità | Funzionale |
 | Ruolo | Pannello touch a parete per ARMOR-SERVER (famiglia: Clients, padre: ARMOR-SERVER) |
 | Tecnologia | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Test | 63 programmi host e 9 verifiche Python (`ctest`) |
+| Test | 63 programmi host e 10 verifiche Python (`ctest`) |
 | Scheda | Guition JC1060P470C (1024x600, GT911) |
 | Gira su | Una Guition JC1060P470C; test su host su qualsiasi computer |
 | Su hardware reale | Il firmware si avvia su una scheda reale; schermo, touch, audio e collegamento al server non confermati |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 programmi di test su host e 9 verifiche Python girano con `ctest`, compilati con `-Werror`.
+63 programmi di test su host e 10 verifiche Python girano con `ctest`, compilati con `-Werror`.
 
 Verifiche Python: i testi del pannello in otto lingue, i task, i percorsi di salvataggio, la sessione Bluetooth sotto il suo lock e i percorsi chiamati dal pannello (e, in alcuni nodi, i codici HTTP o i glifi dei caratteri)
 

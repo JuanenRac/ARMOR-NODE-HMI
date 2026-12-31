@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturidade | Funcional |
 | Função | Painel tátil de parede para o ARMOR-SERVER (família: Clients, pai: ARMOR-SERVER) |
 | Tecnologia | C++17, ESP-IDF 5.5.5, LVGL, ESP32-P4 |
-| Testes | 63 programas de anfitrião e 9 em Python (`ctest`) |
+| Testes | 63 programas de anfitrião e 10 em Python (`ctest`) |
 | Placa | Guition JC1060P470C (1024x600, GT911) |
 | Funciona em | Uma Guition JC1060P470C; testes de anfitrião em qualquer computador |
 | Em hardware real | O firmware arranca numa placa real; ecrã, toque, som e ligação ao servidor por confirmar |
@@ -223,7 +223,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-63 programas de teste de anfitrião e 9 verificações Python correm com `ctest`, compiladas com `-Werror`.
+63 programas de teste de anfitrião e 10 verificações Python correm com `ctest`, compiladas com `-Werror`.
 
 Verificações Python: os textos do painel em oito línguas, as tarefas, os caminhos de gravação, a sessão Bluetooth sob o seu bloqueio e as rotas que o painel chama (e, em alguns nós, os códigos HTTP ou os glifos dos tipos de letra)
 
