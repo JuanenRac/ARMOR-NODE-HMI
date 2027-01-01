@@ -1,5 +1,5 @@
 {
-  "base": "d1c474582dabbd01",
+  "base": "9575e9ed792cf183",
   "files": {
     "components/p4_board/CMakeLists.txt": "73d0f5dbdb5724f7",
     "components/p4_board/Kconfig": "4c35e2f8a56eb2cd",
@@ -18,7 +18,7 @@
     "core/boot_report.hpp": "53756a8c39263974",
     "core/broker_failover.hpp": "df915800431f9b8c",
     "core/broker_uri.hpp": "eff380f1909a9822",
-    "core/command_sig.hpp": "c65d654ab719f4c4",
+    "core/command_sig.hpp": "5a14e4cc0c5905c9",
     "core/config_snapshot.hpp": "0c41bf6371b2edd4",
     "core/control_gate.hpp": "a5d8c901fd2d7531",
     "core/diag_package.hpp": "d9f74df235313d41",
@@ -39,7 +39,7 @@
     "core/node_health.hpp": "d7d1f9844f6937e6",
     "core/node_id.hpp": "6aa92ce5c18cd142",
     "core/release_assets.hpp": "2efd6f6972e8207d",
-    "core/secret_seal.hpp": "aa58ab8d622aa159",
+    "core/secret_seal.hpp": "832d7b4eb0400d6a",
     "core/semver.hpp": "1b8c9fd98e5d147b",
     "core/sensitive_lock.hpp": "ae239343ad8f6de4",
     "core/slot_trust.hpp": "24e67e84c4a3ada7",
@@ -102,7 +102,7 @@
     "tests/test_log_line.cpp": "4e8277c5235dff10",
     "tests/test_mqtt_tls.cpp": "b3d0afa7e0f8dde5",
     "tests/test_release.cpp": "edf0633549884081",
-    "tests/test_shared.cpp": "d07403594945c91e",
+    "tests/test_shared.cpp": "3f70c0861eb10bd0",
     "tests/test_shared_more.cpp": "5feb57a603208d03",
     "tests/test_store_check.cpp": "c871496a9b03b070",
     "tests/test_update_confirm.cpp": "f4547d4b522fe8ff",
