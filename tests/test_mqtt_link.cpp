@@ -76,6 +76,7 @@ int main() {
   dbl::emit_data(0, control, "piece", 5, 20);       // a fragment: never acted on
   dbl::emit_data(0, control, "piece", 0, 20);       // the beginning of a longer message
   dbl::emit_data(0, "armor/other/x", "nobody listens");
+  dbl::emit_data(0, control, "restart", 0, -1, true);   // an order the broker kept: never carried out
   CHECK(g_control.size() == 1 && g_all.size() == 1);
 
   // what the node says goes through the queue, in order, and reaches the client with its quality of service

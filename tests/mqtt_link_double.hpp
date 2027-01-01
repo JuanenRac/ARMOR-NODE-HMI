@@ -38,7 +38,7 @@ ClientView client(std::size_t index);
 void emit_connected(std::size_t index);
 void emit_disconnected(std::size_t index);
 void emit_error(std::size_t index);
-void emit_data(std::size_t index, const std::string& topic, const std::string& payload, int offset = 0, int total = -1);
+void emit_data(std::size_t index, const std::string& topic, const std::string& payload, int offset = 0, int total = -1, bool retained = false);
 
 // The network: false keeps the link task waiting for an address.
 void set_has_ip(bool has_ip);
