@@ -22,7 +22,7 @@ struct Row {
 };
 
 // clang-format off
-constexpr std::array<Row, 273> kRows{{
+constexpr std::array<Row, 276> kRows{{
     {"set_button", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"set_title", {"Settings", "Ajustes", "Einstellungen", "Réglages", "Impostazioni", "設定", "设置", "Definições"}},
     {"sec_network", {"Network", "Red", "Netzwerk", "Réseau", "Rete", "ネットワーク", "网络", "Rede"}},
@@ -176,7 +176,10 @@ constexpr std::array<Row, 273> kRows{{
     {"disarmed", {"DISARMED", "DESARMADO", "UNSCHARF", "DÉSARMÉ", "DISATTIVO", "解除中", "已撤防", "DESARMADO"}},
     {"arm", {"Arm", "Armar", "Scharf schalten", "Armer", "Attiva", "警戒する", "布防", "Armar"}},
     {"disarm", {"Disarm", "Desarmar", "Unscharf schalten", "Désarmer", "Disattiva", "解除する", "撤防", "Desarmar"}},
-    {"confirm_arm", {"Arm the system?", "¿Armar el sistema?", "System scharf schalten?", "Armer le système ?", "Attivare il sistema?", "システムを警戒しますか？", "要布防系统吗？", "Armar o sistema?"}},
+    {"confirm_arm", {"Arm the system (away)?", "¿Armar el sistema (fuera de casa)?", "System scharf schalten (abwesend)?", "Armer le système (absent) ?", "Attivare il sistema (fuori casa)?", "外出モードで警戒しますか？", "要离家布防吗？", "Armar o sistema (ausente)?"}},
+    {"confirm_arm_empty", {"No zones are assigned on the server: it would defend nothing. Arm anyway?", "No hay zonas asignadas en el servidor: no defendería nada. ¿Armar igualmente?", "Auf dem Server sind keine Zonen zugeordnet: nichts wäre geschützt. Trotzdem scharf schalten?", "Aucune zone n'est attribuée sur le serveur : rien ne serait protégé. Armer quand même ?", "Sul server non sono assegnate zone: non proteggerebbe nulla. Attivare comunque?", "サーバーにゾーンがないため、何も警戒できません。それでも警戒しますか？", "服务器上没有任何防区，布防后无法保护。仍要布防吗？", "Não há zonas atribuídas no servidor: não defenderia nada. Armar mesmo assim?"}},
+    {"upd_busy", {"An update is being installed", "Se está instalando una actualización", "Eine Aktualisierung wird installiert", "Une mise à jour est en cours d'installation", "È in corso un aggiornamento", "更新をインストール中です", "正在安装更新", "Está a ser instalada uma atualização"}},
+    {"action_no_zones", {"Not armed: no zones are assigned", "No armado: no hay zonas asignadas", "Nicht scharf: keine Zonen zugeordnet", "Non armé : aucune zone attribuée", "Non attivato: nessuna zona assegnata", "ゾーンがないため警戒していません", "未布防：没有防区", "Não armado: não há zonas atribuídas"}},
     {"confirm_disarm", {"Disarm the system?", "¿Desarmar el sistema?", "System unscharf schalten?", "Désarmer le système ?", "Disattivare il sistema?", "システムを解除しますか？", "要撤防系统吗？", "Desarmar o sistema?"}},
     {"pin_prompt", {"Type your PIN", "Escribe tu PIN", "PIN eingeben", "Saisissez votre code", "Digita il PIN", "PIN を入力", "请输入 PIN", "Escreva o seu PIN"}},
     {"pin_wrong", {"The PIN is not right", "El PIN no es correcto", "Die PIN ist falsch", "Le code n'est pas bon", "Il PIN non è corretto", "PIN が違います", "PIN 不正确", "O PIN não está certo"}},

@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- When the server refuses to arm because no zones are assigned, the screen says so and offers to arm anyway; the question before arming names the away mode.
+- The same refusal twice (a wrong PIN, for one) is shown both times.
+- An alarm sound cuts the voice assistant's recording or answer instead of waiting for it.
+- A request that reaches the time limit of listening is sent instead of being thrown away.
+- The screen no longer freezes when the update page is opened while an update is being installed.
+- An image of another program coming from the server or the card is refused before anything is written to the other slot.
+- A saved brightness, night, sleep or volume applies without a restart.
+- The web page says when the data it shows is old.
+- Restoring settings that move the server without bringing its password turns the link off and leaves a valid configuration.
+- The help of the button that downloads the settings now says that the passwords of the networks are in the file.
+
 ### Changed
 
 - The test counts and figures of the README match what runs now.

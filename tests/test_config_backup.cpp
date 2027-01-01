@@ -37,6 +37,7 @@ int main() {
   const std::string moving = "{\"format\":\"armor-hmi-settings\",\"version\":1,\"settings\":{\"server\":{\"port\":9999},\"web\":{\"edit\":true},\"security\":{\"ota_require_sig\":false},\"card\":{\"passwords\":true}}}";
   const backup::Loaded moved = backup::load(now, moving, "");
   CHECK(moved.error.empty() && moved.next.server.port == 9999 && moved.next.server.password.empty());
+  CHECK(!moved.next.server.enabled && config::validate(moved.next).empty());   // what is applied is a valid set of settings
   CHECK(!moved.next.web_edit && moved.next.ota_require_sig && !moved.next.card.passwords);
   CHECK(backup::load(now, "{}", "").error == "invalid");
   CHECK(backup::load(now, "nonsense", "").error == "invalid");

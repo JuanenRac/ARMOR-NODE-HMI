@@ -69,6 +69,13 @@ class Session {
     return Action::kNone;
   }
 
+  // The recording has ended, by the end of the speech or by the time limit of listening (which has already moved on to thinking): true when what was recorded must be sent. False when the
+  // conversation was cancelled meanwhile.
+  bool finish_listening(std::uint32_t now_ms) {
+    if (state_ == State::kListening) on_event(Event::kSpeechEnded, now_ms);
+    return state_ == State::kThinking;
+  }
+
   // True while the conversation is still in `wanted` after the time limits of that moment have been applied. A step that blocks the voice task (the microphone, the speaker) asks this
   // between its chunks, so that a touch, a limit of time or a switch-off ends it at once instead of when the step finishes by itself.
   bool still(State wanted, std::uint32_t now_ms) {

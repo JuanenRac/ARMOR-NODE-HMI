@@ -44,6 +44,8 @@ config::Settings& g_settings = *new config::Settings();   // in the heap, so in 
 hmi::LinkTracker g_tracker;
 std::string g_cookie;                                  // "name=value" of the session
 std::string g_action_error;
+std::uint32_t g_action_serial = 0;
+std::atomic<bool> g_pending_confirm{false};
 std::atomic<bool> g_action_pending{false};
 std::string g_pending_pin;                            // under g_lock: the PIN that goes with the pending order
 std::string g_pending_ack_pin;                        // under g_lock: the PIN that goes with the pending acknowledgement of the alarms (empty when the panel was set not to ask)
@@ -442,6 +444,7 @@ void do_pending_actions() {
       std::fill(g_pending_ack_pin.begin(), g_pending_ack_pin.end(), '\0');
       g_pending_ack_pin.clear();
       g_action_error = "remote";
+      ++g_action_serial;
     }
     g_action_pending = false;
     return;
@@ -453,6 +456,7 @@ void do_pending_actions() {
     json::Writer w;
     w.begin_object().field("mode", mode == static_cast<int>(hmi::Mode::kArmed) ? "armed" : "disarmed");
     if (mode == static_cast<int>(hmi::Mode::kDisarmed) && !pin.empty()) w.field("pin", pin);
+    if (mode == static_cast<int>(hmi::Mode::kArmed) && g_pending_confirm.load()) w.field("confirm_unassigned", true);
     w.end_object();
     std::string body = w.str();   // carries the PIN: overwritten below, with the PIN itself
     Answer answer = request(HTTP_METHOD_POST, "/api/v1/mode", body, true);
@@ -464,6 +468,7 @@ void do_pending_actions() {
     std::fill(pin.begin(), pin.end(), '\0');
     std::lock_guard<std::mutex> guard(g_lock);
     g_action_error = hmi::order_error(answer.status, answer.body);
+    ++g_action_serial;
     if (answer.status == 401) g_cookie.clear();
   }
   if (g_pending_acknowledge.exchange(false)) {
@@ -479,6 +484,7 @@ void do_pending_actions() {
     std::fill(pin.begin(), pin.end(), '\0');
     std::lock_guard<std::mutex> guard(g_lock);
     g_action_error = hmi::order_error(answer.status, answer.body);
+    ++g_action_serial;
     if (answer.status == 401) g_cookie.clear();
   }
   g_action_pending = false;
@@ -542,6 +548,7 @@ void expire_pending_orders(std::int64_t now) {
     std::fill(g_pending_ack_pin.begin(), g_pending_ack_pin.end(), '\0');
     g_pending_ack_pin.clear();
     g_action_error = "no_answer";
+    ++g_action_serial;
   }
   g_action_pending = false;
   ESP_LOGW(kTag, "an order of the person could not be sent in time and was dropped");
@@ -700,18 +707,20 @@ Snapshot snapshot() {
   snap.summary = g_tracker.summary();
   snap.action_pending = g_action_pending;
   snap.action_error = g_action_error;
+  snap.action_serial = g_action_serial;
   return snap;
 }
 
 bool view_changed(std::uint32_t& seen, hmi::ViewModel& out) {
   std::lock_guard<std::mutex> guard(g_lock);
-  g_board.publish(hmi::make_view(g_tracker.summary(), g_tracker.link(), g_tracker.has_summary(), g_tracker.current(), g_action_pending, g_action_error));
+  g_board.publish(hmi::make_view(g_tracker.summary(), g_tracker.link(), g_tracker.has_summary(), g_tracker.current(), g_action_pending, g_action_error, g_action_serial));
   return g_board.changed_since(seen, out);
 }
 
-void request_mode(hmi::Mode mode, const std::string& pin) {
+void request_mode(hmi::Mode mode, const std::string& pin, bool confirm_unassigned) {
   if (mode == hmi::Mode::kUnknown) return;
-  { std::lock_guard<std::mutex> guard(g_lock); g_pending_pin = pin; }
+  { std::lock_guard<std::mutex> guard(g_lock); g_pending_pin = pin; g_action_error.clear(); }
+  g_pending_confirm = confirm_unassigned;
   g_pending_since_ms = now_ms();
   g_action_pending = true;
   g_pending_mode = static_cast<int>(mode);
@@ -719,7 +728,7 @@ void request_mode(hmi::Mode mode, const std::string& pin) {
 }
 
 void request_acknowledge_all(const std::string& pin) {
-  { std::lock_guard<std::mutex> guard(g_lock); g_pending_ack_pin = pin; }
+  { std::lock_guard<std::mutex> guard(g_lock); g_pending_ack_pin = pin; g_action_error.clear(); }
   g_pending_since_ms = now_ms();
   g_action_pending = true;
   g_pending_acknowledge = true;

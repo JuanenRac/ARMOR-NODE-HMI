@@ -289,6 +289,7 @@ void run_turn() {
   std::int16_t* buffer = static_cast<std::int16_t*>(heap_caps_malloc(capacity * sizeof(std::int16_t), MALLOC_CAP_SPIRAM));
   if (buffer == nullptr) { std::lock_guard<std::mutex> guard(g_lock); g_session.on_event(voice::Event::kFailure, now_ms(), "memory"); return; }
   g_stop_recording = false;
+  const std::uint32_t urgent_before = audio::urgent_count();
   // The end of the request is found from the level of the sound (core/speech_end.hpp) when the settings ask for it (voice.end_of_speech); else the recording runs to the time or to a second touch.
   armor::hmi::SpeechEnd speech_end(s.voice.end_of_speech, board::kAudioSampleRate);
   bool no_speech_heard = false;
@@ -303,8 +304,9 @@ void run_turn() {
   });
   {
     std::lock_guard<std::mutex> guard(g_lock);
-    if (g_session.state() != voice::State::kListening) { heap_caps_free(buffer); return; }   // cancelled while it listened
-    g_session.on_event(voice::Event::kSpeechEnded, now_ms());
+    if (!g_session.finish_listening(now_ms())) { heap_caps_free(buffer); return; }   // cancelled while it listened
+    // the siren of an alarm cut the recording: the conversation ends and the speaker is the alarm's
+    if (audio::urgent_count() != urgent_before) { g_session.on_event(voice::Event::kTouch, now_ms()); heap_caps_free(buffer); return; }
   }
   std::string heard, reply_text, challenge, failure;
   std::vector<std::int16_t> reply_audio;

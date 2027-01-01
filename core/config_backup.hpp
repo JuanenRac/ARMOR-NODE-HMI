@@ -97,7 +97,10 @@ inline Loaded load(const config::Settings& current, std::string_view text, std::
   const config::ServerLink& was = current.server;
   const bool moved = next.server.host != was.host || next.server.port != was.port || next.server.tls != was.tls || next.server.cert_sha256 != was.cert_sha256 || next.server.cert_pem != was.cert_pem ||
                      next.server.user != was.user;
-  if (moved && next.server.password == was.password) next.server.password.clear();
+  if (moved && next.server.password == was.password) {
+    next.server.password.clear();
+    next.server.enabled = false;   // an enabled link with no password is not a valid setting: the address and the user are kept, the password is typed again and the link turned on
+  }
   return out;
 }
 

@@ -113,6 +113,8 @@ struct Screen {
   lv_obj_t *net_panel = nullptr, *set_panel = nullptr, *set_button = nullptr, *set_button_label = nullptr;   // the Settings menu (main/settings_ui.cpp) and the keyboard pages over it
   int set_offered = -1;          // what the button says (the first account while the panel has no user); -1: not decided
   std::string error_seen;        // the last refusal shown in the footer, and since when
+  std::uint32_t serial_seen = 0; // the answer it came with
+  bool confirm_anyway = false;   // the question is "arm although no zones are assigned?"
   std::uint32_t error_since_ms = 0;
   hmi::ViewModel view;           // what was last drawn of the server's news, and the generation it had (core/view_model.hpp)
   std::uint32_t view_seen = 0;
@@ -284,6 +286,7 @@ void open_confirm(const char* text_key, bool with_pin, bool with_findings = fals
 void show_confirm(hmi::Mode target) {
   g_screen.confirm_ack = false;
   g_screen.confirm_update = false;
+  g_screen.confirm_anyway = false;
   g_screen.confirm_for = target;
   // Arming with the check before it (controls.preflight, off by default): the server is asked what would leave the house blind or noisy, and the confirmation shows it. The person decides.
   const Context context = g_screen.context ? g_screen.context() : Context{};
@@ -318,7 +321,8 @@ void on_yes(lv_event_t*) {
     const Context context = g_screen.context ? g_screen.context() : Context{};
     if (github_update::start_latest(context.board_id)) { g_screen.own_install = true; g_screen.install.started(esp_timer_get_time() / 1000); }
   } else if (g_screen.confirm_ack) server_link::request_acknowledge_all(g_screen.ack_pin_asked ? g_screen.pin.digits() : std::string());
-  else server_link::request_mode(g_screen.confirm_for, g_screen.confirm_for == hmi::Mode::kDisarmed ? g_screen.pin.digits() : std::string());
+  else server_link::request_mode(g_screen.confirm_for, g_screen.confirm_for == hmi::Mode::kDisarmed ? g_screen.pin.digits() : std::string(), g_screen.confirm_anyway);
+  g_screen.confirm_anyway = false;
   g_screen.confirm_ack = false;
   g_screen.confirm_update = false;
   hide_confirm();
@@ -861,11 +865,22 @@ void refresh(lv_timer_t*) {
     footer = text_of(link_key(view.link));
   }
   // a refusal of the PIN stays in the footer for a few seconds, then goes
-  if (action_error != g_screen.error_seen) { g_screen.error_seen = action_error; g_screen.error_since_ms = lv_tick_get(); }
+  if (action_error != g_screen.error_seen || view.action_serial != g_screen.serial_seen) {
+    const bool answered = view.action_serial != g_screen.serial_seen;
+    g_screen.error_seen = action_error;
+    g_screen.serial_seen = view.action_serial;
+    g_screen.error_since_ms = lv_tick_get();
+    // the server will not arm what defends nothing unless the person says so: it is asked, and the answer goes with the order
+    if (answered && action_error == "no_zones") {
+      show_confirm(hmi::Mode::kArmed);
+      g_screen.confirm_anyway = true;
+      lv_label_set_text(g_screen.confirm_text, text_of("confirm_arm_empty").c_str());
+    }
+  }
   // ... and so does every other reason an order did not go through: a person who gave an order and walked away must know it was not done
   if (!action_error.empty() && lv_tick_elaps(g_screen.error_since_ms) < 8000) {
     const std::string& why = action_error;
-    footer = text_of(why == "wrong_pin" ? "pin_wrong" : (why == "pin_locked" || why == "pin_not_set") ? why.c_str() : why == "no_answer" ? "action_no_answer" : why == "remote" ? "action_remote" : (why == "forbidden" || why == "unauthorized") ? "action_forbidden" : "action_failed");
+    footer = text_of(why == "wrong_pin" ? "pin_wrong" : (why == "pin_locked" || why == "pin_not_set") ? why.c_str() : why == "no_answer" ? "action_no_answer" : why == "remote" ? "action_remote" : why == "no_zones" ? "action_no_zones" : (why == "forbidden" || why == "unauthorized") ? "action_forbidden" : "action_failed");
   }
   // the state of the order the person just gave: on its way, then confirmed for a few seconds (a refusal is the footer above)
   if (view.action_pending) footer = text_of("action_sending");

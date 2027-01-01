@@ -171,7 +171,9 @@ void presence_task(void*) {
 void screen_task(void*) {
   for (;;) {
     armor::config::Display display;   // only the display part is copied: the whole settings are never copied once a second
-    armor::store::with_settings([&display](const armor::config::Settings& s) { display = s.display; });
+    int volume = 0;
+    armor::store::with_settings([&display, &volume](const armor::config::Settings& s) { display = s.display; volume = s.audio.volume; });
+    armor::audio::set_volume(volume);   // a saved volume applies without a restart
     int brightness = display.brightness;
     const std::time_t now = std::time(nullptr);
     if (now > 1700000000) {

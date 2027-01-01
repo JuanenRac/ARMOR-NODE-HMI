@@ -29,6 +29,21 @@ void say(const std::string& state, const std::string& version = std::string(), c
   g_status = {state, version, error};
 }
 
+// The same reader, ending the transfer at its first piece when that already says it is another program's image: nothing of the other slot is written then.
+github_update::Reader refusing_foreign(github_update::Reader read, bool& foreign) {
+  return [read = std::move(read), &foreign, first = true](std::uint8_t* out, std::size_t size) mutable {
+    const int n = read(out, size);
+    if (first && n > 0) {
+      first = false;
+      if (localupdate::another_program(out, static_cast<std::size_t>(n), esp_app_get_description()->project_name)) {
+        foreign = true;
+        return -1;
+      }
+    }
+    return n;
+  };
+}
+
 // The offer of the server now; "" or why not.
 std::string ask(localupdate::Offer& offer) {
   const std::string running = esp_app_get_description()->version;
@@ -66,7 +81,9 @@ github_update::InstallResult fetch_and_install() {
   if (reason.empty()) {
     reason = server_link::download(localupdate::image_path(board::kId, offer.version), [&result, &offer](std::size_t length, const server_link::Reader& read) {
       if (length != offer.size) return std::string("bad_size");
-      result = github_update::install_stream(board::kId, offer.signature, length, read, offer.version);
+      bool foreign = false;
+      result = github_update::install_stream(board::kId, offer.signature, length, refusing_foreign(read, foreign), offer.version);
+      if (foreign) result.error = "wrong_firmware";
       return result.error;
     });
   }
@@ -95,12 +112,14 @@ github_update::InstallResult install_file(const std::string& path) {
   const std::string signature = read_text(full.substr(0, full.size() - 4) + ".bin.sig2");
   std::FILE* file = std::fopen(full.c_str(), "rb");
   if (file == nullptr) { result.error = "no_card"; return result; }
+  bool foreign = false;
   result = github_update::install_stream(board::kId, signature, static_cast<std::size_t>(info.st_size),
-                                         [file](std::uint8_t* out, std::size_t size) {
+                                         refusing_foreign([file](std::uint8_t* out, std::size_t size) {
                                            const std::size_t got = std::fread(out, 1, size, file);
                                            return std::ferror(file) != 0 ? -1 : static_cast<int>(got);
-                                         }, "");
+                                         }, foreign), "");
   std::fclose(file);
+  if (foreign) result.error = "wrong_firmware";
   return result;
 }
 
