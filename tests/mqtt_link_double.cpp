@@ -252,7 +252,7 @@ void emit_error(std::size_t index) {
   dispatch(index, event);
 }
 
-void emit_data(std::size_t index, const std::string& topic, const std::string& payload, int offset, int total) {
+void emit_data(std::size_t index, const std::string& topic, const std::string& payload, int offset, int total, bool retained) {
   std::string t = topic, p = payload;
   esp_mqtt_event_t event{};
   event.event_id = MQTT_EVENT_DATA;
@@ -260,6 +260,7 @@ void emit_data(std::size_t index, const std::string& topic, const std::string& p
   event.topic_len = static_cast<int>(t.size());
   event.data = p.data();
   event.data_len = static_cast<int>(p.size());
+  event.retain = retained;
   event.current_data_offset = offset;
   event.total_data_len = total < 0 ? static_cast<int>(p.size()) : total;
   dispatch(index, event);

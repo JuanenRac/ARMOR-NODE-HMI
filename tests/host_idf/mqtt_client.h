@@ -27,6 +27,7 @@ struct esp_mqtt_event_t {
   int topic_len;
   int current_data_offset;
   int total_data_len;
+  bool retain;
   esp_mqtt_error_codes_t* error_handle;
 };
 typedef esp_mqtt_event_t* esp_mqtt_event_handle_t;
