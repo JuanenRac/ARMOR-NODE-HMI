@@ -254,4 +254,9 @@ void note_firmware_write(bool writing) { g_writing_firmware = writing; }
 bool accept_gate_open() { return !g_gate_closed.load(); }
 esp_err_t http_open_gate(httpd_handle_t, int) { return g_gate_closed.load() ? ESP_FAIL : ESP_OK; }
 
+esp_err_t https_open_gate(httpd_handle_t server, int socket_fd) {
+  if (g_gate_closed.load()) httpd_sess_trigger_close(server, socket_fd);
+  return ESP_OK;
+}
+
 }  // namespace armor::nodeguard

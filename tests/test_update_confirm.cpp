@@ -1,9 +1,16 @@
 // ARMOR-NODE-HMI host tests - whether a new image is confirmed, waited for or rolled back.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
+#include <cstdio>
+#if __has_include("../core/update_confirm.hpp")
 #include "../core/update_confirm.hpp"
-#include "check.hpp"
+#else
+#include "../main/core/update_confirm.hpp"
+#endif
 
 using namespace armor::update_confirm;
+
+static int failures = 0;
+#define CHECK(condition) do { if (!(condition)) { ++failures; std::printf("FAIL line %d: %s\n", __LINE__, #condition); } } while (0)
 
 int main() {
   Facts facts;
@@ -14,7 +21,7 @@ int main() {
   facts.up_s = kMinRunS;
   CHECK(judge(facts, 300) == Verdict::kConfirm);
 
-  // a network is set up: the panel's own access point does not stand for an address
+  // a network is set up: its own access point does not stand for an address
   facts.has_address = false;
   facts.own_ap = true;
   CHECK(!reachable(facts));
@@ -43,5 +50,6 @@ int main() {
   facts.up_s = kMinRunS - 1;
   CHECK(judge(facts, 10) == Verdict::kWait);
 
-  FINISH("test_update_confirm");
+  std::printf("test_update_confirm: %d failures\n", failures);
+  return failures == 0 ? 0 : 1;
 }

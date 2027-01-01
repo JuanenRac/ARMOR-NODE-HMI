@@ -1,4 +1,4 @@
-// ARMOR-NODE-HMI - the verdict on an image that was installed over the network and is still on probation: confirm it, go on waiting, or go back to the previous one. A panel set up for a
+// ARMOR-NODE-HMI - the verdict on an image that was installed over the network and is still on probation: confirm it, go on waiting, or go back to the previous one. A node set up for a
 // network is not confirmed without an address: its own access point is not enough, an image that cannot join the network would stay. Pure: tested on a computer.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
@@ -13,7 +13,7 @@ enum class Verdict { kWait, kConfirm, kGoBack };
 struct Facts {
   bool needs_address = false;  // the cable or a Wi-Fi network is set up (not the set-up mode, not an access point alone)
   bool has_address = false;    // right now, from that network
-  bool own_ap = false;         // the panel's own access point is up
+  bool own_ap = false;         // its own access point is up
   std::uint32_t up_s = 0;      // seconds since the probation began
 };
 

@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A settings answer too long for Bluetooth is now answered with `too_long` instead of nothing.
+- A restart ordered while it has to wait is looked at again before it happens, and is reported as rejected when it is no longer wanted.
+- The footer of the panel stays on narrow screens.
+- New HTTPS connections are closed while memory is low, as the other listeners already did.
 - When the server refuses to arm because no zones are assigned, the screen says so and offers to arm anyway; the question before arming names the away mode.
 - The same refusal twice (a wrong PIN, for one) is shown both times.
 - An alarm sound cuts the voice assistant's recording or answer instead of waiting for it.
