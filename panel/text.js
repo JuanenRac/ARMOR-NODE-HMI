@@ -267,6 +267,7 @@ const L = {
   layout: ["Layout", "Disposición", "Aufbau", "Configuration", "Configurazione", "構成", "结构", "Disposição"],
   link: ["Link", "Enlace", "Verbindung", "Liaison", "Collegamento", "リンク", "链路", "Ligação"],
   linkUp: ["up", "activo", "aktiv", "actif", "attivo", "接続", "已连接", "ligada"],
+  staleData: ["No answer: old data", "Sin respuesta: datos antiguos", "Keine Antwort: alte Daten", "Pas de réponse : données anciennes", "Nessuna risposta: dati vecchi", "応答なし：古いデータです", "无响应：数据已过时", "Sem resposta: dados antigos"],
   linkDown: ["down", "caído", "getrennt", "coupé", "assente", "切断", "断开", "em baixo"],
   address: ["Address", "Dirección", "Adresse", "Adresse", "Indirizzo", "アドレス", "地址", "Endereço"],
   netmask: ["Subnet mask", "Máscara de subred", "Subnetzmaske", "Masque de sous-réseau", "Maschera di sottorete", "サブネットマスク", "子网掩码", "Máscara de sub-rede"],

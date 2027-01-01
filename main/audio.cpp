@@ -40,6 +40,7 @@ int g_applied_volume = -1;   // the volume the codec has now (under g_lock)
 std::mutex g_queue_lock;
 hmi::SoundQueue g_queue;
 hmi::SirenRepeater g_repeater;
+std::atomic<std::uint32_t> g_urgent{0};   // one more for every alarm sound asked for: whoever holds the line for something else lets go of it
 int g_critical_unacknowledged = 0;
 TaskHandle_t g_audio_task = nullptr;
 
@@ -284,7 +285,8 @@ std::size_t record(std::int16_t* out, std::size_t max_samples, const std::functi
   constexpr std::size_t kFrames = 320;   // 20 ms at 16 kHz
   std::int16_t frame[kFrames * mic::kSlots];   // the two interleaved channels of the line
   std::size_t taken = 0;
-  while (taken + kFrames <= max_samples && keep_going()) {
+  const std::uint32_t urgent_before = g_urgent.load();   // the siren of an alarm never waits for a recording
+  while (taken + kFrames <= max_samples && g_urgent.load() == urgent_before && keep_going()) {
     if (esp_codec_dev_read(g_microphone, frame, sizeof frame) != ESP_CODEC_DEV_OK) break;
     mic::extract_slot(frame, kFrames, mic::kUsedSlot, out + taken);   // the first channel is the first microphone, and no sample of another one gets in (core/mic_frames.hpp)
     taken += kFrames;
@@ -295,20 +297,25 @@ std::size_t record(std::int16_t* out, std::size_t max_samples, const std::functi
 
 void play(const std::int16_t* samples, std::size_t count, const std::function<bool()>& keep_going) {
   if (g_speaker == nullptr || samples == nullptr || count == 0) return;
+  const std::uint32_t urgent_before = g_urgent.load();
   std::lock_guard<std::mutex> guard(g_lock);
-  play_locked(samples, count, hmi::Sound::kVoice, false, keep_going);
+  play_locked(samples, count, hmi::Sound::kVoice, false, [&] { return g_urgent.load() == urgent_before && (!keep_going || keep_going()); });
 }
 
 bool play_clip(const std::int16_t* samples, std::size_t count) {
   if (!g_ready || g_speaker == nullptr || samples == nullptr || count == 0) return false;
+  g_urgent.fetch_add(1);
   std::lock_guard<std::mutex> guard(g_lock);
   play_locked(samples, count, hmi::Sound::kAlarm, true);   // a siren that arrives while the clip plays cuts it: a critical alarm never waits
   return true;
 }
 
+std::uint32_t urgent_count() { return g_urgent.load(); }
+
 void beep(Tone tone) {
   if (g_speaker == nullptr || g_audio_task == nullptr) return;
   const hmi::Sound sound = sound_of(tone);
+  if (sound == hmi::Sound::kSiren || sound == hmi::Sound::kAlarm) g_urgent.fetch_add(1);
   {
     std::lock_guard<std::mutex> guard(g_queue_lock);
     const std::uint64_t now = now_ms();

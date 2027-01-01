@@ -220,8 +220,8 @@ std::string problems_json(const config::Problems& problems) {
 }
 
 namespace {
-// What changed in a way that needs a restart: everything but the time zone (applied at once), the panel's display name and the language. (The screen's brightness and sleep are read again by the screen task
-// as they change; the rest of the screen's and the sound's settings are listed with the others, so a restart is the way to be sure they apply.)
+// What changed in a way that needs a restart: everything but the time zone (applied at once), the panel's display name, the language, and the screen's brightness, night and sleep and the volume
+// (the screen task reads those again every second).
 bool needs_restart(const config::Settings& before, const config::Settings& after) {
   // The two copies are on the heap: this runs in the task of whoever saves (the web server, the Bluetooth worker, the serial set-up) and a Settings is about a kilobyte.
   const std::unique_ptr<config::Settings> a(new (std::nothrow) config::Settings(before)), b(new (std::nothrow) config::Settings(after));
@@ -230,6 +230,8 @@ bool needs_restart(const config::Settings& before, const config::Settings& after
   a->language = b->language = "en";
   a->time.zone = b->time.zone = "";   // the zone is applied as soon as it is saved (clocksync::set_zone below)
   a->web_enabled = b->web_enabled = true;   // the web access follows these at once (web::service)
+  a->display = b->display;
+  a->audio.volume = b->audio.volume;
   a->web_edit = b->web_edit = false;
   return config::to_json(*a, true) != config::to_json(*b, true);
 }

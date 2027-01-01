@@ -20,6 +20,7 @@
 #include "core/screen_text.hpp"
 #include "core/settings_pin.hpp"
 #include "display.hpp"
+#include "github_update.hpp"
 #include "local_update.hpp"
 #include "screen_net.hpp"
 #include "sd_card.hpp"
@@ -320,6 +321,9 @@ void build_updates() {
   label(g_page.content, 0, 66, 700, now, look.small, kText);
   if (update.state == "found") button(g_page.content, 350, 0, 330, 54, kAmber, kDark, text_of(g_page.confirm_install == 0 ? "upd_confirm" : "upd_install"), look.small, Act::kInstallServer);
   label(g_page.content, 0, 106, 700, text_of("sec_card"), look.small, kMuted);
+  // an install holds the card for as long as it writes: asking for the list then would stop the screen until it ends
+  const std::string installing = github_update::progress().state;
+  if (installing == "downloading" || installing == "verifying") { g_page.images.clear(); label(g_page.content, 0, 140, 700, text_of("upd_busy"), look.small, kAmber); return; }
   g_page.images = local_update::card_images();
   if (g_page.images.empty()) label(g_page.content, 0, 140, 700, text_of("upd_card_none"), look.small, kMuted);
   for (std::size_t i = 0; i < g_page.images.size() && i < 4; ++i) {

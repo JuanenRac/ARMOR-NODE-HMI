@@ -926,6 +926,8 @@ async function refreshLive() {
   const [status, screen] = await Promise.all([api("GET", "status"), api("GET", "screen")]);
   if (status.ok) S.status = status.data;
   if (screen.ok) S.screen = screen.data;
+  // two reads in a row without an answer: what the page shows is old, and it says so
+  S.misses = status.ok && screen.ok ? 0 : (S.misses || 0) + 1;
 }
 
 async function refreshLog() {
@@ -950,6 +952,7 @@ function updatePills() {
   if (!box || !S.status) return;
   const s = S.status, n = s.network;
   box.replaceChildren(...[
+    S.misses >= 2 ? el("span", { class: "pill bad" }, t("staleData")) : null,
     el("span", { class: "pill " + (n.has_ip ? "ok" : "bad") }, n.has_ip ? n.ip : t("linkDown")),
     s.mqtt.enabled ? el("span", { class: "pill " + (s.mqtt.connected ? "ok" : "warn") }, "MQTT " + (s.mqtt.connected ? t("connected") : t("notConnected"))) : null,
     n.ap_active ? el("span", { class: "pill" }, "AP " + n.ap_clients) : null,

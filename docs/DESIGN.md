@@ -61,7 +61,9 @@ panel                                     ARMOR-SERVER
 
 **Updates from the server and from the card.** Besides GitHub and the upload of the web page, the screen can take an image from the ARMOR server (`GET /api/v1/panel/firmware?type=hmi`, only when the server offers images for this kind of panel) or from the card (`<image>.bin` with its `<image>.bin.sig2`), with the same checks of signature and board as any update (`core/local_update.hpp`).
 
-**The copy of the settings.** A file (downloaded from the web page or written to the card as `armor-settings.json`) without any password, or, with `card.passwords` on and a passphrase of 10 characters or more, with the passwords, encrypted with PBKDF2 and ChaCha20-Poly1305. Over the web a passphrase needs HTTPS. Applying a file never turns on changes from the web or switches a protection off (`core/config_backup.hpp`).
+**The copy of the settings.** A file (downloaded from the web page or written to the card as `armor-settings.json`) without any password, or, with `card.passwords` on and a passphrase of 10 characters or more, with the passwords, encrypted with PBKDF2 and ChaCha20-Poly1305. Over the web a passphrase needs HTTPS. Applying a file never turns on changes from the web or switches a protection off (`core/config_backup.hpp`). A file that moves the server without bringing its password turns the link off: the password is typed again.
+
+**Refused orders and alarms.** When the server refuses to arm because no zones are assigned, the screen says so and asks whether to arm anyway. An alarm sound cuts the voice assistant's recording or answer.
 
 The panel never asks for the whole state: a 64 KB limit of its JSON reader would make a large installation impossible to read.
 

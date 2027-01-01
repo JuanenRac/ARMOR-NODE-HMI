@@ -4,6 +4,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -57,6 +58,18 @@ inline std::string read_offer(std::string_view body, std::string_view running, O
   out.size = size;
   out.signature = signature;
   return "";
+}
+
+// Whether the first bytes of an image already say it is another program: the application's description follows the image header (24 bytes) and the header of the first segment (8), and
+// holds the name of the project at its byte 48. Asked before anything is written, so the other slot is not spoilt for an image that will be refused anyway. Too few bytes to tell: false (the
+// whole check after the download still applies).
+inline bool another_program(const std::uint8_t* data, std::size_t length, std::string_view project) {
+  constexpr std::size_t kDescription = 32, kName = kDescription + 48, kNameSize = 32;
+  if (data == nullptr || length < kName + kNameSize) return false;
+  if (data[kDescription] != 0x32 || data[kDescription + 1] != 0x54 || data[kDescription + 2] != 0xCD || data[kDescription + 3] != 0xAB) return false;   // the magic of the description
+  std::size_t n = 0;
+  while (n < kNameSize && data[kName + n] != 0) ++n;
+  return std::string_view(reinterpret_cast<const char*>(data + kName), n) != project;
 }
 
 // An image of the card: a plain name ending in ".bin" (the signature is the file of the same name with ".sig2").

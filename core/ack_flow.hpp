@@ -48,6 +48,8 @@ inline std::string order_error(int status, const std::string& body) {
   if (status == 0) return "no_answer";
   if (status == 401) return "unauthorized";
   if (status == 403) return "forbidden";
+  // the server will not arm a mode that defends nothing unless the person says so: the screen asks
+  if (status == 409 && body.find("\"no_zones_assigned\"") != std::string::npos) return "no_zones";
   return "failed";
 }
 

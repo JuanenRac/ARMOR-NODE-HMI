@@ -23,6 +23,7 @@ struct Snapshot {
   hmi::Summary summary;
   bool action_pending = false;       // an order of the person is on its way to the server
   std::string action_error;          // "" or a short code of the last order that failed
+  std::uint32_t action_serial = 0;   // one more for every order answered
 };
 
 // Starts the task. A panel whose settings have no server (or no user yet) stays "not set up" and asks nothing.
@@ -48,8 +49,8 @@ hmi::refresh::Phase retry_phase();
 bool view_changed(std::uint32_t& seen, hmi::ViewModel& out);
 
 // What the person asked for at the screen. The server decides: its answer (the new mode) shows at the next summary.
-// Disarming carries the PIN typed at the screen (the server checks it); arming never does.
-void request_mode(hmi::Mode mode, const std::string& pin = "");
+// Disarming carries the PIN typed at the screen (the server checks it); arming never does. `confirm_unassigned` is the person's "arm anyway" after the server refused a mode with no zones.
+void request_mode(hmi::Mode mode, const std::string& pin = "", bool confirm_unassigned = false);
 void request_acknowledge_all(const std::string& pin = std::string());
 
 // The check before arming (core/preflight_view.hpp): the screen asks for it when the person presses Arm (only if the setting controls.preflight is on) and reads the answer at its next turn.

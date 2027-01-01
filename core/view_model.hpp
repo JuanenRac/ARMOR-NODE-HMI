@@ -80,11 +80,12 @@ struct ViewModel {
   std::array<AlarmRowView, kViewAlarmRows> alarms{};
   bool action_pending = false;
   char action_error[kViewErrorBytes] = {};
+  std::uint32_t action_serial = 0;   // one more for every order answered: the same refusal twice is told twice
 
   bool operator==(const ViewModel& other) const {
     if (link != other.link || have_summary != other.have_summary || current != other.current || mode != other.mode || tone != other.tone || nodes_online != other.nodes_online ||
         nodes_total != other.nodes_total || alarms_active != other.alarms_active || alarms_unacknowledged != other.alarms_unacknowledged || !(energy == other.energy) || !(delay == other.delay) ||
-        alarm_count != other.alarm_count || action_pending != other.action_pending || std::strncmp(action_error, other.action_error, kViewErrorBytes) != 0) return false;
+        alarm_count != other.alarm_count || action_pending != other.action_pending || action_serial != other.action_serial || std::strncmp(action_error, other.action_error, kViewErrorBytes) != 0) return false;
     for (std::size_t i = 0; i < alarm_count; ++i) if (!(alarms[i] == other.alarms[i])) return false;
     return true;
   }
@@ -103,8 +104,9 @@ inline void copy_text(char (&field)[N], std::string_view text) {
 }
 
 // The block for what the link knows now. Reads the summary where it is (no copy of it).
-inline ViewModel make_view(const Summary& summary, Link link, bool have_summary, bool current, bool action_pending, std::string_view action_error) {
+inline ViewModel make_view(const Summary& summary, Link link, bool have_summary, bool current, bool action_pending, std::string_view action_error, std::uint32_t action_serial = 0) {
   ViewModel view;
+  view.action_serial = action_serial;
   view.link = link;
   view.have_summary = have_summary;
   view.current = current;
