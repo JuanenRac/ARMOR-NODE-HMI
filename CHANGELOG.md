@@ -24,6 +24,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - The test counts and figures of the README match what runs now.
+- The figures of the READMEs are brought up to date with the code, in the eight languages.
 
 ## [0.6.4] - Serial update keeps the settings and protected security changes
 
