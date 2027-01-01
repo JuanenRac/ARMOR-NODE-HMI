@@ -1,5 +1,5 @@
 {
-  "base": "abbf6c64e70a1a77",
+  "base": "d1c474582dabbd01",
   "files": {
     "components/p4_board/CMakeLists.txt": "73d0f5dbdb5724f7",
     "components/p4_board/Kconfig": "4c35e2f8a56eb2cd",
@@ -104,7 +104,7 @@
     "tests/test_release.cpp": "edf0633549884081",
     "tests/test_shared.cpp": "d07403594945c91e",
     "tests/test_shared_more.cpp": "5feb57a603208d03",
-    "tests/test_store_check.cpp": "69d8e1beff88675e",
+    "tests/test_store_check.cpp": "c871496a9b03b070",
     "tests/test_update_confirm.cpp": "f4547d4b522fe8ff",
     "tests/test_wire.cpp": "31b11d699cbc44db",
     "tests/test_wire_full.cpp": "29b5a21a73dc0354",
