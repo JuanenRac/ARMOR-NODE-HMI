@@ -1155,7 +1155,7 @@ bool start_https() {
   ssl.httpd.max_uri_handlers = 12;
   ssl.httpd.max_open_sockets = 4;
   ssl.httpd.lru_purge_enable = true;
-  ssl.httpd.open_fn = nodeguard::http_open_gate;   // no new connection while the internal memory is short (the guard)
+  ssl.httpd.open_fn = nodeguard::https_open_gate;   // no new connection while the internal memory is short (the guard)
   ssl.httpd.recv_wait_timeout = 10;
   ssl.httpd.send_wait_timeout = 10;
   ssl.httpd.ctrl_port = 32769;   // the plain server keeps the default control port
