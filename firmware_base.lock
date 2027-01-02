@@ -1,5 +1,5 @@
 {
-  "base": "78a3febb37a773f9",
+  "base": "84fc7edafaa8dadf",
   "files": {
     "components/p4_board/CMakeLists.txt": "73d0f5dbdb5724f7",
     "components/p4_board/Kconfig": "4c35e2f8a56eb2cd",
@@ -91,7 +91,7 @@
     "panel/index.html": "f6b389be07b2df2d",
     "panel/style.css": "e679f8b0d3c355ac",
     "tests/check_login_panel.mjs": "2e9c84552d35687e",
-    "tests/check_mosquitto.py": "f11d718733c61d3c",
+    "tests/check_mosquitto.py": "2a076efb2d6b05c4",
     "tests/check_save_paths.py": "9ff633a4178f09c5",
     "tests/check_task_safety.py": "ae9caf70adcd56ac",
     "tests/test_base.cpp": "48b2bef92e2a2a28",
